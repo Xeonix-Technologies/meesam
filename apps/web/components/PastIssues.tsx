@@ -19,7 +19,8 @@ const issueOf = (path: string) => /(?:No\.?\s*|العدد\s*)(\d{2,4})/i.exec(pa
 
 /** A zip archive of the files, stored as they are (a PDF does not shrink): local headers, the files, the directory. */
 async function zipOf(files: File[]): Promise<Blob> {
-  const parts: BlobPart[] = []; const dir: Uint8Array[] = []; let at = 0;
+  // pieces are handed to Blob as they are; their sizes are counted here, so that nothing depends on how a compiler types a byte array
+  const parts: BlobPart[] = []; const dir: BlobPart[] = []; let at = 0; let dirBytes = 0;
   const enc = new TextEncoder();
   for (let i = 0; i < files.length; i++) {
     const f = files[i]!;
@@ -33,14 +34,14 @@ async function zipOf(files: File[]): Promise<Blob> {
     const cd = new DataView(new ArrayBuffer(46));
     cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint32(16, crc, true);
     cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true); cd.setUint16(28, name.length, true); cd.setUint32(42, at, true);
-    parts.push(head.buffer, name, data);
-    dir.push(new Uint8Array(cd.buffer), name);
+    parts.push(head.buffer as ArrayBuffer, name as unknown as BlobPart, data as unknown as BlobPart);
+    dir.push(cd.buffer as ArrayBuffer, name as unknown as BlobPart);
+    dirBytes += 46 + name.length;
     at += 30 + name.length + data.length;
   }
-  const dirBytes = dir.reduce((n, b) => n + b.length, 0);
   const end = new DataView(new ArrayBuffer(22));
   end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, dirBytes, true); end.setUint32(16, at, true);
-  return new Blob([...parts, ...dir, end.buffer], { type: "application/zip" });
+  return new Blob([...parts, ...dir, end.buffer as ArrayBuffer], { type: "application/zip" });
 }
 
 type Entry = { isFile: boolean; isDirectory: boolean; fullPath: string; file?: (ok: (f: File) => void, no: (e: unknown) => void) => void; createReader?: () => { readEntries: (ok: (e: Entry[]) => void, no: (e: unknown) => void) => void } };

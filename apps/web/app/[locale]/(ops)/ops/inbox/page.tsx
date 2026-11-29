@@ -61,7 +61,7 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
         <Panel title={t("ops.past.title")} sub={t("ops.past.sub")}>
           <PastIssues locale={locale} sources={allSources.filter((x) => x.active).map((x) => ({ id: x.id, label: `${x.code} · ${t(`ops.streams.${x.stream}`)}` }))}
             labels={{ drop: t("ops.past.drop"), choose: t("ops.past.choose"), source: t("ops.past.source"), issue: t("ops.past.issue"), files: t("ops.past.files"), size: t("ops.past.size"), date: t("ops.past.date"),
-              state: t("ops.past.state"), load: t("ops.past.load", { n: "{n}" }), none: t("ops.past.none"), waiting: t("ops.past.waiting"), packing: t("ops.past.packing"), sending: t("ops.past.sending"), done: t("ops.past.done"),
+              state: t("ops.past.state"), load: t("ops.past.load", { n: "{n}" }), none: t("ops.past.none"), waiting: t("ops.past.waiting"), packing: t("ops.past.packing"), sending: t("ops.past.sending"), done: t("ops.past.done"), completed: t("ops.past.completed"),
               noNumber: t("ops.past.noNumber", { n: "{n}" }),
               errors: { shape: t("ops.past.errors.shape"), tooLarge: t("ops.past.errors.tooLarge"), duplicate: t("ops.past.errors.duplicate"), date: t("ops.past.errors.date"), notAllowed: t("ops.past.errors.notAllowed"),
                         bucket: t("ops.past.errors.bucket"), required: t("ops.past.errors.required"), generic: t("ops.past.errors.generic") } }} />

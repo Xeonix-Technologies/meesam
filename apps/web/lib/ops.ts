@@ -347,9 +347,10 @@ export async function addManualIssue(s: Session, sourceId: string, issueNo: stri
  * one zip archive; it is checked as an archive, stored once in the publications bucket and entered as a past issue,
  * whose reading is asked for at once. The database refuses anyone but the lead and any date that is not past.
  */
-export async function addPastIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true } | { ok: false; problem: "shape" | "tooLarge" | "duplicate" | "date" | "notAllowed" | "bucket" | "generic" }> {
-  const src = (await read<{ code: string; stream: string }>(sql`
-    SELECT g.code, s.stream::text FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE s.id = ${sourceId}::uuid AND s.active`))[0];
+export async function addPastIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true; completed?: boolean } | { ok: false; problem: "shape" | "tooLarge" | "duplicate" | "date" | "notAllowed" | "bucket" | "generic" }> {
+  const src = (await read<{ code: string; stream: string; held: boolean }>(sql`
+    SELECT g.code, s.stream::text, EXISTS (SELECT 1 FROM watch.publication_issue i WHERE i.source_id = s.id AND i.issue_no = ${issueNo.trim()} AND i.object_key IS NOT NULL) AS held
+      FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE s.id = ${sourceId}::uuid AND s.active`))[0];
   if (!src) return { ok: false, problem: "notAllowed" };
   if (body.length > MAX_MANUAL_BYTES) return { ok: false, problem: "tooLarge" };
   if (shapeProblem(body.subarray(0, 8), body.length, publishedOn, { container: "zip" })) return { ok: false, problem: "shape" };
@@ -359,6 +360,12 @@ export async function addPastIssue(s: Session, sourceId: string, issueNo: string
   const key = issueKey(src.code, src.stream, issueNo.trim(), sha, "zip");
   await putObject(bucket, key, body, contentTypeOf("zip"));
   try {
+    // an issue Meesam already holds is completed with the full set (Founder ruling 29 Nov 2026; migration 0119): its
+    // earlier file is kept in the log, it is read again, and it stays what it was, current or past
+    if (src.held) {
+      await act(s, sql`SELECT watch.fn_issue_complete(${sourceId}::uuid, ${issueNo.trim()}, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
+      return { ok: true, completed: true };
+    }
     await act(s, sql`SELECT watch.fn_past_issue_add(${sourceId}::uuid, ${issueNo.trim()}, ${publishedOn}::date, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
     return { ok: true };
   } catch (e) {

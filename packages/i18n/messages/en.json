@@ -2640,7 +2640,7 @@
     },
     "past": {
       "title": "Load past issues",
-      "sub": "Bulletins whose time to oppose has ended, as history. Their marks are accepted as read, and nobody is e-mailed about them.",
+      "sub": "Bulletins whose time to oppose has ended, as history: their marks are accepted as read, and nobody is e-mailed about them. An issue Meesam already holds incomplete can also be dropped here to complete it; it then keeps its ordinary rules.",
       "drop": "Drop the bulletin folders here, many at a time. Each folder holds the PDF files of one issue, and its name or the file names carry the issue number.",
       "choose": "Or choose a folder",
       "source": "Registry and bulletin",
@@ -2666,7 +2666,8 @@
         "required": "Not loaded: the issue number or date is missing.",
         "generic": "Not loaded: something went wrong. Press Load again; issues already loaded are skipped."
       },
-      "rule": "Founder ruling 29 Nov 2026: for the watch operations lead and for past issues only. A current issue is never loaded here."
+      "rule": "Founder rulings 29 Nov 2026: for the watch operations lead only. A new current issue is never loaded here; an issue already held can be completed.",
+      "completed": "completed: the full set replaced the earlier file; reading asked for"
     }
   },
   "alerts": {

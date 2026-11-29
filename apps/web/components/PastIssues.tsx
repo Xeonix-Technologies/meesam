@@ -9,8 +9,8 @@ import { useRef, useState, type DragEvent } from "react";
  * the date of the introduction file and can be corrected before loading. The server checks the role and the date.
  */
 export interface PastLabels { drop: string; choose: string; source: string; issue: string; files: string; size: string; date: string; state: string; load: string; none: string;
-  waiting: string; packing: string; sending: string; done: string; noNumber: string; errors: Record<string, string> }
-interface Row { no: string; files: File[]; bytes: number; date: string; state: "waiting" | "packing" | "sending" | "done" | "error"; problem?: string }
+  waiting: string; packing: string; sending: string; done: string; completed: string; noNumber: string; errors: Record<string, string> }
+interface Row { no: string; files: File[]; bytes: number; date: string; state: "waiting" | "packing" | "sending" | "done" | "completed" | "error"; problem?: string }
 
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]!) & 0xff]! ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -86,7 +86,7 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
   const load = async () => {
     setBusy(true);
     for (let i = 0; i < rows.length; i++) {
-      if (rows[i]!.state === "done") continue;
+      if (rows[i]!.state === "done" || rows[i]!.state === "completed") continue;
       const set = (p: Partial<Row>) => setRows((r) => r.map((x, k) => (k === i ? { ...x, ...p } : x)));
       try {
         set({ state: "packing", problem: undefined });
@@ -96,8 +96,8 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
         form.set("source", source); form.set("issue_no", rows[i]!.no); form.set("published_on", rows[i]!.date); form.set("locale", locale);
         form.set("file", zip, `Trademark Bulletin No. ${rows[i]!.no}.zip`);
         const res = await fetch("/api/ops/intake/past", { method: "POST", body: form });
-        const out = (await res.json().catch(() => ({ ok: false, problem: "generic" }))) as { ok: boolean; problem?: string };
-        set(out.ok ? { state: "done" } : { state: "error", problem: out.problem ?? "generic" });
+        const out = (await res.json().catch(() => ({ ok: false, problem: "generic" }))) as { ok: boolean; completed?: boolean; problem?: string };
+        set(out.ok ? { state: out.completed ? "completed" : "done" } : { state: "error", problem: out.problem ?? "generic" });
       } catch { set({ state: "error", problem: "generic" }); }
     }
     setBusy(false);
@@ -117,7 +117,7 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
           <div className="ms-row" style={{ margin: "12px 0" }}>
             <label className="ms-field"><span className="ms-field__l">{labels.source}</span>
               <select className="ms-input" value={source} disabled={busy} onChange={(e) => setSource(e.target.value)}>{sources.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
-            <button type="button" className="ms-btn" disabled={busy || !source} onClick={load}>{labels.load.replace("{n}", String(rows.filter((r) => r.state !== "done").length))}</button>
+            <button type="button" className="ms-btn" disabled={busy || !source} onClick={load}>{labels.load.replace("{n}", String(rows.filter((r) => r.state !== "done" && r.state !== "completed").length))}</button>
           </div>
           <div className="ops-table"><table className="ms-table">
             <thead><tr><th>{labels.issue}</th><th>{labels.files}</th><th>{labels.size}</th><th>{labels.date}</th><th>{labels.state}</th></tr></thead>
@@ -125,7 +125,7 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
               {rows.map((r, i) => (
                 <tr key={r.no}>
                   <td className="num">{r.no}</td><td className="num">{r.files.length}</td><td className="num">{mb(r.bytes)}</td>
-                  <td><input type="date" className="ms-input" value={r.date} disabled={busy || r.state === "done"} onChange={(e) => setRows((x) => x.map((y, k) => (k === i ? { ...y, date: e.target.value } : y)))} /></td>
+                  <td><input type="date" className="ms-input" value={r.date} disabled={busy || r.state === "done" || r.state === "completed"} onChange={(e) => setRows((x) => x.map((y, k) => (k === i ? { ...y, date: e.target.value } : y)))} /></td>
                   <td role="status">{r.state === "error" ? <b>{labels.errors[r.problem ?? "generic"] ?? labels.errors.generic}</b> : labels[r.state]}</td>
                 </tr>
               ))}

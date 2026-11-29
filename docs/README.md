@@ -1683,3 +1683,15 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   sells no contact lists: figures about agents are for Meesam's own use, and how agencies are approached with
   them is the Founder's and his lawyer's matter. (4) Filling a record from published data must stay the user's
   own accepted entry, with the source shown, so that the two areas are matched and not merged.
+
+## 29 Nov 2026 — The lead completes an issue Meesam already holds
+
+- The Founder dropped the folder of the UAE bulletin 354 (17 Nov 2026, eleven files) on "Load past issues": it
+  was refused as not past, which is the rule; but Meesam held 354 with only part of its files and no way took
+  the rest. Asked whether the lead may replace the stored file of a held issue to complete it: "yes".
+- Built (migration 0119): an issue number Meesam already holds, dropped on the same frame, is completed instead
+  of refused. The earlier file stays in storage and is named in the issue's log; the issue is read again; a
+  current issue keeps its ordinary rules (a person verifies, alerts and news are e-mailed).
+- Also on record: the build of the loader failed on Railway and on GitHub (a byte array handed to Blob without
+  its type). It had been reported to the Founder as passed, because the result read was the previous change's.
+  Corrected, and from now on a result is read by the change's own run and Railway's status on the commit.

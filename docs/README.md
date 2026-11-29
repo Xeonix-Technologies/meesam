@@ -1695,3 +1695,22 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Also on record: the build of the loader failed on Railway and on GitHub (a byte array handed to Blob without
   its type). It had been reported to the Founder as passed, because the result read was the previous change's.
   Corrected, and from now on a result is read by the change's own run and Railway's status on the commit.
+
+## 29 Nov 2026 — The first loading of past issues: what went wrong, and what was changed
+
+- The Founder loaded issues 345 to 354. Six were taken; 348 answered "already held"; 349, 353 and 354 answered
+  "something went wrong", twice.
+- **Found, a fault of the loader:** three of his folders hold a second folder inside (344 holds a copy of 352; 348
+  and 350 each hold ten files of 353). The loader took the issue number from the first number in the path, so
+  348 and 350 were packed with ten files of 353 each (22 files, 62 and 64 MB). Changed: the number is that of the
+  nearest folder that carries one; a file found twice in one issue is taken once.
+- **Found, a fault on the server:** the file was stored first and removed on any refusal. When the very same
+  files came a second time, the refusal removed the stored file of the issue already held (348). Changed: the
+  same files are recognised before anything is stored, and nothing is removed on that answer.
+- **Not found: why 349, 353 and 354 were refused.** The database functions take such issues in tests (a held
+  issue with a reading done; a number listed without a file). Claude holds no access to staging's log. Changed:
+  the console now says which of three things happened (the files could not be read on the computer, Meesam was
+  not reached, Meesam refused) and shows the lead the reason as the database gave it.
+- Migration 0120: loading 348 and 350 again completes them; the reading of the earlier file is stopped, and when
+  the new reading ends what it did not meet (the marks and notices of 353) is taken out of the issue.
+- RULING NEEDED: none. Open: an issue whose date was entered wrongly cannot be corrected by loading it again.

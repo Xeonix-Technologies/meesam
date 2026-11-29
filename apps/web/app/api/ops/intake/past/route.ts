@@ -25,5 +25,5 @@ export async function POST(req: Request) {
   if (!/^[0-9a-f-]{36}$/.test(sourceId) || !issueNo || !/^\d{4}-\d{2}-\d{2}$/.test(publishedOn) || !(file instanceof File) || file.size === 0) return no("required");
   if (file.size > MAX_MANUAL_BYTES) return no("tooLarge");
   const out = await addPastIssue(session, sourceId, issueNo, publishedOn, file.name, Buffer.from(await file.arrayBuffer()));
-  return out.ok ? NextResponse.json({ ok: true, completed: out.completed === true }) : no(out.problem);
+  return out.ok ? NextResponse.json({ ok: true, completed: out.completed === true, already: out.already === true }) : NextResponse.json({ ok: false, problem: out.problem, detail: out.detail });
 }

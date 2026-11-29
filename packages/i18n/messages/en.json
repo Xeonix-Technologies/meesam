@@ -2641,7 +2641,7 @@
     "past": {
       "title": "Load past issues",
       "sub": "Bulletins whose time to oppose has ended, as history: their marks are accepted as read, and nobody is e-mailed about them. An issue Meesam already holds incomplete can also be dropped here to complete it; it then keeps its ordinary rules.",
-      "drop": "Drop the bulletin folders here, many at a time. Each folder holds the PDF files of one issue, and its name or the file names carry the issue number.",
+      "drop": "Drop the bulletin folders here, many at a time. Each folder holds the PDF files of one issue and its name carries the issue number. A folder kept inside another is taken as its own issue.",
       "choose": "Or choose a folder",
       "source": "Registry and bulletin",
       "issue": "Issue",
@@ -2659,15 +2659,21 @@
       "errors": {
         "shape": "Not loaded: the files could not be packed into a proper archive.",
         "tooLarge": "Not loaded: this issue is larger than 120 MB.",
-        "duplicate": "Already held: this issue or these files are in Meesam.",
+        "duplicate": "Not loaded: these same files are already in Meesam under another issue number.",
         "date": "Not loaded: by its date this issue is not past. A current issue comes the ordinary way.",
         "notAllowed": "Not loaded: only the watch operations lead loads past issues.",
         "bucket": "Not loaded: the publications storage is not configured.",
         "required": "Not loaded: the issue number or date is missing.",
-        "generic": "Not loaded: something went wrong. Press Load again; issues already loaded are skipped."
+        "generic": "Not loaded: Meesam refused it. The reason is below; press Load again after it is put right.",
+        "read": "Not loaded: a file of this folder could not be read on this computer. If the folder is kept online only (OneDrive), make it available on this device first.",
+        "network": "Not loaded: Meesam was not reached, or the connection dropped while sending. Press Load again.",
+        "server": "Not loaded: Meesam did not answer properly. Press Load again; if the issue was taken, it will say so.",
+        "storage": "Not loaded: the file could not be put in the publications storage."
       },
       "rule": "Founder rulings 29 Nov 2026: for the watch operations lead only. A new current issue is never loaded here; an issue already held can be completed.",
-      "completed": "completed: the full set replaced the earlier file; reading asked for"
+      "completed": "completed: the full set replaced the earlier file; reading asked for",
+      "already": "already in Meesam with these same files: nothing to do",
+      "reason": "Reason: {detail}"
     }
   },
   "alerts": {

@@ -3,19 +3,28 @@ import { useRef, useState, type DragEvent } from "react";
 
 /**
  * "Load past issues" (Founder rulings 29 Nov 2026; migration 0118): the watch lead drops the folders of past
- * bulletins, as taken out of the registry's archives, many at a time. The files are grouped by the issue number in
- * their folder or file name, each issue is packed here into one archive (zip, stored without compression) and sent
+ * bulletins, as taken out of the registry's archives, many at a time. The files are grouped by the issue number of
+ * the nearest folder that carries one (a folder kept inside another issue's folder is its own issue; a file whose
+ * name carries another number stays with its folder), else of the file name; the same file found twice is taken
+ * once. Each issue is packed here into one archive (zip, stored without compression) and sent
  * on its own, one after another, so that no single upload is larger than one issue. The issue date is proposed from
  * the date of the introduction file and can be corrected before loading. The server checks the role and the date.
  */
 export interface PastLabels { drop: string; choose: string; source: string; issue: string; files: string; size: string; date: string; state: string; load: string; none: string;
-  waiting: string; packing: string; sending: string; done: string; completed: string; noNumber: string; errors: Record<string, string> }
-interface Row { no: string; files: File[]; bytes: number; date: string; state: "waiting" | "packing" | "sending" | "done" | "completed" | "error"; problem?: string }
+  waiting: string; packing: string; sending: string; done: string; completed: string; already: string; noNumber: string; reason: string; errors: Record<string, string> }
+interface Row { no: string; files: File[]; bytes: number; date: string; state: "waiting" | "packing" | "sending" | "done" | "completed" | "already" | "error"; problem?: string; detail?: string }
+const settled = (r: Row) => r.state === "done" || r.state === "completed" || r.state === "already";
 
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]!) & 0xff]! ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 const ymd = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const issueOf = (path: string) => /(?:No\.?\s*|العدد\s*)(\d{2,4})/i.exec(path)?.[1] ?? null;
+const numbersIn = (text: string) => Array.from(text.matchAll(/(?:No\.?\s*|العدد\s*)(\d{2,4})/gi), (m) => m[1]!);
+/** The issue a file belongs to: the number of the nearest folder that carries one, else the number in the file's own name. */
+const issueOf = (path: string, name: string) => {
+  const folders = path.split("/").slice(0, -1).filter(Boolean);
+  for (let i = folders.length - 1; i >= 0; i--) { const found = numbersIn(folders[i]!); if (found.length) return found[found.length - 1]!; }
+  return numbersIn(name)[0] ?? null;
+};
 
 /** A zip archive of the files, stored as they are (a PDF does not shrink): local headers, the files, the directory. */
 async function zipOf(files: File[]): Promise<Blob> {
@@ -65,9 +74,11 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
     const by = new Map<string, File[]>(); let none = 0;
     for (const x of found) {
       if (!/\.pdf$/i.test(x.file.name)) continue;
-      const no = issueOf(x.path) ?? issueOf(x.file.name);
+      const no = issueOf(x.path, x.file.name);
       if (!no) { none += 1; continue; }
-      by.set(no, [...(by.get(no) ?? []), x.file]);
+      const have = by.get(no) ?? [];
+      // the same file kept in two folders of the same issue is taken once
+      if (!have.some((f) => f.name === x.file.name && f.size === x.file.size)) by.set(no, [...have, x.file]);
     }
     setSkipped(none);
     setRows([...by.entries()].sort((a, b) => Number(a[0]) - Number(b[0])).map(([no, files]) => {
@@ -86,19 +97,22 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
   const load = async () => {
     setBusy(true);
     for (let i = 0; i < rows.length; i++) {
-      if (rows[i]!.state === "done" || rows[i]!.state === "completed") continue;
+      if (settled(rows[i]!)) continue;
       const set = (p: Partial<Row>) => setRows((r) => r.map((x, k) => (k === i ? { ...x, ...p } : x)));
-      try {
-        set({ state: "packing", problem: undefined });
-        const zip = await zipOf(rows[i]!.files);
-        set({ state: "sending" });
-        const form = new FormData();
-        form.set("source", source); form.set("issue_no", rows[i]!.no); form.set("published_on", rows[i]!.date); form.set("locale", locale);
-        form.set("file", zip, `Trademark Bulletin No. ${rows[i]!.no}.zip`);
-        const res = await fetch("/api/ops/intake/past", { method: "POST", body: form });
-        const out = (await res.json().catch(() => ({ ok: false, problem: "generic" }))) as { ok: boolean; completed?: boolean; problem?: string };
-        set(out.ok ? { state: out.completed ? "completed" : "done" } : { state: "error", problem: out.problem ?? "generic" });
-      } catch { set({ state: "error", problem: "generic" }); }
+      // each way of failing says what it is: the files could not be read here, the server was not reached, or the server said why
+      set({ state: "packing", problem: undefined, detail: undefined });
+      let zip: Blob;
+      try { zip = await zipOf(rows[i]!.files); } catch (e) { set({ state: "error", problem: "read", detail: String((e as Error)?.message ?? "").slice(0, 200) }); continue; }
+      set({ state: "sending" });
+      const form = new FormData();
+      form.set("source", source); form.set("issue_no", rows[i]!.no); form.set("published_on", rows[i]!.date); form.set("locale", locale);
+      form.set("file", zip, `Trademark Bulletin No. ${rows[i]!.no}.zip`);
+      let res: Response;
+      try { res = await fetch("/api/ops/intake/past", { method: "POST", body: form }); } catch (e) { set({ state: "error", problem: "network", detail: String((e as Error)?.message ?? "").slice(0, 200) }); continue; }
+      const text = await res.text().catch(() => "");
+      let out: { ok: boolean; completed?: boolean; already?: boolean; problem?: string; detail?: string };
+      try { out = JSON.parse(text) as typeof out; } catch { out = { ok: false, problem: "server", detail: `HTTP ${res.status}` }; }
+      set(out.ok ? { state: out.already ? "already" : out.completed ? "completed" : "done" } : { state: "error", problem: out.problem ?? "generic", detail: out.detail });
     }
     setBusy(false);
   };
@@ -117,7 +131,7 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
           <div className="ms-row" style={{ margin: "12px 0" }}>
             <label className="ms-field"><span className="ms-field__l">{labels.source}</span>
               <select className="ms-input" value={source} disabled={busy} onChange={(e) => setSource(e.target.value)}>{sources.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
-            <button type="button" className="ms-btn" disabled={busy || !source} onClick={load}>{labels.load.replace("{n}", String(rows.filter((r) => r.state !== "done" && r.state !== "completed").length))}</button>
+            <button type="button" className="ms-btn" disabled={busy || !source} onClick={load}>{labels.load.replace("{n}", String(rows.filter((r) => !settled(r)).length))}</button>
           </div>
           <div className="ops-table"><table className="ms-table">
             <thead><tr><th>{labels.issue}</th><th>{labels.files}</th><th>{labels.size}</th><th>{labels.date}</th><th>{labels.state}</th></tr></thead>
@@ -125,8 +139,8 @@ export function PastIssues({ sources, locale, labels }: { sources: Array<{ id: s
               {rows.map((r, i) => (
                 <tr key={r.no}>
                   <td className="num">{r.no}</td><td className="num">{r.files.length}</td><td className="num">{mb(r.bytes)}</td>
-                  <td><input type="date" className="ms-input" value={r.date} disabled={busy || r.state === "done" || r.state === "completed"} onChange={(e) => setRows((x) => x.map((y, k) => (k === i ? { ...y, date: e.target.value } : y)))} /></td>
-                  <td role="status">{r.state === "error" ? <b>{labels.errors[r.problem ?? "generic"] ?? labels.errors.generic}</b> : labels[r.state]}</td>
+                  <td><input type="date" className="ms-input" value={r.date} disabled={busy || settled(r)} onChange={(e) => setRows((x) => x.map((y, k) => (k === i ? { ...y, date: e.target.value } : y)))} /></td>
+                  <td role="status">{r.state === "error" ? <><b>{labels.errors[r.problem ?? "generic"] ?? labels.errors.generic}</b>{r.detail ? <div className="ms-cap">{labels.reason.replace("{detail}", r.detail)}</div> : null}</> : labels[r.state]}</td>
                 </tr>
               ))}
             </tbody>

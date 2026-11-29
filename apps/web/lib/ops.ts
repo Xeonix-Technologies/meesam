@@ -347,9 +347,10 @@ export async function addManualIssue(s: Session, sourceId: string, issueNo: stri
  * one zip archive; it is checked as an archive, stored once in the publications bucket and entered as a past issue,
  * whose reading is asked for at once. The database refuses anyone but the lead and any date that is not past.
  */
-export async function addPastIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true; completed?: boolean } | { ok: false; problem: "shape" | "tooLarge" | "duplicate" | "date" | "notAllowed" | "bucket" | "generic" }> {
+export async function addPastIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true; completed?: boolean; already?: boolean } | { ok: false; problem: "shape" | "tooLarge" | "duplicate" | "date" | "notAllowed" | "bucket" | "storage" | "generic"; detail?: string }> {
+  const no = issueNo.trim();
   const src = (await read<{ code: string; stream: string; held: boolean }>(sql`
-    SELECT g.code, s.stream::text, EXISTS (SELECT 1 FROM watch.publication_issue i WHERE i.source_id = s.id AND i.issue_no = ${issueNo.trim()} AND i.object_key IS NOT NULL) AS held
+    SELECT g.code, s.stream::text, EXISTS (SELECT 1 FROM watch.publication_issue i WHERE i.source_id = s.id AND i.issue_no = ${no} AND i.object_key IS NOT NULL) AS held
       FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE s.id = ${sourceId}::uuid AND s.active`))[0];
   if (!src) return { ok: false, problem: "notAllowed" };
   if (body.length > MAX_MANUAL_BYTES) return { ok: false, problem: "tooLarge" };
@@ -357,26 +358,38 @@ export async function addPastIssue(s: Session, sourceId: string, issueNo: string
   let bucket;
   try { bucket = vaultConfig("PUBLICATIONS"); } catch { return { ok: false, problem: "bucket" }; }
   const sha = createHash("sha256").update(body).digest("hex");
-  const key = issueKey(src.code, src.stream, issueNo.trim(), sha, "zip");
-  await putObject(bucket, key, body, contentTypeOf("zip"));
+  // the very same files again: nothing is sent to storage and nothing is touched there. (Until 29 Nov 2026 the file was
+  // stored first and removed on any refusal, which removed the held issue's own file when the same files came twice.)
+  const same = (await read<{ issue_no: string; here: boolean }>(sql`
+    SELECT i.issue_no, (i.source_id = ${sourceId}::uuid) AS here FROM watch.publication_issue i WHERE i.sha256 = decode(${sha}, 'hex')`))[0];
+  if (same) return same.here && same.issue_no === no ? { ok: true, already: true } : { ok: false, problem: "duplicate", detail: same.issue_no };
+  const key = issueKey(src.code, src.stream, no, sha, "zip");
+  try { await putObject(bucket, key, body, contentTypeOf("zip")); }
+  catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "ops.past.store", message: (e as Error).message }));
+    return { ok: false, problem: "storage", detail: (e as Error).message.slice(0, 200) };
+  }
   try {
-    // an issue Meesam already holds is completed with the full set (Founder ruling 29 Nov 2026; migration 0119): its
+    // an issue Meesam already holds is completed with the full set (Founder ruling 29 Nov 2026; migrations 0119, 0120): its
     // earlier file is kept in the log, it is read again, and it stays what it was, current or past
     if (src.held) {
-      await act(s, sql`SELECT watch.fn_issue_complete(${sourceId}::uuid, ${issueNo.trim()}, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
+      await act(s, sql`SELECT watch.fn_issue_complete(${sourceId}::uuid, ${no}, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
       return { ok: true, completed: true };
     }
-    await act(s, sql`SELECT watch.fn_past_issue_add(${sourceId}::uuid, ${issueNo.trim()}, ${publishedOn}::date, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
+    await act(s, sql`SELECT watch.fn_past_issue_add(${sourceId}::uuid, ${no}, ${publishedOn}::date, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
     return { ok: true };
   } catch (e) {
-    await deleteObject(bucket, key).catch(() => undefined);
     const err = e as Error & { cause?: { code?: string; message?: string } };
     const code = err.cause?.code;
+    // held by another request in the meantime: the file in storage may be the held one, so it is left alone
     if (code === "23505") return { ok: false, problem: "duplicate" };
+    await deleteObject(bucket, key).catch(() => undefined);
     if (code === "22008") return { ok: false, problem: "date" };
     if (code === "42501") return { ok: false, problem: "notAllowed" };
-    console.error(JSON.stringify({ level: "error", at: "ops.past", message: err.cause?.message ?? err.message }));
-    return { ok: false, problem: "generic" };
+    const message = err.cause?.message ?? err.message;
+    console.error(JSON.stringify({ level: "error", at: "ops.past", code, message }));
+    // the console is for staff: the reason is shown to the lead as the database gave it, so that it can be put right
+    return { ok: false, problem: "generic", detail: `${code ?? ""} ${message}`.trim().slice(0, 300) };
   }
 }
 

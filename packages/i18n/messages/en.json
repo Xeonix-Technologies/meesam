@@ -2637,6 +2637,36 @@
       "placeholder": "empty = directly; for example SA",
       "save": "Save",
       "hint": "For a registry whose site answers only networks inside its own country. The name is the one the relay has on the worker (FETCH_RELAY_…). A source that names a relay the worker does not have is not fetched."
+    },
+    "past": {
+      "title": "Load past issues",
+      "sub": "Bulletins whose time to oppose has ended, as history. Their marks are accepted as read, and nobody is e-mailed about them.",
+      "drop": "Drop the bulletin folders here, many at a time. Each folder holds the PDF files of one issue, and its name or the file names carry the issue number.",
+      "choose": "Or choose a folder",
+      "source": "Registry and bulletin",
+      "issue": "Issue",
+      "files": "Files",
+      "size": "Size",
+      "date": "Issue date (check it)",
+      "state": "State",
+      "load": "Load {n} issue(s)",
+      "none": "Nothing chosen yet.",
+      "waiting": "waiting",
+      "packing": "packing…",
+      "sending": "sending…",
+      "done": "loaded; reading asked for",
+      "noNumber": "{n} file(s) were left out: no issue number in their folder or file name.",
+      "errors": {
+        "shape": "Not loaded: the files could not be packed into a proper archive.",
+        "tooLarge": "Not loaded: this issue is larger than 120 MB.",
+        "duplicate": "Already held: this issue or these files are in Meesam.",
+        "date": "Not loaded: by its date this issue is not past. A current issue comes the ordinary way.",
+        "notAllowed": "Not loaded: only the watch operations lead loads past issues.",
+        "bucket": "Not loaded: the publications storage is not configured.",
+        "required": "Not loaded: the issue number or date is missing.",
+        "generic": "Not loaded: something went wrong. Press Load again; issues already loaded are skipped."
+      },
+      "rule": "Founder ruling 29 Nov 2026: for the watch operations lead and for past issues only. A current issue is never loaded here."
     }
   },
   "alerts": {

@@ -1662,3 +1662,24 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   title. Added (migration 0117) as `licence_cancellation`; its notices are linked and told like the others (0116).
 - Seen in it: the two notices are the same mark and number printed twice; the store keeps both rows and the
   holder is linked once, since a link is one per record, part, date and number.
+
+## 29 Nov 2026 — Past issues are loaded by drag and drop
+
+- Founder, 29 Nov 2026: "1. Yes, past issues for Meesam use. 2. Yes. 3. Yes. 4. Yes. Files are extracted. All
+  45; I need to use them for identifying data: who are the top agents, how many marks per month, local marks or
+  international, etc. I need this to approach agencies and at the same time [for the] easiness of filling the
+  marks' information after they add any mark. Create a way of drag and drop for the files."
+- Built (migration 0118): Operations Console → Inbox → "Load past issues", for the watch lead. Folders are
+  dropped many at a time; the console groups the PDFs by issue number, proposes each issue's date from its
+  introduction file's date (to be checked), packs each issue into one zip in the browser and sends them one
+  after another. Each is stored once, marked past, and its reading asked for. Marks read complete are accepted
+  without a person; alerts from a past issue are not e-mailed; notices are linked and shown, not announced.
+- Not built yet, and the reason he wants the issues: (a) the figures (agents, marks per month, national or
+  international) as a staff page; (b) filling a new record from what the registry published under its number.
+- `// RULING NEEDED:` (1) alerts from past issues are not e-mailed but do appear on the Alerts page as well as
+  on the mark's Watch tab; "Watch tab only" would need the comparison to treat them like the Low band. (2) The
+  issue date proposed from a file's date is a guess the lead confirms; the reader does not yet take it from the
+  introduction's own text. (3) Rule 13 says Meesam makes no first contact that cites the publication issue and
+  sells no contact lists: figures about agents are for Meesam's own use, and how agencies are approached with
+  them is the Founder's and his lawyer's matter. (4) Filling a record from published data must stay the user's
+  own accepted entry, with the source shown, so that the two areas are matched and not merged.

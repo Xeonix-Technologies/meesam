@@ -5,6 +5,7 @@ import { listIssues, listMailIntake, listSources } from "@/lib/ops";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { FileDrop } from "@/components/FileDrop";
+import { PastIssues } from "@/components/PastIssues";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,8 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
   const issues = await listIssues();
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
-  const byHand = (await listSources()).filter((x) => x.active && x.manual_intake);
+  const allSources = await listSources();
+  const byHand = allSources.filter((x) => x.active && x.manual_intake);
   const today = new Date().toISOString().slice(0, 10);
   const mail = await listMailIntake();
   return (
@@ -52,6 +54,18 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
             })}
           </div>
           <p className="ms-cap">{t("ops.manual.rule")}</p>
+        </Panel>
+      ) : null}
+      {/* past issues, many at a time, for the lead only (Founder rulings 29 Nov 2026; migration 0118) */}
+      {lead ? (
+        <Panel title={t("ops.past.title")} sub={t("ops.past.sub")}>
+          <PastIssues locale={locale} sources={allSources.filter((x) => x.active).map((x) => ({ id: x.id, label: `${x.code} · ${t(`ops.streams.${x.stream}`)}` }))}
+            labels={{ drop: t("ops.past.drop"), choose: t("ops.past.choose"), source: t("ops.past.source"), issue: t("ops.past.issue"), files: t("ops.past.files"), size: t("ops.past.size"), date: t("ops.past.date"),
+              state: t("ops.past.state"), load: t("ops.past.load", { n: "{n}" }), none: t("ops.past.none"), waiting: t("ops.past.waiting"), packing: t("ops.past.packing"), sending: t("ops.past.sending"), done: t("ops.past.done"),
+              noNumber: t("ops.past.noNumber", { n: "{n}" }),
+              errors: { shape: t("ops.past.errors.shape"), tooLarge: t("ops.past.errors.tooLarge"), duplicate: t("ops.past.errors.duplicate"), date: t("ops.past.errors.date"), notAllowed: t("ops.past.errors.notAllowed"),
+                        bucket: t("ops.past.errors.bucket"), required: t("ops.past.errors.required"), generic: t("ops.past.errors.generic") } }} />
+          <p className="ms-cap">{t("ops.past.rule")}</p>
         </Panel>
       ) : null}
       {mail.length ? (

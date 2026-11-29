@@ -342,6 +342,37 @@ export async function addManualIssue(s: Session, sourceId: string, issueNo: stri
   }
 }
 
+/**
+ * A past issue from the lead (Founder rulings 29 Nov 2026; migration 0118): the console packs the issue's PDFs into
+ * one zip archive; it is checked as an archive, stored once in the publications bucket and entered as a past issue,
+ * whose reading is asked for at once. The database refuses anyone but the lead and any date that is not past.
+ */
+export async function addPastIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true } | { ok: false; problem: "shape" | "tooLarge" | "duplicate" | "date" | "notAllowed" | "bucket" | "generic" }> {
+  const src = (await read<{ code: string; stream: string }>(sql`
+    SELECT g.code, s.stream::text FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE s.id = ${sourceId}::uuid AND s.active`))[0];
+  if (!src) return { ok: false, problem: "notAllowed" };
+  if (body.length > MAX_MANUAL_BYTES) return { ok: false, problem: "tooLarge" };
+  if (shapeProblem(body.subarray(0, 8), body.length, publishedOn, { container: "zip" })) return { ok: false, problem: "shape" };
+  let bucket;
+  try { bucket = vaultConfig("PUBLICATIONS"); } catch { return { ok: false, problem: "bucket" }; }
+  const sha = createHash("sha256").update(body).digest("hex");
+  const key = issueKey(src.code, src.stream, issueNo.trim(), sha, "zip");
+  await putObject(bucket, key, body, contentTypeOf("zip"));
+  try {
+    await act(s, sql`SELECT watch.fn_past_issue_add(${sourceId}::uuid, ${issueNo.trim()}, ${publishedOn}::date, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, 'zip', ${fileName.slice(0, 200)})`);
+    return { ok: true };
+  } catch (e) {
+    await deleteObject(bucket, key).catch(() => undefined);
+    const err = e as Error & { cause?: { code?: string; message?: string } };
+    const code = err.cause?.code;
+    if (code === "23505") return { ok: false, problem: "duplicate" };
+    if (code === "22008") return { ok: false, problem: "date" };
+    if (code === "42501") return { ok: false, problem: "notAllowed" };
+    console.error(JSON.stringify({ level: "error", at: "ops.past", message: err.cause?.message ?? err.message }));
+    return { ok: false, problem: "generic" };
+  }
+}
+
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----
 
 export interface OpsPictureIssue { issue_id: string; code: string; stream: string; issue_no: string; published_on: string | null; total: number; pictures: number; siglip: number; dino: number }

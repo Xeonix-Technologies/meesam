@@ -1763,3 +1763,16 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - The Figures page lists every agent name and has a search box over them; its queries no longer carry the
   marks' whole rows.
 - Open: if Meesam stays slow, the database's own figures on Railway (CPU, memory) are the next thing to read.
+
+## 29 Nov 2026 — The filing request is set aside; an unregistered mark is added like any other
+
+- The Founder, on the filing request's information (applicant, goods per class, priority, declaration): "At this
+  stage I don't think this information is useful in Meesam, maybe later stage", and: "let's distinguish between
+  adding a new unregistered mark and the information for applying to register a mark in the registry".
+- Ruled "yes": the request is hidden for the pilot (nothing removed; `FILING_REQUEST=on` shows it again; a request
+  already begun can be finished), and an unregistered mark must carry an application number: asked at activation
+  (migration 0124), since rule 6 keeps saving unblocked.
+- The earlier question (Option A or B for new filings) is closed with it.
+- Not changed: the public home page copy still says a new request can be filed from the form (a document of
+  record: `MSM — Home Page Content`). RULING NEEDED: that sentence, and the pricing page's line on filing.
+- Not checked yet: what the basket charges an unregistered mark once the pilot's "everything free" ends.

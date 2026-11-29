@@ -199,13 +199,13 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome, {name}",
-    "empty": "Nothing to show yet. Add an existing trademark or request a new filing to start.",
+    "empty": "Nothing to show yet. Add a trademark to start.",
     "nextDates": "Next dates",
     "alerts": "New watch alerts",
     "pending": "Pending items",
     "portfolio": "Portfolio by stage",
     "actions": {
-      "addExisting": "Add existing trademark",
+      "addExisting": "Add a trademark",
       "newFiling": "Request a new filing",
       "findAgency": "Find an agency",
       "inviteOwner": "Invite an owner"
@@ -265,7 +265,7 @@
     "unreadMessages": "{n} unread message(s)",
     "calendarFeed": "Calendar feed",
     "alertsSee": "See the alerts",
-    "quickAdd": "Add an existing trademark: drop its registration certificate here, or choose the file.",
+    "quickAdd": "Add a trademark: drop its registration certificate here, or its application receipt if it is not registered yet, or choose the file.",
     "quickAddByHand": "No certificate at hand? Type the details instead"
   },
   "stages": {
@@ -459,7 +459,7 @@
   },
   "portfolio": {
     "title": "Portfolio",
-    "empty": "No records yet. Add an existing trademark to start.",
+    "empty": "No records yet. Add a trademark to start.",
     "self": "Self",
     "cols": {
       "mark": "Mark",
@@ -505,7 +505,7 @@
     }
   },
   "intake": {
-    "title": "Add an existing trademark",
+    "title": "Add a trademark",
     "steps": {
       "1": "Who manages it",
       "2": "Registry and stage",
@@ -1046,7 +1046,8 @@
       "certNameNote": "Please check: the certificate names the mark “{cert}”; this record says “{record}”. This does not stop activation.",
       "numberTaken": "This number is now on an active trademark in Meesam, so this copy cannot be activated. If the trademark is your client's, ask the owner to send it to you from their account. Your administrator can remove this copy at the foot of the page.",
       "needConfirm": "Confirm what the certificate says: check the box below and tick it.",
-      "correctionOpen": "A correction you sent is held. Activation waits until you withdraw it or add another certificate."
+      "correctionOpen": "A correction you sent is held. Activation waits until you withdraw it or add another certificate.",
+      "numberMissing": "This trademark has no application number yet. Enter the number on the Details tab; it can then be activated."
     },
     "removeAdminOnly": "A document is removed by the account's administrator.",
     "validFromCertificate": "read from the certificate",

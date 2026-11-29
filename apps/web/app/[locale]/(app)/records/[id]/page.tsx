@@ -203,6 +203,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           <div className="ms-note__t">{t(r.activation_requested_at ? "record.activation.inBasketTitle" : act.ready ? "record.activation.readyTitle" : "record.activation.title")}</div>
           {/* the number became active on another holder's trademark (migration 0111): this copy cannot be activated */}
           {act.number_taken ? <div style={{ margin: "6px 0", fontWeight: 600, fontSize: "1.05em", lineHeight: 1.5 }}>{t("record.activation.numberTaken")}</div> : null}
+          {/* no number yet (migration 0124): the mark is kept, and is activated once its application number is entered */}
+          {act.has_number === false ? <div style={{ margin: "6px 0", fontWeight: 600, lineHeight: 1.5 }}>{t("record.activation.numberMissing")}</div> : null}
           {r.activation_requested_at ? (
             <form method="post" action="/api/basket" className="ms-row no-print">
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="record_id" value={id} /><input type="hidden" name="from" value="record" />

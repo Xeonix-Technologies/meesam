@@ -305,6 +305,8 @@ export interface RecordDetail extends RecordState {
                 certificate_name: string | null; name_agrees: boolean | null;
                 /** migration 0111: this waiting mark's number is on an active trademark of another holder */
                 number_taken: boolean | null;
+                /** the record carries an application or registration number (migration 0124): without one it cannot be activated */
+                has_number?: boolean | null;
                 /** migration 0113: the reading in use was confirmed with a tick; corrections still open */
                 certificate_confirmed: boolean | null; corrections_open: number | null } | null;
   /** what the certificate in use says, as read (migration 0113) */

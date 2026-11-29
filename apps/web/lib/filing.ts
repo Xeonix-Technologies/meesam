@@ -28,6 +28,12 @@ export interface FilingData {
   declaration_accuracy?: boolean;
 }
 export const FILING_STEPS = 7;
+/**
+ * The filing request is set aside for now (Founder ruling 29 Nov 2026: "at this stage I don't think this information is
+ * useful in Meesam, maybe later"). Nothing is removed: the way in is shown only where FILING_REQUEST=on, and a request
+ * already begun can still be finished.
+ */
+export const filingRequestOn = () => process.env.FILING_REQUEST === "on";
 
 const ctx = (s: Session) => ({ accountId: s.accountId, userId: s.userId });
 const rows = <T = Record<string, unknown>>(r: unknown) => r as unknown as T[];

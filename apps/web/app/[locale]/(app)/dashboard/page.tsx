@@ -10,6 +10,7 @@ import { timerLabel } from "@/lib/timers";
 import { Btn, Due, Empty, MarkName, PageHead, Panel, Table } from "@/components/ms";
 import { FileDrop } from "@/components/FileDrop";
 
+import { filingRequestOn } from "@/lib/filing";
 export const dynamic = "force-dynamic";
 
 const STAGES = [
@@ -39,8 +40,9 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   const acc = pickText(session.accountName, locale) || session.userName;
   const actions = (
     <>
-      <Btn href={`/${locale}/records/new`} quiet>{t("dashboard.actions.addExisting")}</Btn>
-      <Btn href={`/${locale}/records/request`}>{t("dashboard.actions.newFiling")}</Btn>
+      {/* the form that prepares an application to a registry is set aside (Founder ruling 29 Nov 2026): shown only where FILING_REQUEST=on */}
+      <Btn href={`/${locale}/records/new`} quiet={filingRequestOn()}>{t("dashboard.actions.addExisting")}</Btn>
+      {filingRequestOn() ? <Btn href={`/${locale}/records/request`}>{t("dashboard.actions.newFiling")}</Btn> : null}
       {isAgency ? <Btn href={`/${locale}/clients`} quiet>{t("nav.clients")}</Btn> : <Btn href={`/${locale}/agencies`} quiet>{t("dashboard.actions.findAgency")}</Btn>}
     </>
   );

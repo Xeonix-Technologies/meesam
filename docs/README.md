@@ -1728,6 +1728,17 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **New filings follow the activation rule: "yes."** Not built yet: see RULING NEEDED below.
 - **The reader's confidence line (0.8): "what is your suggestion".** Suggested: keep 0.8 through the pilot and
   decide on the figures of the pilot's certificates (how many readings fell under it, how many of those were right).
-- RULING NEEDED (before new filings are built): what a new filing needs to be activated (a clear image only, as it
-  has no certificate?); whether the AED 100 filing fee is what the basket charges for it; and whether a new filing
-  that is not active shows its deadlines (today a not-active mark shows name, number and client only).
+- RULING NEEDED (before new filings are built): a new filing begins as a request with no number, and the price
+  list says AED 100 is paid "at filing". Option A (recommended): preparing the request stays free, and once the
+  application number is entered the mark must be activated (a clear image, then the basket) before reminders run
+  and before it holds its number. Option B: activation is required from the first step.
+
+## 29 Nov 2026 — Readings waited behind pictures and fingerprints
+
+- The Founder loaded some thirty issues; the readings stayed "Waiting" for a long time. The worker takes one job
+  at a time, and each issue already read had queued the cutting of its pictures and their fingerprints (two
+  model calls per mark) at the same priority. Migration 0122 orders the queue by kind: readings first.
+- The worker also took five jobs at a time and ran them one after another; those left waiting behind a long one
+  were handed back as stale after two minutes and could run twice. It now takes one job at a time, and takes
+  the next at once when there is work.
+- Not measured yet: how long the fingerprints of some 40,000 pictures take on the picture service.

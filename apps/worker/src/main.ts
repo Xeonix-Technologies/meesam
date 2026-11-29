@@ -234,13 +234,15 @@ async function runJob(conn: Db, job: Job): Promise<void> {
   }
 }
 
-async function tick(): Promise<void> {
+async function tick(): Promise<boolean> {
   ticks += 1;
-  if (!db) return;
+  if (!db) return false;
   const conn = db;
   await releaseStale(conn);
   await queueDue(conn);
-  const claimed = await withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT * FROM platform.claim_jobs(${workerId}, ${batch}::int)`));
+  const claimed = await withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT * FROM platform.claim_jobs(${workerId}, 1)`));
+  // one job at a time (29 Nov 2026): a job taken with others and left waiting behind a long one was handed back as stale
+  // after two minutes and then ran twice; and the queue's order by priority is kept only when each job is chosen when its turn comes
   const rows = claimed as unknown as Array<Record<string, unknown>>;
   for (const row of rows) {
     const job = {
@@ -262,16 +264,19 @@ async function tick(): Promise<void> {
     } as Job;
     await runJob(conn, job);
   }
+  return rows.length > 0;
 }
 
 async function loop(): Promise<void> {
   while (!stopping) {
+    let ran = false;
     try {
-      await tick();
+      ran = await tick();
     } catch (err) {
       log("error", "worker.tick", { message: cause(err) });
     }
-    await new Promise((r) => setTimeout(r, pollMs));
+    // with work in hand the next job is taken at once; an empty queue is asked again after the pause
+    if (!ran) await new Promise((r) => setTimeout(r, pollMs));
   }
 }
 

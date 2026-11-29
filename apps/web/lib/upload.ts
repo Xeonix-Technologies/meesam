@@ -1,5 +1,19 @@
 import { createHash } from "node:crypto";
+import { sql } from "drizzle-orm";
+import { withAccount } from "@meesam/db";
+import { db } from "./db";
+import type { Session } from "./session";
 import { ALLOWED_UPLOAD_TYPES, MAX_UPLOAD_BYTES, putObject, vaultConfig, vaultKey } from "./s3";
+
+/**
+ * The vault names already in use anywhere in Meesam that share this key's stem (migration 0115): the same number,
+ * date and type can come up again after a removal or in a second account, and a name is never given twice.
+ */
+export async function vaultNamesTaken(s: Session, key: string): Promise<string[]> {
+  const stem = key.replace(/\.[a-z0-9]+$/, "");
+  const r = (await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`SELECT object_key AS k FROM core.fn_vault_names_taken(${stem}::text)`))) as unknown as Array<{ k: string }>;
+  return r.map((x) => x.k);
+}
 
 export const DOC_TYPES = ["APP", "OAC", "RSP", "PUB", "OPP", "ORC", "REN", "DOU", "ASG", "LIC", "CNA", "POA", "LGR", "OTH"] as const;
 export type DocType = (typeof DOC_TYPES)[number];
@@ -9,7 +23,7 @@ export const MARK_IMAGE_TYPE = "IMG";
 export interface StoredUpload { object_key: string; doc_type: string; file_name: string; content_type: string; size: number; sha256: string; uploaded_at: string }
 
 /** Validates, names per item 43 and stores one uploaded file in the vault bucket. */
-export async function storeUpload(file: File, docType: string, registryCode: string, registrationNo: string | null, applicationNo: string | null, taken: Set<string>): Promise<StoredUpload | { error: string }> {
+export async function storeUpload(file: File, docType: string, registryCode: string, registrationNo: string | null, applicationNo: string | null, taken: Set<string>, s: Session): Promise<StoredUpload | { error: string }> {
   if (docType !== MARK_IMAGE_TYPE && !(DOC_TYPES as readonly string[]).includes(docType)) return { error: "docType" };
   const ext = ALLOWED_UPLOAD_TYPES[file.type];
   if (!ext) return { error: "fileType" };
@@ -18,8 +32,10 @@ export async function storeUpload(file: File, docType: string, registryCode: str
   const sha256 = createHash("sha256").update(body).digest("hex");
   let name = vaultKey(registrationNo, applicationNo, new Date(), docType, ext);
   let key = `${registryCode}/${name}`;
+  for (const k of await vaultNamesTaken(s, key)) taken.add(k);
+  const first = name;
   for (let n = 2; taken.has(key); n++) {
-    name = name.replace(/\.([a-z0-9]+)$/, `_${n}.$1`);
+    name = first.replace(/\.([a-z0-9]+)$/, `_${n}.$1`);
     key = `${registryCode}/${name}`;
   }
   await putObject(vaultConfig(), key, body, file.type);

@@ -191,7 +191,12 @@ export async function commitDraft(s: Session, draft: Draft, confirmations: Recor
       const ext = u.object_key.split(".").pop() ?? "bin";
       let name = vaultKey(data.registration_no ?? null, data.application_no ?? null, new Date(u.uploaded_at), u.doc_type, ext);
       let key = `${data.registry_code}/${name}`;
-      for (let n = 2; taken.has(key); n++) { name = name.replace(/\.([a-z0-9]+)$/, `_${n}.$1`); key = `${data.registry_code}/${name}`; }
+      // a name in use anywhere in Meesam is not given again (migration 0115); the draft's own file keeps its name
+      const stem = key.replace(/\.[a-z0-9]+$/, "");
+      for (const x of rows(await tx.execute(sql`SELECT object_key AS k, on_document FROM core.fn_vault_names_taken(${stem}::text)`))) if (x.on_document || x.k !== u.object_key) taken.add(String(x.k));
+      if (taken.has(key) && !taken.has(u.object_key) && u.object_key.startsWith(stem)) { key = u.object_key; }
+      const first = name;
+      for (let n = 2; taken.has(key); n++) { name = first.replace(/\.([a-z0-9]+)$/, `_${n}.$1`); key = `${data.registry_code}/${name}`; }
       taken.add(key);
       if (key !== u.object_key) { await copyObject(vaultConfig(), u.object_key, key); renamed.push(u.object_key); }
       const status = u.extraction_status === "extracted" ? "accepted" : "pending"; // the account holder accepted the read values on the review step

@@ -559,7 +559,8 @@
       "leadFirst": "Start with the registration certificate (or the latest registry document you hold). Meesam reads it and fills the next steps; you check every value before anything is saved. You can also skip this and type everything yourself.",
       "uploadRead": "Upload and read",
       "continueRead": "The next steps are pre-filled from the documents; check and correct them.",
-      "continueManual": "No document yet — the next steps are typed by hand."
+      "continueManual": "No document yet — the next steps are typed by hand.",
+      "another": "Add another document (optional):"
     },
     "review": {
       "lead": "Every field below is what will be saved. Change anything that is wrong; confirm anything the checks flag that is nevertheless correct.",

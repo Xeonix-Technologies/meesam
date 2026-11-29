@@ -22,9 +22,9 @@ export function FileDrop({ hint, ...input }: { hint: string } & Omit<InputHTMLAt
   };
   return (
     <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
-         style={{ border: over ? "2px solid currentColor" : "2px dashed currentColor", borderRadius: 10, padding: "14px 12px", opacity: over ? 1 : 0.85 }}>
+         className={over ? "file-drop file-drop--over" : "file-drop"}>
       <input ref={ref} type="file" {...input} />
-      <div className="ms-cap" style={{ marginTop: 6 }}>{hint}</div>
+      <div className="file-drop__hint">{hint}</div>
     </div>
   );
 }

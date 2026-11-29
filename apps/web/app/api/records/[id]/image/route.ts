@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const registry = (await withAccount(db(), ctx, (tx) =>
     tx.execute(sql`SELECT g.code FROM core.record r JOIN registry.registry g ON g.id = r.registry_id WHERE r.id = ${id}::uuid`))) as unknown as Array<{ code: string }>;
   try {
-    const stored = await storeUpload(file, "IMG", registry[0]?.code ?? "XX", numbers.registration_no, numbers.application_no, taken);
+    const stored = await storeUpload(file, "IMG", registry[0]?.code ?? "XX", numbers.registration_no, numbers.application_no, taken, auth.session);
     if ("error" in stored) return go(req, back, { error: stored.error, tab: "mark" });
     const docId = await addDocument(auth.session, id, stored);
     await setMarkImage(auth.session, id, docId);

@@ -196,9 +196,17 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
             ))}
           </ul>
         ) : <p className="muted">{t("intake.documents.none")}</p>}
+        {/* once a document was read, going on is the main step: it sits right under the list, above "add another" (Founder, 29 Nov 2026) */}
+        {draft.uploads.length ? (
+          <form method="post" action={action} className="form" style={{ marginBottom: 20 }}>
+            {hidden}
+            <div className="actions"><span className="muted small">{t("intake.documents.continueRead")}</span><button className="button" type="submit">{t("intake.documents.continue")}</button></div>
+          </form>
+        ) : null}
+        {draft.uploads.length ? <p className="muted small">{t("intake.documents.another")}</p> : null}
         <form method="post" action={`/api/intake/${draftId}/upload`} encType="multipart/form-data" className="form upload-form">
           <input type="hidden" name="locale" value={locale} />
-          <div className="grid-2">
+          <div className="upload-fields">
             <Field label={t("intake.documents.type")} name="doc_type">
               <select id="doc_type" name="doc_type" defaultValue="ORC">{DOC_TYPES.map((c) => <option key={c} value={c}>{c} — {t(`docTypes.${c}`)}</option>)}</select>
             </Field>
@@ -206,10 +214,12 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
           </div>
           <div className="actions"><span className="muted small">{t("intake.documents.minimum", { types: minimum.join(", ") })}</span><button type="submit" className="button-secondary">{t("intake.documents.uploadRead")}</button></div>
         </form>
-        <form method="post" action={action} className="form">
-          {hidden}
-          <div className="actions"><span className="muted small">{draft.uploads.length ? t("intake.documents.continueRead") : t("intake.documents.continueManual")}</span><button className="button" type="submit">{t("intake.documents.continue")}</button></div>
-        </form>
+        {draft.uploads.length ? null : (
+          <form method="post" action={action} className="form">
+            {hidden}
+            <div className="actions"><span className="muted small">{t("intake.documents.continueManual")}</span><button className="button" type="submit">{t("intake.documents.continue")}</button></div>
+          </form>
+        )}
       </WizardFrame>
     );
   }

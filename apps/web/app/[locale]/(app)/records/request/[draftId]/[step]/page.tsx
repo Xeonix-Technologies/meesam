@@ -241,7 +241,7 @@ export default async function FilingStep({ params, searchParams }: { params: Pro
         ) : <p className="muted">{t("intake.documents.none")}</p>}
         <form method="post" action={`/api/intake/${draftId}/upload`} encType="multipart/form-data" className="form upload-form">
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="return_step" value="6" />
-          <div className="grid-2">
+          <div className="upload-fields">
             <Field label={t("intake.documents.type")} name="doc_type">
               <select id="doc_type" name="doc_type" defaultValue="POA">{ATTACHMENTS.map((c) => <option key={c} value={c}>{c} — {t(`filing.attachments.${c}`)}</option>)}</select>
             </Field>

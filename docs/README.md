@@ -1580,3 +1580,16 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   as before.
 - A mark loaded in bulk still gets its certificate on the mark's page, where the reading happens at the upload
   and one tick follows: there is no review page before it.
+
+## 29 Nov 2026 — "Something went wrong" at Create record; the upload frame; the Continue button
+
+- Founder's test, 29 Nov 2026: creating the MILPA record a second time on the same day failed with the general
+  error. Cause: stored files are named from the numbers, the date and the type (item 43) and the name was checked
+  only within one record, so the second entry got the first one's file name. Since 0111 two accounts can hold
+  the same number, so this could also have let one account's upload take the place of another account's file
+  in storage. Fixed (migration 0115): the name is checked against every document and every open draft in
+  Meesam and numbered after them.
+- Layout, his words: "arrange the spaces, enlarge the dashed frame"; "two buttons below each other confuses,
+  move Continue to review up after 'check each one'". The file frame is larger and on its own row, the outer
+  box is no longer dashed, and once a document was read "Continue to review" sits directly under the list,
+  above "Add another document (optional)".

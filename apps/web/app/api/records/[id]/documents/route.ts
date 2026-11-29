@@ -38,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const registry = (await withAccount(db(), { accountId: auth.session.accountId, userId: auth.session.userId }, (tx) =>
     tx.execute(sql`SELECT g.code FROM core.record r JOIN registry.registry g ON g.id = r.registry_id WHERE r.id = ${id}::uuid`))) as unknown as Array<{ code: string }>;
   try {
-    const stored = await storeUpload(file, docType, registry[0]?.code ?? "XX", numbers.registration_no, numbers.application_no, taken);
+    const stored = await storeUpload(file, docType, registry[0]?.code ?? "XX", numbers.registration_no, numbers.application_no, taken, auth.session);
     if ("error" in stored) return go(req, back, { error: stored.error, tab: "documents" });
     await addDocument(auth.session, id, { ...stored, valid_until: validUntil });
     // a certificate is read as it arrives (Founder ruling 28 Nov 2026): its expiry date is checked against the record's before activation.

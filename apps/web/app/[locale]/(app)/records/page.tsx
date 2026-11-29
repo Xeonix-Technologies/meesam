@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
-import { listPortfolio, type RecordState } from "@/lib/records";
+import { listPortfolio, testClearOn, type RecordState } from "@/lib/records";
 import { timerLabel } from "@/lib/timers";
-import { Btn, Due, Empty, MarkName, PageHead, Table } from "@/components/ms";
+import { Btn, Due, Empty, MarkName, PageHead, Panel, Table } from "@/components/ms";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ const STAGES = [
   "pre_filing", "filing_examination", "acceptance_publication_opposition", "appeals", "registration",
   "post_registration_recordals", "renewal_grace_expiry", "challenges", "enforcement",
 ] as const;
-type Filters = { saved?: string; q?: string; registry?: string; stage?: string; status?: string; agency?: string; paid?: string; win?: string; fam?: string; page?: string };
+type Filters = { saved?: string; error?: string; q?: string; registry?: string; stage?: string; status?: string; agency?: string; paid?: string; win?: string; fam?: string; page?: string };
 /** Lines per page: a portfolio loaded in bulk runs to thousands of marks. */
 const PER_PAGE = 100;
 
@@ -24,7 +24,9 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
   const f = await searchParams;
   // a trademark was just removed (migration 0110): say so once; the note does not travel with the filters
   const removed = f.saved === "removed";
-  delete f.saved;
+  const cleared = f.saved === "cleared";
+  const clearError = f.error === "clearConfirm" || f.error === "clearAdmin" ? f.error : null;
+  delete f.saved; delete f.error;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -127,6 +129,8 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
     <>
       <PageHead title={t("portfolio.title")} sub={t("portfolio.sub")} actions={<><Btn href={`/${locale}/records/import`} quiet>{t("import.title")}</Btn><Btn href={`/${locale}/records/new`} quiet>{t("dashboard.actions.addExisting")}</Btn><Btn href={`/${locale}/records/request`}>{t("dashboard.actions.newFiling")}</Btn></>} />
       {removed ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.remove.done")}</div></div> : null}
+      {cleared ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("portfolio.testClear.done")}</div></div> : null}
+      {clearError ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`portfolio.testClear.${clearError}`)}</div></div> : null}
 
       {all.length > 0 ? (
         <form method="get" className="ag-filters" action={`/${locale}/records`}>
@@ -180,6 +184,17 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
           <span className="ms-cap num">{t("portfolio.pageOf", { n: pageNo, total: pages })}</span>
           {pageNo < pages ? <Link href={qs({ page: String(pageNo + 1), fam: undefined })} className="ms-link" rel="next">{t("portfolio.nextPage")}</Link> : <span />}
         </nav>
+      ) : null}
+      {/* test environments only (TEST_DATA_CLEAR=on; never production): the administrator starts a test from the beginning */}
+      {testClearOn() && (session.role === "company_admin" || session.role === "agency_admin") ? (
+        <Panel title={t("portfolio.testClear.title")}>
+          <p className="ms-sub">{t("portfolio.testClear.body")}</p>
+          <form method="post" action="/api/records/clear-test" className="ms-row no-print">
+            <input type="hidden" name="locale" value={locale} />
+            <label><input type="checkbox" name="confirm" value="1" required /> {t("portfolio.testClear.tick")}</label>
+            <button type="submit" className="ms-btn ms-btn--danger ms-btn--sm">{t("portfolio.testClear.button")}</button>
+          </form>
+        </Panel>
       ) : null}
     </>
   );

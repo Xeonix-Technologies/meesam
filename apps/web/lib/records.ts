@@ -501,6 +501,21 @@ export type { Db };
  * The account's administrator removes a trademark that was never activated (Founder ruling 28 Nov 2026; migration 0110).
  * It leaves every page and its number is free again; the row and its audit history are kept. The database decides who and which.
  */
+/** Whether this environment offers "Clear my test data" (staging; never set on production). */
+export const testClearOn = (): boolean => process.env.TEST_DATA_CLEAR === "on";
+/**
+ * Test environments only (Founder ruling 29 Nov 2026; migration 0114): the account's administrator removes all of the
+ * account's trademarks at once, active ones included. The database refuses unless this transaction says it is a
+ * test environment, and the application says so only where TEST_DATA_CLEAR=on.
+ */
+export async function clearTestData(s: Session): Promise<number> {
+  if (!testClearOn()) throw new Error("not a test environment");
+  return withAccount(db(), ctx(s), async (tx) => {
+    await tx.execute(sql`SELECT set_config('meesam.test_clear', 'on', true)`);
+    return Number(rows(await tx.execute(sql`SELECT core.fn_test_data_clear() AS n`))[0]?.n ?? 0);
+  });
+}
+
 export async function removeRecord(s: Session, recordId: string): Promise<void> {
   await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_record_remove(${recordId}::uuid)`));
 }

@@ -1548,3 +1548,20 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   who entered a held correction is told by e-mail and on the mark's page, not in the in-app notification list.
 - Not built: the tick in bulk; a cost in money on the usage table (it needs the provider's price, which is
   configuration that does not exist yet).
+
+## 29 Nov 2026 — Held corrections are a record only; one tick per mark; "Clear my test data" on staging
+
+- Founder, 29 Nov 2026, on three questions put to him: "No, Meesam staff will not open and verify anything; this
+  [is] only to keep record and verify if this issue happens more with the same user; the main purpose is avoiding
+  any manipulating in the dates which will affect the pricing. No, one tick per mark. Yes."
+- Built (migration 0114): System Admin → Certificates is a record, reading only, of every correction the checks
+  did not bear out, with how many the same user has. The functions and the route by which staff opened the
+  certificate and accepted or rejected a correction are removed. A held correction ends when the account
+  withdraws it, removes that certificate, or adds another certificate that is read. The e-mails say so.
+- One tick per mark stands as built; no bulk confirmation.
+- "Clear my test data": on the Portfolio page, for the account's administrator, only where `TEST_DATA_CLEAR=on`
+  (staging web service; never production, where the route answers 404). It removes all of the account's
+  trademarks, active ones included; rows and audit history are kept, as with a single removal.
+- This closes questions (1) and (2) of 28 Nov. Still open: (3) to (7) there.
+- `// RULING NEEDED:` a user whose certificate was truly misread twice has no person to turn to: the way out is
+  a clearer copy. Whether Meesam should act when the same user's count grows (a limit, a notice) is not ruled.

@@ -167,10 +167,10 @@ export async function sendReviewMail(to: string, name: string, locale: Locale, a
 }
 
 /**
- * A correction of what a certificate says (migration 0113): held (to the person who entered it, and to Meesam's
- * System Administrators), or settled by an administrator (accepted or rejected).
+ * A correction of what a certificate says that the checks did not bear out (migrations 0113, 0114): to the person who
+ * entered it, and to Meesam's System Administrators for their record (they open and settle nothing).
  */
-export async function sendCorrectionMail(to: string, name: string, locale: Locale, kind: "held" | "heldStaff" | "accepted" | "rejected",
+export async function sendCorrectionMail(to: string, name: string, locale: Locale, kind: "held" | "heldStaff",
                                          p: { mark: string; field: string; value: string; note: string; path: string }): Promise<void> {
   const t = translator(locale);
   const link = `${appUrl()}/${locale}/${p.path}`;

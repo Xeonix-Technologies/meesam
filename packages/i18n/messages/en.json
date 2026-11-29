@@ -436,19 +436,11 @@
       "button": "Open in Meesam",
       "held": {
         "subject": "Your correction is held: {mark}",
-        "body": "Hello {name},\n\nYou corrected \"{field}\" to \"{value}\" on the trademark {mark}. The certificate or the registry's publication did not bear it out, so activation of this trademark waits. Meesam's administrators have been told and will settle it; you can also withdraw the correction:\n{link}\n\nMeesam"
+        "body": "Hello {name},\n\nYou corrected \"{field}\" to \"{value}\" on the trademark {mark}. The certificate or the registry's publication does not bear it out, so activation of this trademark waits and the correction is recorded with Meesam. Withdraw the correction and confirm what the certificate says, or add a clearer certificate:\n{link}\n\nMeesam"
       },
       "heldStaff": {
         "subject": "A certificate correction is held: {mark}",
-        "body": "Hello {name},\n\nAn account corrected \"{field}\" to \"{value}\" on the trademark {mark}, and the certificate or the registry's publication did not bear it out. Activation waits until a System Administrator settles it:\n{link}\n\nMeesam"
-      },
-      "accepted": {
-        "subject": "Your correction was accepted",
-        "body": "Hello {name},\n\nMeesam accepted your correction of \"{field}\". Open the trademark, check what is shown and confirm it with a tick:\n{link}\n\nNote: {note}\n\nMeesam"
-      },
-      "rejected": {
-        "subject": "Your correction was not accepted",
-        "body": "Hello {name},\n\nMeesam did not accept your correction of \"{field}\". What the certificate says stands. Open the trademark to confirm it or to add a clearer certificate:\n{link}\n\nNote: {note}\n\nMeesam"
+        "body": "Hello {name},\n\nAn account corrected \"{field}\" to \"{value}\" on the trademark {mark}, and the certificate or the registry's publication does not bear it out. Activation waits. This is for the record only; there is nothing to open or settle:\n{link}\n\nMeesam"
       }
     }
   },
@@ -488,7 +480,16 @@
     "notActiveTitle": "{n} trademark(s) not active",
     "notActiveBody": "Only their names, numbers and clients are shown until they are activated: no dates, no reminders, no watch. In the basket now: {basket}.",
     "search": "Search",
-    "searchHint": "Mark name, number or client"
+    "searchHint": "Mark name, number or client",
+    "testClear": {
+      "title": "Test data (staging only)",
+      "body": "Removes all trademarks of this account at once, active ones included, so that a test can start from the beginning. Their numbers are free again. This button does not exist on the live site.",
+      "tick": "I want to remove all trademarks of this account.",
+      "button": "Clear my test data",
+      "done": "Test data cleared. All trademarks of this account were removed.",
+      "clearConfirm": "Nothing was removed: tick the box first.",
+      "clearAdmin": "Nothing was removed: only the account's administrator can clear test data."
+    }
   },
   "intake": {
     "title": "Add an existing trademark",
@@ -801,7 +802,7 @@
       "numberActive": "Not saved: this number is already on an active trademark in Meesam. If the trademark is your client's, ask the owner to send it to you from their account; you will then both work on the same record.",
       "numberMine": "Not saved: this number is already on another trademark in your Portfolio at this registry.",
       "certTick": "Nothing was confirmed: tick the box first.",
-      "certHeld": "Your correction is held: the certificate or the registry's publication did not bear it out. Activation waits. Meesam's administrators have been told and you will hear the outcome by e-mail. You can withdraw the correction below.",
+      "certHeld": "Your correction is held: the certificate or the registry's publication does not bear it out. Activation waits, and the correction is recorded with Meesam. Withdraw it below and confirm what the certificate says, or add a clearer certificate.",
       "certNotYet": "Not done: the certificate does not agree with this record yet, or a correction of this field is already open.",
       "certCorrection": "Not sent: choose a field and write a value it can take (a date as YYYY-MM-DD; classes as numbers from 1 to 45)."
     },
@@ -1029,7 +1030,7 @@
       "certNameNote": "Please check: the certificate names the mark “{cert}”; this record says “{record}”. This does not stop activation.",
       "numberTaken": "This number is now on an active trademark in Meesam, so this copy cannot be activated. If the trademark is your client's, ask the owner to send it to you from their account. Your administrator can remove this copy at the foot of the page.",
       "needConfirm": "Confirm what the certificate says: check the box below and tick it.",
-      "correctionOpen": "A correction you sent is still open. Activation waits until it is settled or you withdraw it."
+      "correctionOpen": "A correction you sent is held. Activation waits until you withdraw it or add another certificate."
     },
     "removeAdminOnly": "A document is removed by the account's administrator.",
     "validFromCertificate": "read from the certificate",
@@ -1054,12 +1055,12 @@
       "tick": "I confirm this is what the certificate says.",
       "button": "Confirm",
       "wrong": "Something is not right? Send a correction",
-      "wrongHelp": "Choose the field and write the correct value (a date as YYYY-MM-DD; classes as numbers, for example 29, 30). Meesam checks it against the certificate and against what the registry published. If they do not bear it out, activation waits and Meesam's administrators are told. The number is not corrected here.",
+      "wrongHelp": "Choose the field and write the correct value (a date as YYYY-MM-DD; classes as numbers, for example 29, 30). Meesam checks it against the certificate and against what the registry published. If they do not bear it out, activation waits and the correction is recorded with Meesam. The number is not corrected here.",
       "field": "Field",
       "value": "Correct value",
       "send": "Send correction",
       "withdraw": "Withdraw",
-      "heldNote": "Meesam could not bear it out; an administrator will settle it.",
+      "heldNote": "The certificate does not bear it out. Withdraw it and confirm what the certificate says, or add a clearer certificate.",
       "states": {
         "checking": "being checked",
         "accepted": "accepted",
@@ -1449,31 +1450,19 @@
     },
     "certificates": {
       "title": "Certificates",
-      "sub": "Corrections of a certificate's reading that the certificate or the publication did not bear out. Activation of the trademark waits until you settle each one.",
-      "held": "Held corrections",
-      "none": "Nothing is held.",
-      "open": "Open the certificate",
+      "sub": "A record of corrections that the certificate or the publication did not bear out, to see whether it recurs with the same user. Reading only: nothing is opened or settled here.",
+      "held": "Corrections not borne out",
+      "none": "Nothing on record.",
       "field": "Field",
       "read": "Meesam read",
       "corrected": "The account says",
-      "certificateSays": "Second look at the certificate",
-      "publicationSays": "The registry's publication",
+      "certificateSays": "Certificate",
+      "publicationSays": "Publication",
       "check": {
         "supports": "bears the correction out",
         "contradicts": "says otherwise",
         "unclear": "could not tell",
         "none": "nothing published to compare"
-      },
-      "note": "Note to the account (required to reject)",
-      "accept": "Accept the correction",
-      "reject": "Reject",
-      "saved": {
-        "accepted": "Accepted. The account has been told and can now confirm.",
-        "rejected": "Rejected. The account has been told."
-      },
-      "errors": {
-        "noteRequired": "Write a note for the account before rejecting.",
-        "generic": "Something went wrong. Please try again."
       },
       "usage": "What the certificate reader has used",
       "usageNote": "Counted in tokens, as the AI provider bills. Multiply by the provider's current price per token for the cost.",
@@ -1485,7 +1474,13 @@
         "checks": "Corrections checked",
         "input": "Tokens in",
         "output": "Tokens out"
-      }
+      },
+      "when": "When",
+      "who": "Who",
+      "mark": "Trademark",
+      "findings": "What the checks found",
+      "state": "Now",
+      "byUser": "On record for this user: {n}"
     }
   },
   "links": {

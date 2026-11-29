@@ -76,18 +76,9 @@ RESET ROLE;
 INSERT INTO core.app_user (id, account_id, email, name, role, status)
   SELECT '00000000-0000-0000-0000-000000113c01', a.id, 'sys@x113.test', 'Sys', 'company_admin', 'active' FROM core.account a WHERE a.is_staff LIMIT 1;
 INSERT INTO platform.staff_role (user_id, role) SELECT '00000000-0000-0000-0000-000000113c01', 'system_admin' WHERE EXISTS (SELECT 1 FROM core.app_user WHERE id = '00000000-0000-0000-0000-000000113c01');
-DO $$ DECLARE v uuid := (SELECT id FROM t113 WHERE k = 'name'); who record; code text := ''; BEGIN
-  ASSERT (SELECT count(*) FROM platform.fn_certificate_corrections() WHERE id = v AND field = 'mark_text_en' AND corrected_value = 'Milpa Foods') = 1, 'the held correction is in the staff queue';
-  ASSERT (SELECT file_name FROM platform.fn_certificate_correction_file(v)) = 'c.pdf', 'with its certificate';
-  BEGIN PERFORM platform.fn_certificate_correction_settle(v, true, 'ok', '00000000-0000-0000-0000-000000113a01'); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
-  ASSERT code = '42501', 'only a System Administrator settles: ' || code;
-  IF EXISTS (SELECT 1 FROM core.app_user WHERE id = '00000000-0000-0000-0000-000000113c01') THEN
-    SELECT * INTO who FROM platform.fn_certificate_correction_settle(v, true, 'the certificate says so', '00000000-0000-0000-0000-000000113c01');
-    ASSERT who.email = 'adm@x113.test', 'the person who entered it is told the outcome';
-    ASSERT (SELECT mark_text_en FROM core.certificate_reading WHERE document_id = '00000000-0000-0000-0000-000000113d02') = 'Milpa Foods', 'accepted by staff: the reading carries it';
-    ASSERT (SELECT mark_text ->> 'en' FROM core.record WHERE id = '00000000-0000-0000-0000-000000113e01') = 'Milpa', 'staff did not write to the record';
-    ASSERT (SELECT count(*) FROM platform.fn_certificate_corrections() WHERE id = v) = 0, 'and it left the queue';
-  END IF;
+DO $$ DECLARE v uuid := (SELECT id FROM t113 WHERE k = 'name'); BEGIN
+  -- the record staff see (0114 made it a record only: nothing is opened or settled by staff)
+  ASSERT (SELECT count(*) FROM platform.fn_certificate_corrections() WHERE id = v AND field = 'mark_text_en' AND corrected_value = 'Milpa Foods' AND state = 'held' AND by_user = 1) = 1, 'the held correction is on the staff record';
   ASSERT (SELECT sum(readings) FROM platform.fn_certificate_reader_usage()) >= 1 AND (SELECT sum(checks) FROM platform.fn_certificate_reader_usage()) >= 1, 'the reader''s use is counted';
 END $$;
 ROLLBACK;

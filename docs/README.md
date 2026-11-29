@@ -1714,3 +1714,20 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Migration 0120: loading 348 and 350 again completes them; the reading of the earlier file is stopped, and when
   the new reading ends what it did not meet (the marks and notices of 353) is taken out of the issue.
 - RULING NEEDED: none. Open: an issue whose date was entered wrongly cannot be corrected by loading it again.
+
+## 29 Nov 2026 — Four answers of the Founder
+
+- **Own application published: "Yes."** When the number of a watched record appears among the accepted marks
+  (national or international), each holder is told once, by e-mail and on the trademark's Watch tab, with the
+  classes and applicant as printed, the last day to oppose as Meesam computed it, and the source. He added that
+  his certificates will be in a different account from the one he uses as administrator.
+- **Matches from past issues: "very high match only on both, with a message mentioning the publication date
+  highlighted."** Built (migration 0121): only a Very high match from a past issue is kept; it is an alert on
+  the Alerts page (and counted on the Watch tab), with a highlighted line "Past issue: published <date>", and
+  it is not e-mailed. The band is the engine's setting `past_from_band`.
+- **New filings follow the activation rule: "yes."** Not built yet: see RULING NEEDED below.
+- **The reader's confidence line (0.8): "what is your suggestion".** Suggested: keep 0.8 through the pilot and
+  decide on the figures of the pilot's certificates (how many readings fell under it, how many of those were right).
+- RULING NEEDED (before new filings are built): what a new filing needs to be activated (a clear image only, as it
+  has no certificate?); whether the AED 100 filing fee is what the basket charges for it; and whether a new filing
+  that is not active shows its deadlines (today a not-active mark shows name, number and client only).

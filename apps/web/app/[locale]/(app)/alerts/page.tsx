@@ -66,6 +66,8 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                       ? <><b>{t("alerts.lastDay", { date: formatDate(a.deadline, locale) })}</b> <span className={a.days_left !== null && a.days_left <= 10 ? "flag flag-red" : "flag"}>{a.days_left !== null && a.days_left >= 0 ? t("alerts.daysLeft", { n: a.days_left }) : t("alerts.windowClosed")}</span>
                           <div className="ms-cap">{t(a.deadline_by_hand ? "alerts.deadlineByHand" : "alerts.deadlineComputed")}</div></>
                       : <span className="ms-cap">{t("alerts.noDeadline")}</span>}
+                    {/* a match from an issue loaded as history says so, with its date (Founder ruling 29 Nov 2026) */}
+                    {a.past ? <div><b className="flag flag-amber">{t("alerts.past", { date: formatDate(a.published_on, locale) })}</b></div> : null}
                   </div>
                 </header>
                 <div className="al-pair">

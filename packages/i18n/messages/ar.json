@@ -2768,7 +2768,8 @@
     "sameClassOnly": "الفئة نفسها فقط",
     "goods": "السلع أو الخدمات كما نُشرت",
     "translationNote": "ترجمة من ميسم لتيسير القراءة. النص الرسمي هو نص مكتب التسجيل.",
-    "watchedIn": "مراقَبة في {registry}"
+    "watchedIn": "مراقَبة في {registry}",
+    "past": "عدد سابق: نُشر في {date}"
   },
   "pricing": {
     "title": "الأسعار",
@@ -2942,7 +2943,9 @@
       "registered": "تسجيل العلامة",
       "renewed": "تجديد التسجيل",
       "cancellation": "شطب العلامة",
-      "licence_cancellation": "إلغاء الترخيص باستعمال العلامة"
+      "licence_cancellation": "إلغاء الترخيص باستعمال العلامة",
+      "accepted": "نشر طلبك للاعتراض",
+      "madrid": "نشر تسجيلك الدولي للاعتراض"
     },
     "fields": {
       "change": "البيان",
@@ -2953,7 +2956,10 @@
       "registration_no": "رقم التسجيل",
       "registered": "تاريخ التسجيل",
       "changed_on": "تاريخ التعديل",
-      "recorded_on": "تاريخ التأشير"
+      "recorded_on": "تاريخ التأشير",
+      "classes": "الفئات",
+      "applicant": "مقدم الطلب كما نُشر",
+      "oppose_until": "آخر يوم للاعتراض كما حسبه ميسم"
     }
   }
 }

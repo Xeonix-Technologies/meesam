@@ -804,12 +804,12 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           <Table head={[t("news.when"), t("news.what"), t("news.details"), t("news.source")]}>
             {news.map((x) => {
               const f = x.fields as Record<string, unknown>;
-              const line = (k: string) => (typeof f[k] === "string" && f[k] ? <div key={k}><span className="ms-cap">{t(`news.fields.${k}`)}: </span><bdi>{String(f[k])}</bdi></div> : null);
+              const line = (k: string) => (typeof f[k] === "string" && f[k] ? <div key={k}><span className="ms-cap">{t(`news.fields.${k}`)}: </span><bdi>{k === "oppose_until" ? fmt(String(f[k])) : String(f[k])}</bdi></div> : null);
               return (
                 <tr key={x.id}>
                   <td>{fmt(x.publication_date)}</td>
                   <td><b>{t(`news.parts.${x.part}`)}</b></td>
-                  <td>{["change", "new_owner", "new_address", "licensee", "agent", "registration_no", "registered", "changed_on", "recorded_on"].map(line)}</td>
+                  <td>{["change", "new_owner", "new_address", "licensee", "agent", "registration_no", "registered", "changed_on", "recorded_on", "classes", "applicant", "oppose_until"].map(line)}</td>
                   <td className="ms-cap"><span className="num">{x.registry_code}</span>{x.issue_no ? <> · {t("news.issue", { no: x.issue_no })}</> : null}{x.page ? <> · {t("news.page", { n: x.page })}</> : null}</td>
                 </tr>
               );

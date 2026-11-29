@@ -45,6 +45,7 @@ DO $$ DECLARE v uuid := current_setting('t120.issue')::uuid; a uuid := current_s
          || (SELECT string_agg(application_no, ',') FROM watch.published_mark WHERE issue_id = v);
   ASSERT (SELECT array_agg(part ORDER BY part) FROM watch.published_notice WHERE issue_id = v) = ARRAY['renewed'], 'and the notice of a part the full set does not have';
   ASSERT (SELECT recovery_log @> '[{"step": "swept", "marks": 1, "notices": 1}]'::jsonb FROM watch.publication_issue WHERE id = v), 'written to the issue''s log';
+  ASSERT (watch.fn_read_run_outcome(b) ->> 'marks')::int = 2, 'the reading counts the mark it met again and the one it stored (0123): ' || (watch.fn_read_run_outcome(b) ->> 'marks');
 END $$;
 ROLLBACK;
 \echo ALL 0120 TESTS PASSED

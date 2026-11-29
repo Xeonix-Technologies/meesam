@@ -187,7 +187,7 @@ const RUN_COLUMNS = sql`
   u.created_at, u.file_name, u.page_count, u.first_page, u.entries_found, u.from_page, u.to_page, u.parts_total,
   (SELECT count(*)::int FROM watch.read_part p WHERE p.run_id = u.id AND p.status = 'done') AS parts_done,
   (SELECT count(*)::int FROM watch.read_part p WHERE p.run_id = u.id AND p.status = 'failed') AS parts_failed,
-  (SELECT count(*)::int FROM watch.published_mark m WHERE m.issue_id = u.issue_id AND m.extraction ->> 'run_id' = u.id::text) AS marks,
+  (SELECT count(*)::int FROM watch.published_mark m WHERE m.issue_id = u.issue_id AND COALESCE(m.extraction ->> 'seen_run', m.extraction ->> 'run_id') = u.id::text) AS marks,
   u.input_tokens::text, u.output_tokens::text, extract(epoch FROM COALESCE(u.finished_at, now()) - u.started_at)::int AS seconds, u.outcome, u.error,
   (SELECT x.name FROM core.app_user x WHERE x.id = u.requested_by) AS requested_by_name`;
 const RUN_FROM = sql`watch.read_run u JOIN watch.publication_issue i ON i.id = u.issue_id JOIN watch.publication_source s ON s.id = i.source_id JOIN registry.registry g ON g.id = s.registry_id`;
@@ -202,7 +202,7 @@ export const listRunMarks = (id: string) => read<OpsRunMark>(sql`
          COALESCE((m.extraction ->> 'has_image')::boolean, false) AS has_image, m.extraction ->> 'image_description' AS image_description,
          m.classes::int[] AS classes, m.extraction ->> 'goods' AS goods, m.applicant_name, m.applicant_country, m.agent_name, m.extraction ->> 'agent_city' AS agent_city,
          (m.extraction ->> 'confidence')::float8 AS confidence, m.verify_state::text
-    FROM watch.read_run u JOIN watch.published_mark m ON m.issue_id = u.issue_id AND m.extraction ->> 'run_id' = u.id::text
+    FROM watch.read_run u JOIN watch.published_mark m ON m.issue_id = u.issue_id AND COALESCE(m.extraction ->> 'seen_run', m.extraction ->> 'run_id') = u.id::text
    WHERE u.id = ${id}::uuid
    ORDER BY (m.extraction ->> 'page')::int NULLS LAST, m.application_no LIMIT 1000`);
 export const requestReadRun = (s: Session, issueId: string, model: string, fromPage: number | null = null, toPage: number | null = null) =>

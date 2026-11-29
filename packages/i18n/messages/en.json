@@ -60,7 +60,8 @@
     "off": "Off",
     "saved": "Saved.",
     "comingSoon": "Coming in a later step",
-    "dropHint": "Choose a file, or drag it here."
+    "dropHint": "Choose a file, or drag it here.",
+    "dropBusy": "Uploading and reading… please wait."
   },
   "who": {
     "title": "Who are you?",
@@ -263,7 +264,9 @@
     "answer": "Answer",
     "unreadMessages": "{n} unread message(s)",
     "calendarFeed": "Calendar feed",
-    "alertsSee": "See the alerts"
+    "alertsSee": "See the alerts",
+    "quickAdd": "Add an existing trademark: drop its registration certificate here, or choose the file.",
+    "quickAddByHand": "No certificate at hand? Type the details instead"
   },
   "stages": {
     "pre_filing": "Pre-filing",
@@ -560,7 +563,9 @@
       "uploadRead": "Upload and read",
       "continueRead": "The next steps are pre-filled from the documents; check and correct them.",
       "continueManual": "No document yet — the next steps are typed by hand.",
-      "another": "Add another document (optional):"
+      "another": "Add another document (optional):",
+      "dropHint": "Drop the certificate here, or choose the file. Meesam reads it at once and recognises what kind of document it is.",
+      "byHand": "I have no document: type the details by hand"
     },
     "review": {
       "lead": "Every field below is what will be saved. Change anything that is wrong; confirm anything the checks flag that is nevertheless correct.",
@@ -1070,7 +1075,9 @@
         "rejected": "not accepted",
         "withdrawn": "withdrawn"
       }
-    }
+    },
+    "imageDrop": "Drop the mark image here, or click to choose it",
+    "imageDropReplace": "Drop a new image here, or click, to replace it"
   },
   "settings": {
     "title": "Account",

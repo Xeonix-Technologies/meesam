@@ -7,16 +7,15 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { getDraft, listNiceClasses, listRegistries, profileRules, saveDraftWarnings } from "@/lib/records";
 import { INTAKE_STAGES, reachedAtLeast, runChecks } from "@/lib/checks";
-import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
 import { WizardFrame } from "@/components/intake";
 import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
-export default async function IntakeStep({ params, searchParams }: { params: Promise<{ locale: string; draftId: string; step: string }>; searchParams: Promise<{ error?: string; notice?: string; n?: string }> }) {
+export default async function IntakeStep({ params, searchParams }: { params: Promise<{ locale: string; draftId: string; step: string }>; searchParams: Promise<{ r?: string; error?: string; notice?: string; n?: string }> }) {
   const { locale, draftId, step: stepRaw } = await params;
-  const { error, notice, n: noticeN } = await searchParams;
+  const { error, notice, n: noticeN, r: fromReviewRaw } = await searchParams;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -28,10 +27,14 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (draft.status === "committed" && draft.record_id) redirect(`/${locale}/records/${draft.record_id}`);
   const t = translator(locale);
   const d = draft.data;
+  // a step opened from the review's "Change" link goes back to the review; the review goes back to the certificate
+  const fromReview = fromReviewRaw === "1" && step !== 6;
+  const back = step === 6 ? 5 : fromReview ? 6 : undefined;
   const hidden = (
     <>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="step" value={step} />
+      {fromReview ? <input type="hidden" name="ret" value="review" /> : null}
     </>
   );
   const action = `/api/intake/${draftId}/step`;
@@ -52,7 +55,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
                      WHERE a.owner_account_id = ${session.accountId}::uuid AND a.status = 'accepted' AND a.ended_at IS NULL`))) as unknown as Array<{ id: string; name: Record<string, string> }>;
     const isAgency = session.accountKind === "agency_office";
     return (
-      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={1} title={title} error={error}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={1} title={title} error={error}>
         <p className="lead">{t("intake.manager.lead")}</p>
         <form method="post" action={action} className="form">
           {hidden}
@@ -75,7 +78,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (step === 2) {
     const registries = await listRegistries(true);
     return (
-      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={2} title={title} error={error}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={2} title={title} error={error}>
         <form method="post" action={action} className="form">
           {hidden}
           <Field label={t("intake.registry")} name="registry_code" hint={readFrom("registry_code")}>
@@ -102,7 +105,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     const classes = await listNiceClasses();
     const chosen = new Set(d.classes ?? []);
     return (
-      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={3} title={title} error={error}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={3} title={title} error={error}>
         <form method="post" action={action} className="form">
           {hidden}
           <fieldset className="field">
@@ -142,7 +145,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     const st = d.stage;
     const dateInput = (name: keyof typeof d) => <input id={name} name={name} type="date" max="9999-12-31" defaultValue={(d[name] as string | undefined) ?? ""} dir="ltr" />;
     return (
-      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={4} title={title} error={error} notice={notice}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={4} title={title} error={error} notice={notice}>
         <form method="post" action={action} className="form">
           {hidden}
           <div className="grid-2">
@@ -174,9 +177,8 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
 
   // ---- 5. documents
   if (step === 5) {
-    const minimum = ["ORC", "POA"];
     return (
-      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={5} title={title} error={error}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={5} title={title} error={error}>
         <p className="lead">{t("intake.documents.leadFirst")}</p>
         {notice === "read" ? <p className="notice" role="status">{t("intake.notices.read", { n: noticeN ?? "0" })}</p> : null}
         {notice === "readNothing" ? <p className="notice" role="status">{t("intake.notices.readNothing")}</p> : null}
@@ -204,20 +206,17 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
           </form>
         ) : null}
         {draft.uploads.length ? <p className="muted small">{t("intake.documents.another")}</p> : null}
-        <form method="post" action={`/api/intake/${draftId}/upload`} encType="multipart/form-data" className="form upload-form">
+        <form method="post" action={`/api/intake/${draftId}/upload`} encType="multipart/form-data" className="form">
           <input type="hidden" name="locale" value={locale} />
-          <div className="upload-fields">
-            <Field label={t("intake.documents.type")} name="doc_type">
-              <select id="doc_type" name="doc_type" defaultValue="ORC">{DOC_TYPES.map((c) => <option key={c} value={c}>{c} — {t(`docTypes.${c}`)}</option>)}</select>
-            </Field>
-            <Field label={t("intake.documents.file")} name="file" hint={t("intake.documents.fileHint")}><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
-          </div>
-          <div className="actions"><span className="muted small">{t("intake.documents.minimum", { types: minimum.join(", ") })}</span><button type="submit" className="button-secondary">{t("intake.documents.uploadRead")}</button></div>
+          {/* the file is stored and read as soon as it is chosen or dropped; Meesam identifies the type of document */}
+          <FileDrop auto busyHint={t("common.dropBusy")} hint={t("intake.documents.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required />
+          <p className="muted small">{t("intake.documents.fileHint")}</p>
+          <noscript><button type="submit" className="button-secondary">{t("intake.documents.uploadRead")}</button></noscript>
         </form>
         {draft.uploads.length ? null : (
           <form method="post" action={action} className="form">
             {hidden}
-            <div className="actions"><span className="muted small">{t("intake.documents.continueManual")}</span><button className="button" type="submit">{t("intake.documents.continue")}</button></div>
+            <div className="actions"><span /><button className="link-button" type="submit">{t("intake.documents.byHand")}</button></div>
           </form>
         )}
       </WizardFrame>
@@ -239,7 +238,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   ];
   const readCount = Object.keys(sources).length;
   return (
-    <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={6} title={title} error={error}>
+    <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={6} title={title} error={error}>
       <p className="lead">{t("intake.review.lead")}</p>
       {readCount ? <p className="muted small">{t("intake.review.readLead", { n: readCount })}</p> : null}
       <table className="review">
@@ -250,7 +249,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
             return (
               <tr key={k}><th>{k}</th><td>{v || "—"} {f ? readTag(f) : null}</td>
                 <td className="small muted">{src ? <>{src.file}{src.quote ? <> — “{src.quote}”</> : null}</> : f ? t("intake.review.typed") : ""}</td>
-                <td className="small"><Link href={`/${locale}/records/new/${draftId}/${s}`}>{t("intake.review.change")}</Link></td></tr>
+                <td className="small"><Link href={`/${locale}/records/new/${draftId}/${s}?r=1`}>{t("intake.review.change")}</Link></td></tr>
             );
           })}
         </tbody>
@@ -273,7 +272,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
                       <label className="field"><span className="field-label">{t("intake.review.fixValue")}</span>
                         <input name={`fix:${w.field}`} type={isDate ? "date" : "text"} dir="ltr" defaultValue={typeof current === "string" ? current : ""} />
                       </label>
-                    ) : <span className="muted small"><Link href={`/${locale}/records/new/${draftId}/3`}>{t("intake.review.change")}</Link></span>}
+                    ) : <span className="muted small"><Link href={`/${locale}/records/new/${draftId}/3?r=1`}>{t("intake.review.change")}</Link></span>}
                     <label className="field"><span className="field-label">{t("intake.review.confirmNote")}</span><input name={`confirm:${w.code}:${w.field}`} placeholder={t("intake.review.confirmPlaceholder")} /></label>
                   </div>
                 </div>

@@ -68,6 +68,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   await saveDraftStep(auth.session, draftId, step, patch);
   if (yearFixed) { yearFixed = false; return go(req, `${base}/4`, { notice: "yearFixed" }); }
   // from the certificate straight to the review when it filled what the review needs; each field there has its "Change" link
-  if (step === 5 && readyForReview({ ...draft.data, ...patch } as IntakeData)) return go(req, `${base}/6`);
+  // a step opened from the review's "Change" link returns to the review (Founder, 29 Nov 2026)
+  if (str(form, "ret") === "review") return go(req, `${base}/6`);
+  if ((step === 5 || (step === 1 && draft.uploads.length > 0)) && readyForReview({ ...draft.data, ...patch } as IntakeData)) return go(req, `${base}/6`);
   return go(req, `${base}/${nextStep(step, stepOrder(draft.data._one_manager))}`);
 }

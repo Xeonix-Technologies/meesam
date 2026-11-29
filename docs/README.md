@@ -1607,3 +1607,25 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - A clean certificate is now two pages: the certificate, then review and accept.
 - `// RULING NEEDED:` whether the upload should start by itself as soon as a file is chosen or dropped, without
   the "Upload and read" button (not built: a wrong file would be read and paid for before the user could stop it).
+
+## 29 Nov 2026 — Drop the certificate and go; one place for the image; the way back
+
+- Founder, 29 Nov 2026, six points after testing: (1) "make these two steps in one; from the dashboard where it
+  says add existing trademark I can drag and drop; Meesam can identify which type of document"; (2) the two
+  buttons "Upload and read" and "Continue to review" were still both there; (3) the certificate page came back
+  after a reading ("no need for it, I should go to the details"); (4) "Back" led forward; (5) "make the space
+  that shows the mark image the same one where I can upload or drop the image"; (6) "avoid as much as you can
+  vertical scrolling and horizontal scrolling in all Meesam pages".
+- Built: (1) the empty Dashboard and Portfolio take the certificate dropped on them: the draft is opened, the
+  file stored and read, and the review opens (`/api/intake/start`, `lib/intake.ts`). The type list is gone from
+  the wizard: the reader's own finding (certificate, application receipt, publication, renewal, power of
+  attorney) names the document; until it has, the first file counts as the registration certificate.
+  (2) A file is sent as soon as it is chosen or dropped; "Upload and read" exists only without scripts, and
+  typing by hand is a link. This settles the question left open earlier today. (3) The review opens whenever
+  the draft holds what it needs, also when the file added nothing new. (4) A step opened from the review's
+  "Change" link returns to the review on Continue and on Back; the review's Back goes to the certificate.
+  (5) On the Mark tab the image and its upload are one box; the separate "Mark image" panel is removed.
+  (6) Recorded as a working convention in CLAUDE.md; applied here by removing that panel and making the frame
+  lower. The other pages have not been gone through yet.
+- `// RULING NEEDED:` an acceptance notice or a document the reader cannot name is filed as "Other"; a file
+  dropped by mistake is read (and counted) before the user can stop it, and is taken away with "Remove".

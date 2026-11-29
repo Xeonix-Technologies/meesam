@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 import { passAddressee, passPreview } from "@/lib/pass";
 import { timerLabel } from "@/lib/timers";
 import { Btn, Due, Empty, MarkName, PageHead, Panel, Table } from "@/components/ms";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
     return (
       <>
         {head}
-        <Empty title={t("dashboard.emptyTitle")} body={t("dashboard.empty")} actions={<Btn href={`/${locale}/records/new`}>{t("dashboard.actions.addExisting")}</Btn>} />
+        <Empty title={t("dashboard.emptyTitle")} body={t("dashboard.empty")} actions={<form method="post" action="/api/intake/start" encType="multipart/form-data" className="quick-add"><input type="hidden" name="locale" value={locale} /><FileDrop auto busyHint={t("common.dropBusy")} hint={t("dashboard.quickAdd")} name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /><p className="ms-cap"><a className="ms-link" href={`/${locale}/records/new`}>{t("dashboard.quickAddByHand")}</a></p></form>} />
         <Panel title={t("dashboard.notices")}><p className="ms-sub">{t("dashboard.noticePilot")}</p></Panel>
       </>
     );

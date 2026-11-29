@@ -22,7 +22,7 @@ import { Field } from "@/components/Field";
 import { Btn, Due, Empty, MarkName, Panel, Table } from "@/components/ms";
 import { PrintButton } from "@/components/PrintButton";
 import { COUNTRIES } from "@/components/countries";
-import { FileDrop } from "@/components/FileDrop";
+import { FileDrop, ImageDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -507,7 +507,14 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           <div className="ms-grid2">
             <Panel title={t("record.mark")}>
               <div className="ms-row" style={{ gap: 20, alignItems: "flex-start" }}>
-                {r.mark_image_doc_id ? <a href={`/api/documents/${r.mark_image_doc_id}`} className="mark-image" style={{ width: 200 }}><img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} style={{ maxWidth: "100%", maxHeight: 160 }} /></a> : null}
+                {r.can_edit ? (
+                  <div>
+                    <ImageDrop action={`/api/records/${id}/image`} locale={locale} accept=".png,.jpg,.jpeg,.webp" busyHint={t("common.dropBusy")} hint={t(r.mark_image_doc_id ? "record.imageDropReplace" : "record.imageDrop")}>
+                      {r.mark_image_doc_id ? <img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} /> : null}
+                    </ImageDrop>
+                    <div className="ms-cap" style={{ maxWidth: 220 }}>{t("record.imageHint")}{r.mark_image_doc_id ? <> · <a href={`/api/documents/${r.mark_image_doc_id}`} className="ms-link">{t("record.downloadOriginal")}</a></> : null}</div>
+                  </div>
+                ) : r.mark_image_doc_id ? <a href={`/api/documents/${r.mark_image_doc_id}`} className="mark-image" style={{ width: 200 }}><img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} style={{ maxWidth: "100%", maxHeight: 160 }} /></a> : null}
                 <div className="ms-stack" style={{ gap: 6 }}>
                   <MarkName as="div" runs={[r.mark_text?.ar, r.mark_text?.en]} />
                   <dl className="ms-kv">
@@ -563,29 +570,6 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               </form>
             </Panel>
           ) : null}
-          <Panel title={t("record.markImage")} sub={t("record.imageWhy")}>
-            {r.mark_image_doc_id ? (() => {
-              const doc = r.documents.find((x) => x.id === r.mark_image_doc_id);
-              return (
-                <div className="mark-image-row">
-                  <figure className="mark-image"><a href={`/api/documents/${r.mark_image_doc_id}`}><img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} /></a></figure>
-                  <div className="small muted">
-                    {doc ? <>{doc.file_name} · {fmt(doc.created_at)} · <a href={`/api/documents/${r.mark_image_doc_id}`} className="ms-link">{t("record.downloadOriginal")}</a><br /></> : null}
-                    {t("record.imageHow")}
-                  </div>
-                </div>
-              );
-            })() : <p className="ms-sub">{t("record.noImage")}</p>}
-            {r.can_edit ? (
-              <form method="post" action={`/api/records/${id}/image`} encType="multipart/form-data" className="form upload-form">
-                <input type="hidden" name="locale" value={locale} />
-                <div className="grid-2">
-                  <Field label={r.mark_image_doc_id ? t("record.replaceImage") : t("record.uploadImage")} name="file" required={false} hint={t("record.imageHint")}><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".png,.jpg,.jpeg,.webp" required /></Field>
-                </div>
-                <div className="actions"><span /><button className="ms-btn ms-btn--quiet" type="submit">{t("intake.documents.upload")}</button></div>
-              </form>
-            ) : null}
-          </Panel>
         </>
       ) : null}
 

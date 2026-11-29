@@ -28,8 +28,10 @@ export function Steps({ t, current, order = STEP_ORDER }: { t: Translator; curre
   );
 }
 
-export function WizardFrame({ t, locale, draftId, step, title, children, error, notice, oneManager }: { t: Translator; locale: Locale; draftId: string; step: number; title: string; children: ReactNode; error?: string | null; notice?: string | null; oneManager?: boolean }) {
+export function WizardFrame({ t, locale, draftId, step, title, children, error, notice, oneManager, back }: { t: Translator; locale: Locale; draftId: string; step: number; title: string; children: ReactNode; error?: string | null; notice?: string | null; oneManager?: boolean; back?: number | null }) {
   const order = stepOrder(oneManager);
+  // "Back" goes where the user came from: the review for a step opened by its "Change" link, the certificate for the review
+  const to = back ?? prevStep(step, order);
   return (
     <section className="card wizard">
       <Steps t={t} current={step} order={order} />
@@ -37,7 +39,7 @@ export function WizardFrame({ t, locale, draftId, step, title, children, error, 
       {error ? <p className="error" role="alert">{t(`intake.errors.${error}`)}</p> : null}
       {notice ? <p className="notice" role="status">{t(`intake.notices.${notice}`)}</p> : null}
       {children}
-      {prevStep(step, order) ? <p className="muted small"><Link href={`/${locale}/records/new/${draftId}/${prevStep(step, order)}`}>{t("common.back")}</Link></p> : null}
+      {to ? <p className="muted small"><Link href={`/${locale}/records/new/${draftId}/${to}`}>{t("common.back")}</Link></p> : null}
     </section>
   );
 }

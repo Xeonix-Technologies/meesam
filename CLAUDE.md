@@ -55,3 +55,4 @@ the document wins and the discrepancy is reported to the Founder, never silently
 - Tests run in CI (`.github/workflows/ci.yml`) before Railway deploys (Wait for CI is enabled on the services).
 - When a specification point is ambiguous, implement the narrowest reading, tag it `// RULING NEEDED: <question>` and list it in the PR description for the Founder.
 - Write "Section", never the § sign, in any text shown to users or written to documents.
+- Pages (Founder ruling 29 Nov 2026): keep vertical scrolling as short as the content allows and never scroll sideways; one place for one thing (a value is shown where it is changed), one main button per page, and no step that asks what Meesam can work out itself.

@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { listPortfolio, testClearOn, type RecordState } from "@/lib/records";
 import { timerLabel } from "@/lib/timers";
 import { Btn, Due, Empty, MarkName, PageHead, Panel, Table } from "@/components/ms";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -156,7 +157,7 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
       {anyFilter ? <div className="ms-row"><span className="ms-cap">{t("portfolio.countOf", { n: rows.length, total: all.length })}</span><Link href={`/${locale}/records`} className="ms-link">{t("portfolio.clearFilters")}</Link></div> : null}
 
       {all.length === 0 ? (
-        <Empty title={t("portfolio.emptyTitle")} body={t("portfolio.empty")} actions={<Btn href={`/${locale}/records/new`}>{t("dashboard.actions.addExisting")}</Btn>} />
+        <Empty title={t("portfolio.emptyTitle")} body={t("portfolio.empty")} actions={<form method="post" action="/api/intake/start" encType="multipart/form-data" className="quick-add"><input type="hidden" name="locale" value={locale} /><FileDrop auto busyHint={t("common.dropBusy")} hint={t("dashboard.quickAdd")} name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /><p className="ms-cap"><a className="ms-link" href={`/${locale}/records/new`}>{t("dashboard.quickAddByHand")}</a></p></form>} />
       ) : rows.length === 0 ? (
         <Empty title={t("portfolio.noMatchTitle")} body={t("portfolio.noMatch")} actions={<Btn href={`/${locale}/records`} quiet>{t("portfolio.clearFilters")}</Btn>} />
       ) : (

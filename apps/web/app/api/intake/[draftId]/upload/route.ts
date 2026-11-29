@@ -4,6 +4,7 @@ import { addDraftUpload, getDraft, removeDraftUpload, replaceDraftData, setDraft
 import { extractionConfigured, mergeExtraction, readDocument } from "@/lib/extract";
 import { readyForReview } from "@/lib/checks";
 import { storeUpload } from "@/lib/upload";
+import { uploadAndRead } from "@/lib/intake";
 import { deleteObject, vaultConfig } from "@/lib/s3";
 
 export const runtime = "nodejs";
@@ -34,6 +35,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   const docType = String(form.get("doc_type") ?? "");
   const purpose0 = String(form.get("purpose") ?? "");
   if (!(file instanceof File)) return go(req, back, { error: "fileType" });
+  // a document of an existing trademark: stored, read, its type identified, and on to the review (lib/intake.ts)
+  if (!filing && purpose0 !== "mark_image") {
+    try {
+      const out = await uploadAndRead(auth.session, draft, file, docType || null);
+      return go(req, `/${locale}/records/new/${draftId}/${out.step}`, out.query);
+    } catch (err) {
+      console.error(JSON.stringify({ level: "error", at: "intake.upload", message: (err as Error).message }));
+      return go(req, back, { error: "vault" });
+    }
+  }
   try {
     const taken = new Set(draft.uploads.map((u) => u.object_key));
     const stored = await storeUpload(file, purpose0 === "mark_image" ? "IMG" : docType, draft.data.registry_code ?? "XX", draft.data.registration_no ?? null, draft.data.application_no ?? null, taken, auth.session);

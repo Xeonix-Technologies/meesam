@@ -411,7 +411,7 @@ export const listFigureRegistries = () => read<FigureRegistry>(sql`
 /** One registry's figures: marks per month of publication, the agents named most often, the applicants' countries, and the notices by kind. */
 export async function getFigures(code: string, top = 40): Promise<Figures> {
   // an agent's name is counted as printed, whatever its spacing or letter case; the spelling shown is the one printed most often
-  const marks = sql`SELECT m.*, (m.extraction ->> 'part' = 'madrid') AS intl, NULLIF(lower(regexp_replace(btrim(m.agent_name), '\\s+', ' ', 'g')), '') AS agent_key
+  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_country, m.verify_state, (m.extraction ->> 'part' = 'madrid') AS intl, NULLIF(lower(regexp_replace(btrim(m.agent_name), '\\s+', ' ', 'g')), '') AS agent_key
                       FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id WHERE g.code = ${code} AND ${DERIVE}`;
   const [months, agents, counts, countries, parts] = await Promise.all([
     read<FigureMonth>(sql`SELECT to_char(x.publication_date, 'YYYY-MM') AS month, count(DISTINCT x.issue_id)::int AS issues,

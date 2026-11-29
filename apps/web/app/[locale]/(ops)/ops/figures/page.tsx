@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
 import { getFigures, listFigureRegistries } from "@/lib/ops";
+import { AgentFigures } from "@/components/AgentFigures";
 
 export const dynamic = "force-dynamic";
 
@@ -66,12 +67,11 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
             </Panel>
           </div>
           <Panel title={`${t("ops.figures.agents")} · ${f.agents.length}`} sub={t("ops.figures.agentsSub")}>
-            <Table head={["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.seen")]}>
-              {f.agents.map((a, i) => (
-                <tr key={a.name + i}><td className="num">{i + 1}</td><td><bdi>{a.name}</bdi></td><td className="num"><b>{n(a.marks)}</b></td><td className="num">{pct(a.marks, total)}</td>
-                  <td className="num">{n(a.national)}</td><td className="num">{n(a.international)}</td><td className="ms-cap">{formatDate(a.first, locale)} – {formatDate(a.last, locale)}</td></tr>
-              ))}
-            </Table>
+            <AgentFigures
+              rows={f.agents.map((x, i) => ({ rank: i + 1, name: x.name, marks: n(x.marks), share: pct(x.marks, total), national: n(x.national), international: n(x.international),
+                                              seen: `${formatDate(x.first, locale)} – ${formatDate(x.last, locale)}` }))}
+              labels={{ search: t("ops.figures.search"), found: t("ops.figures.found", { n: "{n}", of: "{of}" }), none: t("ops.figures.noMatch"),
+                        head: ["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.seen")] }} />
           </Panel>
           <p className="ms-cap">{t("ops.figures.rule")}</p>
         </>

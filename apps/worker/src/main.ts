@@ -175,6 +175,7 @@ async function queueDue(conn: Db): Promise<void> {
 const port = Number(process.env.PORT ?? 8080);
 const pollMs = Number(process.env.WORKER_POLL_MS ?? 5000);
 const batch = Number(process.env.WORKER_BATCH ?? 5);
+const backgroundRestMs = Number(process.env.WORKER_BACKGROUND_REST_MS ?? 4000);
 const workerId = `${os.hostname()}:${process.pid}`;
 let ticks = 0;
 let processed = 0;
@@ -234,9 +235,10 @@ async function runJob(conn: Db, job: Job): Promise<void> {
   }
 }
 
-async function tick(): Promise<boolean> {
+/** Runs the next job. Returns its priority, or null when the queue had nothing due. */
+async function tick(): Promise<number | null> {
   ticks += 1;
-  if (!db) return false;
+  if (!db) return null;
   const conn = db;
   await releaseStale(conn);
   await queueDue(conn);
@@ -264,19 +266,22 @@ async function tick(): Promise<boolean> {
     } as Job;
     await runJob(conn, job);
   }
-  return rows.length > 0;
+  return rows.length > 0 ? Number(rows[0]!.priority ?? 100) : null;
 }
 
 async function loop(): Promise<void> {
   while (!stopping) {
-    let ran = false;
+    let ran: number | null = null;
     try {
       ran = await tick();
     } catch (err) {
       log("error", "worker.tick", { message: cause(err) });
     }
-    // with work in hand the next job is taken at once; an empty queue is asked again after the pause
-    if (!ran) await new Promise((r) => setTimeout(r, pollMs));
+    // with work in hand the next job is taken at once; an empty queue is asked again after the pause. Background work
+    // (pictures, fingerprints, translations: priority above 100, migration 0122) rests between jobs, so that some thirty
+    // issues' worth of it does not keep the database busy without a break while people use Meesam (found 29 Nov 2026)
+    if (ran === null) await new Promise((r) => setTimeout(r, pollMs));
+    else if (ran > 100) await new Promise((r) => setTimeout(r, backgroundRestMs));
   }
 }
 

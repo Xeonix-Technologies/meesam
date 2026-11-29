@@ -1752,3 +1752,14 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Known limits: an office printed under two spellings is two lines (no merging of names yet); marks still waiting
   for a person's verification are counted as read; a mark published twice is counted twice.
 - RULING NEEDED: whether spellings of one office are to be merged, and by whom (a list kept by staff?).
+
+## 29 Nov 2026 — "Meesam became slower"; search on the Figures page
+
+- The Founder found Meesam slower some hours after loading about thirty issues. Not measured (Claude sees
+  neither the database's load nor the log). The likely cause is the worker: since the change to one job at a
+  time it took the next job at once, and the pictures and fingerprints of some 33,000 marks kept the database
+  busy without a break. Changed: after a background job (priority above 100) the worker rests
+  (`WORKER_BACKGROUND_REST_MS`, 4 seconds by default); readings, comparisons and e-mails are not delayed.
+- The Figures page lists every agent name and has a search box over them; its queries no longer carry the
+  marks' whole rows.
+- Open: if Meesam stays slow, the database's own figures on Railway (CPU, memory) are the next thing to read.

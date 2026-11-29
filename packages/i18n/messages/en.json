@@ -2703,7 +2703,10 @@
       "agentsSub": "Counted by the name as printed, whatever its spacing or letter case. Two spellings of one office are two lines.",
       "agent": "Agent as printed",
       "seen": "First and last seen",
-      "rule": "Staff only. Counted only where the re-use register allows deriving from a registry's data. Not a contact list and never shown to an account."
+      "rule": "Staff only. Counted only where the re-use register allows deriving from a registry's data. Not a contact list and never shown to an account.",
+      "search": "Search an agent's name",
+      "found": "{n} of {of} agent names",
+      "noMatch": "No agent name matches."
     }
   },
   "alerts": {

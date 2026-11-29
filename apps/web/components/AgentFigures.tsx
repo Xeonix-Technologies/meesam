@@ -1,0 +1,37 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+export interface AgentFigureRow { rank: number; name: string; marks: string; share: string; national: string; international: string; seen: string }
+
+/**
+ * Operations Console → Figures: the list of agents with a search box (Founder, 29 Nov 2026). The search looks in the
+ * name as printed, whatever the letter case, Arabic diacritics or the forms of alef, and keeps each agent's place in
+ * the whole list. Nothing leaves the page: the rows were counted on the server and are only filtered here.
+ */
+const fold = (v: string) => v.toLowerCase().normalize("NFKD").replace(/[\u064B-\u0655\u0640]/g, "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647").replace(/\s+/g, " ").trim();
+
+export function AgentFigures({ rows, labels }: { rows: AgentFigureRow[]; labels: { search: string; found: string; none: string; head: string[] } }) {
+  const [q, setQ] = useState("");
+  const folded = useMemo(() => rows.map((r) => fold(r.name)), [rows]);
+  const want = fold(q);
+  const shown = want ? rows.filter((_, i) => folded[i]!.includes(want)) : rows;
+  return (
+    <>
+      <label className="ms-field" style={{ maxInlineSize: 420 }}>
+        <span className="ms-field__l">{labels.search}</span>
+        <input className="ms-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} dir="auto" />
+      </label>
+      <p className="ms-cap" role="status">{labels.found.replace("{n}", String(shown.length)).replace("{of}", String(rows.length))}</p>
+      {shown.length === 0 ? <p className="ms-sub">{labels.none}</p> : (
+        <div className="ms-table-wrap"><table className="ms-table"><thead><tr>{labels.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+          <tbody>
+            {shown.map((a) => (
+              <tr key={a.rank}><td className="num">{a.rank}</td><td><bdi>{a.name}</bdi></td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
+                <td className="num">{a.national}</td><td className="num">{a.international}</td><td className="ms-cap">{a.seen}</td></tr>
+            ))}
+          </tbody></table></div>
+      )}
+    </>
+  );
+}

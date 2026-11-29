@@ -25,19 +25,24 @@ export async function readCertificates(s: Session, recordId: string): Promise<Ce
 
   // the record's certificates not read yet, newest first (row-level security: only a record this account sees)
   const todo = (await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-    SELECT d.id, d.object_key, d.content_type, d.doc_type
+    SELECT d.id, d.object_key, d.content_type, d.doc_type, CASE WHEN d.extraction_status = 'extracted' THEN d.extracted END AS extracted
       FROM core.document d
      WHERE d.record_id = ${recordId}::uuid AND d.removed_at IS NULL AND d.doc_type IN ('ORC', 'REN')
        AND NOT EXISTS (SELECT 1 FROM core.certificate_reading c WHERE c.document_id = d.id)
-     ORDER BY d.created_at DESC`))) as unknown as Array<{ id: string; object_key: string; content_type: string | null; doc_type: string }>;
-  if (!out.configured) { out.left = todo.length; return out; }
+     ORDER BY d.created_at DESC`))) as unknown as Array<{ id: string; object_key: string; content_type: string | null; doc_type: string; extracted: unknown }>;
+  // a certificate the entry wizard already read is not read a second time: its reading came with the document
+  // (Founder, 29 Nov 2026: "since I uploaded the certificate and it was read by Meesam, why do I need to click read it again?")
+  const known = (d: { extracted: unknown }) => (d.extracted && typeof d.extracted === "object" && (d.extracted as { fields?: unknown }).fields ? (d.extracted as Awaited<ReturnType<typeof readDocument>>) : null);
+  if (!out.configured && !todo.some((d) => known(d))) { out.left = todo.length; return out; }
   out.left = Math.max(0, todo.length - MAX_AT_ONCE);
   for (const d of todo.slice(0, MAX_AT_ONCE)) {
     let step = "reader";
     try {
       // the reader is asked twice when it is busy or does not answer; a second failure leaves the certificate unread
-      let ex: Awaited<ReturnType<typeof readDocument>>;
-      try { ex = await readDocument({ object_key: d.object_key, content_type: d.content_type ?? "" } as Upload); }
+      let ex: Awaited<ReturnType<typeof readDocument>> = known(d);
+      if (ex) { /* read in the wizard */ }
+      else if (!out.configured) { out.left++; continue; }
+      else try { ex = await readDocument({ object_key: d.object_key, content_type: d.content_type ?? "" } as Upload); }
       catch (first) {
         console.error(JSON.stringify({ level: "warn", at: "certificate.read", step, attempt: 1, record: recordId, document: d.id, message: (first as Error).message }));
         await new Promise((r) => setTimeout(r, 3000));
@@ -148,4 +153,21 @@ export async function correctCertificate(s: Session, recordId: string, field: Co
 
 export async function withdrawCorrection(s: Session, correctionId: string): Promise<void> {
   await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_certificate_correction_withdraw(${correctionId}::uuid)`));
+}
+
+/**
+ * After the entry wizard created a record (Founder, 29 Nov 2026): the certificate read in the wizard becomes the
+ * record's reading without a second reading, and the acceptance given on the review page ("I have reviewed every
+ * field and accept the record as shown") is the tick, when what was accepted is what the certificate says. Where the
+ * certificate changed something on the record, the tick is still asked for on the mark's page.
+ */
+export async function settleAfterEntry(s: Session, recordId: string): Promise<void> {
+  try {
+    const run = await readCertificates(s, recordId);
+    if (run.read === 0 || run.filled) return;
+    const n = ((await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT certificate_state, corrections_open FROM core.fn_activation_needs(${recordId}::uuid)`))) as unknown as Array<{ certificate_state: string | null; corrections_open: number }>)[0];
+    if (n?.certificate_state === "match" && !n.corrections_open) await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_certificate_confirm(${recordId}::uuid)`));
+  } catch (e) {
+    console.error(JSON.stringify({ level: "warn", at: "certificate.afterEntry", record: recordId, message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
+  }
 }

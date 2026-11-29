@@ -59,7 +59,8 @@
     "on": "On",
     "off": "Off",
     "saved": "Saved.",
-    "comingSoon": "Coming in a later step"
+    "comingSoon": "Coming in a later step",
+    "dropHint": "Choose a file, or drag it here."
   },
   "who": {
     "title": "Who are you?",

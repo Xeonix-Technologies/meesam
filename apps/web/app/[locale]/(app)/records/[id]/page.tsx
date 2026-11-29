@@ -22,6 +22,7 @@ import { Field } from "@/components/Field";
 import { Btn, Due, Empty, MarkName, Panel, Table } from "@/components/ms";
 import { PrintButton } from "@/components/PrintButton";
 import { COUNTRIES } from "@/components/countries";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -579,7 +580,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               <form method="post" action={`/api/records/${id}/image`} encType="multipart/form-data" className="form upload-form">
                 <input type="hidden" name="locale" value={locale} />
                 <div className="grid-2">
-                  <Field label={r.mark_image_doc_id ? t("record.replaceImage") : t("record.uploadImage")} name="file" required={false} hint={t("record.imageHint")}><input id="file" name="file" type="file" accept=".png,.jpg,.jpeg,.webp" required /></Field>
+                  <Field label={r.mark_image_doc_id ? t("record.replaceImage") : t("record.uploadImage")} name="file" required={false} hint={t("record.imageHint")}><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".png,.jpg,.jpeg,.webp" required /></Field>
                 </div>
                 <div className="actions"><span /><button className="ms-btn ms-btn--quiet" type="submit">{t("intake.documents.upload")}</button></div>
               </form>
@@ -634,7 +635,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               <input type="hidden" name="locale" value={locale} />
               <div className="grid-2">
                 <Field label={t("intake.documents.type")} name="doc_type"><select id="doc_type" name="doc_type" defaultValue={poaRelevant && r.poa_state !== "present" ? "POA" : "ORC"}>{DOC_TYPES.map((c) => <option key={c} value={c}>{c} — {t(`docTypes.${c}`)}</option>)}</select></Field>
-                <Field label={t("intake.documents.file")} name="file"><input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
+                <Field label={t("intake.documents.file")} name="file"><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
                 <Field label={t("record.validUntil")} name="valid_until" required={false} hint={t("record.validUntilHint")}><input id="valid_until" name="valid_until" type="date" max="9999-12-31" dir="ltr" /></Field>
               </div>
               <div className="actions"><span /><button className="ms-btn ms-btn--quiet" type="submit">{t("intake.documents.upload")}</button></div>

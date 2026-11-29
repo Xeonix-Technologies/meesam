@@ -1,6 +1,7 @@
 import { isLocale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
 import { commitDraft, getDraft, numberProblem, saveDraftStep } from "@/lib/records";
+import { settleAfterEntry } from "@/lib/certificate";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   if (form.get("accept") !== "yes") return go(req, `/${locale}/records/new/${draftId}/6`, { error: "accept" });
   try {
     const recordId = await commitDraft(auth.session, draft, confirmations);
+    // the certificate read in the wizard is the record's reading, and this page's acceptance is the tick (no second reading, no second tick)
+    await settleAfterEntry(auth.session, recordId);
     return go(req, `/${locale}/records/${recordId}`, { created: "1" });
   } catch (err) {
     const e = err as Error & { cause?: { message?: string; code?: string } };

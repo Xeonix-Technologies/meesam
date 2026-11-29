@@ -11,6 +11,7 @@ import { getDraft, listNiceClasses, listRegistries, profileRules } from "@/lib/r
 import { FILING_STEPS, filingChecks, type FilingData } from "@/lib/filing";
 import { Field } from "@/components/Field";
 import { COUNTRIES } from "@/components/countries";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -151,7 +152,7 @@ export default async function FilingStep({ params, searchParams }: { params: Pro
         </form>
         <form method="post" action={`/api/intake/${draftId}/upload`} encType="multipart/form-data" className="form upload-form">
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="return_step" value="3" /><input type="hidden" name="purpose" value="mark_image" /><input type="hidden" name="doc_type" value="OTH" />
-          <Field label={image ? t("filing.imageReplace", { file: image.file_name }) : t("filing.image")} name="file" required={false} hint={t("filing.imageHint")}><input id="file" name="file" type="file" accept=".png,.jpg,.jpeg,.webp" required /></Field>
+          <Field label={image ? t("filing.imageReplace", { file: image.file_name }) : t("filing.image")} name="file" required={false} hint={t("filing.imageHint")}><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".png,.jpg,.jpeg,.webp" required /></Field>
           <div className="actions"><span className="muted small">{t("filing.imageNote")}</span><button type="submit" className="button-secondary">{t("intake.documents.upload")}</button></div>
         </form>
       </Frame>
@@ -244,7 +245,7 @@ export default async function FilingStep({ params, searchParams }: { params: Pro
             <Field label={t("intake.documents.type")} name="doc_type">
               <select id="doc_type" name="doc_type" defaultValue="POA">{ATTACHMENTS.map((c) => <option key={c} value={c}>{c} — {t(`filing.attachments.${c}`)}</option>)}</select>
             </Field>
-            <Field label={t("intake.documents.file")} name="file" hint={t("intake.documents.fileHint")}><input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
+            <Field label={t("intake.documents.file")} name="file" hint={t("intake.documents.fileHint")}><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
           </div>
           <div className="actions"><span /><button type="submit" className="button-secondary">{t("intake.documents.upload")}</button></div>
         </form>

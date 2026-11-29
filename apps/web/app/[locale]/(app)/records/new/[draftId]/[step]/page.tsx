@@ -10,6 +10,7 @@ import { INTAKE_STAGES, reachedAtLeast, runChecks } from "@/lib/checks";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
 import { WizardFrame } from "@/components/intake";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -201,7 +202,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
             <Field label={t("intake.documents.type")} name="doc_type">
               <select id="doc_type" name="doc_type" defaultValue="ORC">{DOC_TYPES.map((c) => <option key={c} value={c}>{c} — {t(`docTypes.${c}`)}</option>)}</select>
             </Field>
-            <Field label={t("intake.documents.file")} name="file" hint={t("intake.documents.fileHint")}><input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
+            <Field label={t("intake.documents.file")} name="file" hint={t("intake.documents.fileHint")}><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
           </div>
           <div className="actions"><span className="muted small">{t("intake.documents.minimum", { types: minimum.join(", ") })}</span><button type="submit" className="button-secondary">{t("intake.documents.uploadRead")}</button></div>
         </form>

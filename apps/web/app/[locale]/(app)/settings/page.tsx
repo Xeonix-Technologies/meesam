@@ -12,6 +12,7 @@ import { qrSvg } from "@/lib/qr";
 import { Field } from "@/components/Field";
 import { COUNTRIES } from "@/components/countries";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         <form method="post" action="/api/account/logo" encType="multipart/form-data" className="form upload-form">
           <input type="hidden" name="locale" value={locale} />
           <div className="grid-2">
-            <Field label={a.logo_key ? t("settings.replaceLogo") : t("settings.uploadLogo")} name="logo" required={false} error={err("logo")} hint={t("settings.logoHint")}><input id="logo" name="file" type="file" accept=".png,.jpg,.jpeg,.webp" /></Field>
+            <Field label={a.logo_key ? t("settings.replaceLogo") : t("settings.uploadLogo")} name="logo" required={false} error={err("logo")} hint={t("settings.logoHint")}><FileDrop hint={t("common.dropHint")} id="logo" name="file" accept=".png,.jpg,.jpeg,.webp" /></Field>
           </div>
           <div className="actions">
             {a.logo_key ? <button className="link-button" type="submit" name="remove" value="1" formNoValidate>{t("settings.removeLogo")}</button> : <span />}

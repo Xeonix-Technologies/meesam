@@ -1565,3 +1565,18 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - This closes questions (1) and (2) of 28 Nov. Still open: (3) to (7) there.
 - `// RULING NEEDED:` a user whose certificate was truly misread twice has no person to turn to: the way out is
   a clearer copy. Whether Meesam should act when the same user's count grows (a limit, a notice) is not ruled.
+
+## 29 Nov 2026 — After his first full-cycle test: no second reading, no second tick, drag and drop
+
+- Founder, 29 Nov 2026, testing "Add existing trademark" with a new certificate: "Since I uploaded the
+  certificate and [it was] read by Meesam, why [do] I need to click read it again? The confirmation also twice.
+  For uploading documents, images etc. can we add drag and drop also."
+- Built: the reading made in the entry wizard comes with the document and becomes the record's certificate
+  reading when the record is created; the reader is not asked again. The acceptance on the wizard's review page
+  ("I have reviewed every field and accept the record as shown") counts as the tick when what was accepted is
+  what the certificate says; where the certificate changed something on the record (a date, the wording, a
+  class), the tick is still asked for on the mark's page, because the user has not seen that value.
+- Built: every file field takes a file dragged onto it (`components/FileDrop.tsx`); choosing by the button works
+  as before.
+- A mark loaded in bulk still gets its certificate on the mark's page, where the reading happens at the upload
+  and one tick follows: there is no review page before it.

@@ -4,6 +4,7 @@ import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { MAX_IMPORT_MB, MAX_IMPORT_ROWS, isLoading, listBatches } from "@/lib/importer";
 import { PageHead, Panel } from "@/components/ms";
+import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function ImportStart({ params, searchParams }: { params: Pr
         </ol>
         <form method="post" action="/api/records/import" encType="multipart/form-data" className="form upload-form">
           <input type="hidden" name="locale" value={locale} />
-          <label className="ms-field"><span className="ms-field__l">{t("import.file")}</span><input name="file" type="file" accept=".xlsx,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
+          <label className="ms-field"><span className="ms-field__l">{t("import.file")}</span><FileDrop hint={t("common.dropHint")} name="file" accept=".xlsx,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
           <div className="ms-row" style={{ justifyContent: "space-between" }}><span className="ms-cap">{t("import.nothingYet")}</span><button type="submit" className="ms-btn">{t("import.upload")}</button></div>
         </form>
       </Panel>

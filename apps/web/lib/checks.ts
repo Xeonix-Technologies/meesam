@@ -32,6 +32,8 @@ export interface IntakeData {
   client_name?: string;
   /** where AI-read values came from, per field (file and passage); the user's own entries carry no source */
   _sources?: Partial<Record<string, { file: string; quote: string | null; confidence: number }>>;
+  /** "Who manages it" has one possible answer for this account, so the step is not shown (Founder, 29 Nov 2026). */
+  _one_manager?: boolean;
 }
 
 export interface Warning {
@@ -115,4 +117,13 @@ export function runChecks(data: IntakeData, rules: RegistryProfileRules | null, 
   if (pattern && data.application_no && !new RegExp(pattern).test(data.application_no)) w.push({ code: "number_format", field: "application_no" });
 
   return w;
+}
+
+/**
+ * Whether an entry draft already holds what the review page needs (registry, stage, mark type and its wording): the
+ * wizard then goes from the certificate straight to the review, where every field has its "Change" link
+ * (Founder, 29 Nov 2026: fewer steps without lowering the quality of the service).
+ */
+export function readyForReview(d: IntakeData): boolean {
+  return Boolean(d.registry_code && d.stage && d.mark_type && (d.mark_type === "device" || d.mark_text_ar || d.mark_text_en));
 }

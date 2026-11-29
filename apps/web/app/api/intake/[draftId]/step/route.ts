@@ -1,8 +1,8 @@
 import { isLocale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
 import { getDraft, saveDraftStep } from "@/lib/records";
-import { INTAKE_STAGES, type IntakeData } from "@/lib/checks";
-import { nextStep } from "@/components/intake";
+import { INTAKE_STAGES, readyForReview, type IntakeData } from "@/lib/checks";
+import { nextStep, stepOrder } from "@/components/intake";
 
 export const runtime = "nodejs";
 const str = (f: FormData, k: string, max = 200) => { const v = f.get(k); return typeof v === "string" ? v.trim().slice(0, max) : ""; };
@@ -67,5 +67,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   (patch as IntakeData)._sources = sources;
   await saveDraftStep(auth.session, draftId, step, patch);
   if (yearFixed) { yearFixed = false; return go(req, `${base}/4`, { notice: "yearFixed" }); }
-  return go(req, `${base}/${nextStep(step)}`);
+  // from the certificate straight to the review when it filled what the review needs; each field there has its "Change" link
+  if (step === 5 && readyForReview({ ...draft.data, ...patch } as IntakeData)) return go(req, `${base}/6`);
+  return go(req, `${base}/${nextStep(step, stepOrder(draft.data._one_manager))}`);
 }

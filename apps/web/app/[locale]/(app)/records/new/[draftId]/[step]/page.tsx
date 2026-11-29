@@ -52,7 +52,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
                      WHERE a.owner_account_id = ${session.accountId}::uuid AND a.status = 'accepted' AND a.ended_at IS NULL`))) as unknown as Array<{ id: string; name: Record<string, string> }>;
     const isAgency = session.accountKind === "agency_office";
     return (
-      <WizardFrame t={t} locale={locale} draftId={draftId} step={1} title={title} error={error}>
+      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={1} title={title} error={error}>
         <p className="lead">{t("intake.manager.lead")}</p>
         <form method="post" action={action} className="form">
           {hidden}
@@ -75,7 +75,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (step === 2) {
     const registries = await listRegistries(true);
     return (
-      <WizardFrame t={t} locale={locale} draftId={draftId} step={2} title={title} error={error}>
+      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={2} title={title} error={error}>
         <form method="post" action={action} className="form">
           {hidden}
           <Field label={t("intake.registry")} name="registry_code" hint={readFrom("registry_code")}>
@@ -102,7 +102,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     const classes = await listNiceClasses();
     const chosen = new Set(d.classes ?? []);
     return (
-      <WizardFrame t={t} locale={locale} draftId={draftId} step={3} title={title} error={error}>
+      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={3} title={title} error={error}>
         <form method="post" action={action} className="form">
           {hidden}
           <fieldset className="field">
@@ -142,7 +142,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     const st = d.stage;
     const dateInput = (name: keyof typeof d) => <input id={name} name={name} type="date" max="9999-12-31" defaultValue={(d[name] as string | undefined) ?? ""} dir="ltr" />;
     return (
-      <WizardFrame t={t} locale={locale} draftId={draftId} step={4} title={title} error={error} notice={notice}>
+      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={4} title={title} error={error} notice={notice}>
         <form method="post" action={action} className="form">
           {hidden}
           <div className="grid-2">
@@ -176,7 +176,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (step === 5) {
     const minimum = ["ORC", "POA"];
     return (
-      <WizardFrame t={t} locale={locale} draftId={draftId} step={5} title={title} error={error}>
+      <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={5} title={title} error={error}>
         <p className="lead">{t("intake.documents.leadFirst")}</p>
         {notice === "read" ? <p className="notice" role="status">{t("intake.notices.read", { n: noticeN ?? "0" })}</p> : null}
         {notice === "readNothing" ? <p className="notice" role="status">{t("intake.notices.readNothing")}</p> : null}
@@ -239,7 +239,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   ];
   const readCount = Object.keys(sources).length;
   return (
-    <WizardFrame t={t} locale={locale} draftId={draftId} step={6} title={title} error={error}>
+    <WizardFrame oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={6} title={title} error={error}>
       <p className="lead">{t("intake.review.lead")}</p>
       {readCount ? <p className="muted small">{t("intake.review.readLead", { n: readCount })}</p> : null}
       <table className="review">

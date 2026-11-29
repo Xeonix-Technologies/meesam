@@ -8,15 +8,17 @@ import type { Translator, Locale } from "@meesam/i18n";
  * (Founder, 16 Nov 2026; System Description 4.7 step 5).
  */
 export const STEP_ORDER = [1, 5, 2, 3, 4, 6] as const;
-export const position = (step: number) => STEP_ORDER.indexOf(step as (typeof STEP_ORDER)[number]) + 1;
-export const nextStep = (step: number) => STEP_ORDER[Math.min(position(step), STEP_ORDER.length - 1)] ?? 6;
-export const prevStep = (step: number) => (position(step) > 1 ? STEP_ORDER[position(step) - 2] ?? 1 : null);
+/** The steps shown: "who manages it" is left out when the account has one possible answer (Founder, 29 Nov 2026). */
+export const stepOrder = (oneManager?: boolean): readonly number[] => (oneManager ? STEP_ORDER.filter((s) => s !== 1) : STEP_ORDER);
+export const position = (step: number, order: readonly number[] = STEP_ORDER) => order.indexOf(step) + 1;
+export const nextStep = (step: number, order: readonly number[] = STEP_ORDER) => order[Math.min(position(step, order), order.length - 1)] ?? 6;
+export const prevStep = (step: number, order: readonly number[] = STEP_ORDER) => (position(step, order) > 1 ? order[position(step, order) - 2] ?? 1 : null);
 
-export function Steps({ t, current }: { t: Translator; current: number }) {
-  const cur = position(current);
+export function Steps({ t, current, order = STEP_ORDER }: { t: Translator; current: number; order?: readonly number[] }) {
+  const cur = position(current, order);
   return (
     <ol className="wizard-steps" aria-label={t("intake.title")}>
-      {STEP_ORDER.map((id, i) => (
+      {order.map((id, i) => (
         <li key={id} className={i + 1 === cur ? "active" : i + 1 < cur ? "done" : ""}>
           <span className="n">{i + 1}</span>
           <span>{t(`intake.steps.${id}`)}</span>
@@ -26,15 +28,16 @@ export function Steps({ t, current }: { t: Translator; current: number }) {
   );
 }
 
-export function WizardFrame({ t, locale, draftId, step, title, children, error, notice }: { t: Translator; locale: Locale; draftId: string; step: number; title: string; children: ReactNode; error?: string | null; notice?: string | null }) {
+export function WizardFrame({ t, locale, draftId, step, title, children, error, notice, oneManager }: { t: Translator; locale: Locale; draftId: string; step: number; title: string; children: ReactNode; error?: string | null; notice?: string | null; oneManager?: boolean }) {
+  const order = stepOrder(oneManager);
   return (
     <section className="card wizard">
-      <Steps t={t} current={step} />
+      <Steps t={t} current={step} order={order} />
       <h1>{title}</h1>
       {error ? <p className="error" role="alert">{t(`intake.errors.${error}`)}</p> : null}
       {notice ? <p className="notice" role="status">{t(`intake.notices.${notice}`)}</p> : null}
       {children}
-      {prevStep(step) ? <p className="muted small"><Link href={`/${locale}/records/new/${draftId}/${prevStep(step)}`}>{t("common.back")}</Link></p> : null}
+      {prevStep(step, order) ? <p className="muted small"><Link href={`/${locale}/records/new/${draftId}/${prevStep(step, order)}`}>{t("common.back")}</Link></p> : null}
     </section>
   );
 }

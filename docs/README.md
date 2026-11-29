@@ -1593,3 +1593,17 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   move Continue to review up after 'check each one'". The file frame is larger and on its own row, the outer
   box is no longer dashed, and once a document was read "Continue to review" sits directly under the list,
   above "Add another document (optional)".
+
+## 29 Nov 2026 — Fewer steps in "Add existing trademark"
+
+- Founder, 29 Nov 2026: "Why don't we add the certificate in the step: upload, read and continue in one step?
+  Do we need 'who manages it'? I'm trying to minimize the steps without compromising quality of the service."
+- Built: "Who manages it" is asked only where there is a choice, an owner with an appointed agency. An agency,
+  and an owner without an agency, have one possible answer; the draft takes it, the step is not shown and is
+  not in the step list. "Upload and read" opens the review page at once when the certificate filled what the
+  review needs (registry, stage, mark type and wording); the three steps between remain, reached by each
+  field's "Change" link, and are walked through as before when the certificate could not be read or the user
+  types by hand.
+- A clean certificate is now two pages: the certificate, then review and accept.
+- `// RULING NEEDED:` whether the upload should start by itself as soon as a file is chosen or dropped, without
+  the "Upload and read" button (not built: a wrong file would be read and paid for before the user could stop it).

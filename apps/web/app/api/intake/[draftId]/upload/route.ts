@@ -2,6 +2,7 @@ import { isLocale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
 import { addDraftUpload, getDraft, removeDraftUpload, replaceDraftData, setDraftUploadExtraction } from "@/lib/records";
 import { extractionConfigured, mergeExtraction, readDocument } from "@/lib/extract";
+import { readyForReview } from "@/lib/checks";
 import { storeUpload } from "@/lib/upload";
 import { deleteObject, vaultConfig } from "@/lib/s3";
 
@@ -49,6 +50,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
       const merged = mergeExtraction(fresh?.data ?? draft.data, ex, stored.file_name);
       await replaceDraftData(auth.session, draftId, merged.data);
       await setDraftUploadExtraction(auth.session, draftId, stored.object_key, ex, "extracted");
+      // upload, read and go on in one step (Founder, 29 Nov 2026): a certificate that filled what the review needs opens the review at once
+      if (merged.filled.length && readyForReview(merged.data)) return go(req, `/${locale}/records/new/${draftId}/6`, { notice: "read", n: String(merged.filled.length) });
       return go(req, back, { notice: merged.filled.length ? "read" : "readNothing", n: String(merged.filled.length) });
     } catch (err) {
       console.error(JSON.stringify({ level: "error", at: "intake.read", message: (err as Error).message }));

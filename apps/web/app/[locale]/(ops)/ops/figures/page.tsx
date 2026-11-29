@@ -19,7 +19,8 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   const t = translator(locale);
   const registries = await listFigureRegistries();
   const code = registries.find((r) => r.code === registry)?.code ?? registries[0]?.code ?? null;
-  const f = code ? await getFigures(code) : null;
+  // every agent name is listed (Founder, 29 Nov 2026: "list all of them"); the ceiling only guards the page against a runaway list
+  const f = code ? await getFigures(code, 5000) : null;
   const n = (v: number) => new Intl.NumberFormat(locale).format(v);
   const total = f ? f.months.reduce((a, m) => a + m.national + m.international, 0) : 0;
   const national = f ? f.months.reduce((a, m) => a + m.national, 0) : 0;

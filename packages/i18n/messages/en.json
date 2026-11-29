@@ -2699,7 +2699,7 @@
       "notices": "Notices by kind",
       "kind": "Kind",
       "count": "Notices",
-      "agents": "Agents named most often",
+      "agents": "Agents, by marks published",
       "agentsSub": "Counted by the name as printed, whatever its spacing or letter case. Two spellings of one office are two lines.",
       "agent": "Agent as printed",
       "seen": "First and last seen",

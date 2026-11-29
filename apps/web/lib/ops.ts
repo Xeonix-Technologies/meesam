@@ -393,6 +393,43 @@ export async function addPastIssue(s: Session, sourceId: string, issueNo: string
   }
 }
 
+// ---- Figures: what the bulletins Meesam has read add up to (Founder, 29 Nov 2026: "who are top agents? how many marks per month?
+// local marks or international?"). For Meesam's own use, on the staff console only: nothing here is a contact list, a search
+// or a page an account sees (rule 13), and a registry is counted only where the re-use register allows deriving from its data.
+
+export interface FigureRegistry { code: string; marks: number }
+export interface FigureMonth { month: string; issues: number; national: number; international: number }
+export interface FigureAgent { name: string; marks: number; national: number; international: number; first: string; last: string }
+export interface FigureCountry { country: string | null; marks: number }
+export interface FigurePart { part: string; notices: number }
+export interface Figures { months: FigureMonth[]; agents: FigureAgent[]; unnamed: number; agentNames: number; countries: FigureCountry[]; parts: FigurePart[]; waiting: number }
+const DERIVE = sql`EXISTS (SELECT 1 FROM watch.reuse_register u WHERE u.registry_id = g.id AND u.may_derive IS TRUE)`;
+/** The registries whose published marks may be counted, with how many Meesam holds. */
+export const listFigureRegistries = () => read<FigureRegistry>(sql`
+  SELECT g.code::text, count(*)::int AS marks FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
+   WHERE ${DERIVE} GROUP BY g.code ORDER BY count(*) DESC`);
+/** One registry's figures: marks per month of publication, the agents named most often, the applicants' countries, and the notices by kind. */
+export async function getFigures(code: string, top = 40): Promise<Figures> {
+  // an agent's name is counted as printed, whatever its spacing or letter case; the spelling shown is the one printed most often
+  const marks = sql`SELECT m.*, (m.extraction ->> 'part' = 'madrid') AS intl, NULLIF(lower(regexp_replace(btrim(m.agent_name), '\\s+', ' ', 'g')), '') AS agent_key
+                      FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id WHERE g.code = ${code} AND ${DERIVE}`;
+  const [months, agents, counts, countries, parts] = await Promise.all([
+    read<FigureMonth>(sql`SELECT to_char(x.publication_date, 'YYYY-MM') AS month, count(DISTINCT x.issue_id)::int AS issues,
+        (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international
+      FROM (${marks}) x GROUP BY 1 ORDER BY 1`),
+    read<FigureAgent>(sql`SELECT mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
+        (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international,
+        min(x.publication_date)::text AS first, max(x.publication_date)::text AS last
+      FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY x.agent_key ORDER BY count(*) DESC, 1 LIMIT ${top}::int`),
+    read<{ unnamed: number; names: number; waiting: number }>(sql`SELECT (count(*) FILTER (WHERE x.agent_key IS NULL))::int AS unnamed, count(DISTINCT x.agent_key)::int AS names,
+        (count(*) FILTER (WHERE x.verify_state = 'ai_extracted'))::int AS waiting FROM (${marks}) x`),
+    read<FigureCountry>(sql`SELECT x.applicant_country::text AS country, count(*)::int AS marks FROM (${marks}) x GROUP BY 1 ORDER BY count(*) DESC LIMIT 15`),
+    read<FigurePart>(sql`SELECT t.part, count(*)::int AS notices FROM watch.published_notice t JOIN registry.registry g ON g.id = t.registry_id
+      WHERE g.code = ${code} AND ${DERIVE} GROUP BY t.part ORDER BY count(*) DESC`),
+  ]);
+  return { months, agents, unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts };
+}
+
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----
 
 export interface OpsPictureIssue { issue_id: string; code: string; stream: string; issue_no: string; published_on: string | null; total: number; pictures: number; siglip: number; dino: number }

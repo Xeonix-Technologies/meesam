@@ -2062,7 +2062,8 @@
       "quality": "Re-use and data quality",
       "reading": "Reading",
       "verify": "Verify marks",
-      "pictures": "Pictures"
+      "pictures": "Pictures",
+      "figures": "Figures"
     },
     "noUploadTitle": "Meesam downloads publications itself",
     "noUpload": "When a download fails it is retried automatically. A file is taken from a person only for a registry switched to \"collected by hand\", a temporary exception (ruling of 19 Nov 2026) for sites that refuse the downloader.",
@@ -2674,6 +2675,35 @@
       "completed": "completed: the full set replaced the earlier file; reading asked for",
       "already": "already in Meesam with these same files: nothing to do",
       "reason": "Reason: {detail}"
+    },
+    "figures": {
+      "title": "Figures",
+      "sub": "What the bulletins Meesam has read add up to, per registry. For Meesam's own use only.",
+      "none": "No published marks have been read yet for a registry whose terms allow deriving figures.",
+      "totals": "Totals",
+      "marks": "Marks published",
+      "national": "National",
+      "international": "International (Madrid)",
+      "issues": "Issues",
+      "agentNames": "Different agent names",
+      "unnamed": "Marks with no agent named",
+      "waiting": "{n} of these marks still wait for a person's verification and are counted as read.",
+      "perMonth": "Marks per month",
+      "perMonthSub": "By the month of publication for opposition.",
+      "month": "Month",
+      "countries": "Applicants' countries",
+      "countriesSub": "As read from the bulletin; the fifteen most frequent.",
+      "country": "Country",
+      "notRead": "not read",
+      "share": "Share",
+      "notices": "Notices by kind",
+      "kind": "Kind",
+      "count": "Notices",
+      "agents": "Agents named most often",
+      "agentsSub": "Counted by the name as printed, whatever its spacing or letter case. Two spellings of one office are two lines.",
+      "agent": "Agent as printed",
+      "seen": "First and last seen",
+      "rule": "Staff only. Counted only where the re-use register allows deriving from a registry's data. Not a contact list and never shown to an account."
     }
   },
   "alerts": {

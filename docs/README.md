@@ -1742,3 +1742,13 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   were handed back as stale after two minutes and could run twice. It now takes one job at a time, and takes
   the next at once when there is work.
 - Not measured yet: how long the fingerprints of some 40,000 pictures take on the picture service.
+
+## 29 Nov 2026 — Figures page
+
+- Built for the Founder's questions ("who are top agents? how many marks per month? local marks or
+  international?"): Operations Console → Figures. Per registry: totals, marks per month (national and Madrid),
+  the forty agent names printed most often, the applicants' countries, the notices by kind.
+- Staff only; a registry is counted only where the re-use register allows deriving; no contact details, no export.
+- Known limits: an office printed under two spellings is two lines (no merging of names yet); marks still waiting
+  for a person's verification are counted as read; a mark published twice is counted twice.
+- RULING NEEDED: whether spellings of one office are to be merged, and by whom (a list kept by staff?).

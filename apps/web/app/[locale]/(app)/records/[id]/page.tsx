@@ -16,7 +16,7 @@ import { listDirectory } from "@/lib/appointments";
 import { appUrl } from "@/lib/mail";
 import { timerLabel } from "@/lib/timers";
 import { getRecord } from "@/lib/records";
-import { otherMatches, recordWatch } from "@/lib/alerts";
+import { otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
 import { Btn, Due, Empty, MarkName, Panel, Table } from "@/components/ms";
@@ -58,6 +58,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const unread = tab === "messages" ? 0 : await unreadOnRecord(session, id);
   const watch = tab === "watch" ? await recordWatch(session, id) : null;
   const others = tab === "watch" ? await otherMatches(session, id) : [];
+  const news = tab === "watch" ? await recordNews(session, id) : [];
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -797,6 +798,25 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </div>
       ) : null}
 
+      {/* what the registry's bulletin said about this trademark (Founder ruling 29 Nov 2026; migration 0116): beside the record, with its source */}
+      {tab === "watch" && news.length ? (
+        <Panel title={t("news.title")} sub={t("news.sub")}>
+          <Table head={[t("news.when"), t("news.what"), t("news.details"), t("news.source")]}>
+            {news.map((x) => {
+              const f = x.fields as Record<string, unknown>;
+              const line = (k: string) => (typeof f[k] === "string" && f[k] ? <div key={k}><span className="ms-cap">{t(`news.fields.${k}`)}: </span><bdi>{String(f[k])}</bdi></div> : null);
+              return (
+                <tr key={x.id}>
+                  <td>{fmt(x.publication_date)}</td>
+                  <td><b>{t(`news.parts.${x.part}`)}</b></td>
+                  <td>{["change", "new_owner", "new_address", "licensee", "agent", "registration_no", "registered", "changed_on", "recorded_on"].map(line)}</td>
+                  <td className="ms-cap"><span className="num">{x.registry_code}</span>{x.issue_no ? <> · {t("news.issue", { no: x.issue_no })}</> : null}{x.page ? <> · {t("news.page", { n: x.page })}</> : null}</td>
+                </tr>
+              );
+            })}
+          </Table>
+        </Panel>
+      ) : null}
       {tab === "watch" && watch ? (
         <div className="ms-grid2">
           <Panel title={t("record.watch.registries")} sub={t("record.watch.registriesSub")}>

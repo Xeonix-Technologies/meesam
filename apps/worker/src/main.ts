@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { createDb, migrate, withRole, type Db, type Job } from "@meesam/db";
-import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail } from "./mail.js";
+import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail } from "./mail.js";
 import { runWatchFetch } from "./watch/fetch.js";
 import { runBackup } from "./backup.js";
 import { runReadTest } from "./watch/read.js";
@@ -48,6 +48,16 @@ const handlers: Record<string, Handler> = {
       try { await sendAlertMail(m); } catch (err) { bad += 1; log("error", "watch.alert.mail", { account: m.account_id, message: cause(err) }); }
     }
     if (due.length) log("info", "watch.alert.mails", { sent: due.length - bad, failed: bad });
+  },
+  // E-mails about what a bulletin said of the account's own trademarks (Founder ruling 29 Nov 2026; migration 0116): once, as soon as a part is read.
+  "watch.news_mail": async (db) => {
+    if (!mailConfigured()) return;
+    const due = (await db.execute(sql`SELECT * FROM watch.fn_news_mails_take()`)) as unknown as NewsMail[];
+    let bad = 0;
+    for (const m of due) {
+      try { await sendNewsMail(m); } catch (err) { bad += 1; log("error", "watch.news.mail", { account: m.account_id, message: cause(err) }); }
+    }
+    if (due.length) log("info", "watch.news.mails", { sent: due.length - bad, failed: bad });
   },
   // Nightly housekeeping: partitions ahead, stale running jobs back to the queue.
   "platform.housekeeping": async (db) => {
@@ -151,6 +161,7 @@ const schedule: Array<{ kind: string; everyMs: number; last: number }> = [
   { kind: "watch.fetch", everyMs: Number(process.env.WATCH_FETCH_EVERY_MS ?? 2 * 60 * 1000), last: 0 },
   { kind: "platform.backup", everyMs: 30 * 60 * 1000, last: 0 },
   { kind: "watch.alert_mail", everyMs: 10 * 60 * 1000, last: 0 },
+  { kind: "watch.news_mail", everyMs: 10 * 60 * 1000, last: 0 },
 ];
 async function queueDue(conn: Db): Promise<void> {
   const now = Date.now();

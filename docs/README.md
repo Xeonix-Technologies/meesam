@@ -1629,3 +1629,24 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   lower. The other pages have not been gone through yet.
 - `// RULING NEEDED:` an acceptance notice or a document the reader cannot name is filed as "Other"; a file
   dropped by mistake is read (and counted) before the user can stop it, and is taken away with "Remove".
+
+## 29 Nov 2026 — The UAE bulletin 323 examined; all twelve parts are used; holders are told
+
+- Examined from the Founder's folder: bulletin 323 (16 to 31 July 2025, issued 1 Aug 2025), twelve Word-made
+  PDFs with their text inside: introduction; accepted marks (977 notices, 1,140 pages); Madrid (265); owner's
+  details (391); transfer (100); agent (44); form of the mark (21); goods (7); cancellation (4); licence (1);
+  registrations and renewals as tables. Every part is one Meesam's UAE settings already tell: cancellations and
+  the older wording of the Madrid form were added on 24 Nov (0088). An earlier answer to the Founder said the
+  cancellation part was unknown; that was an error, corrected with him the same day.
+- Founder ruling: "I need to use all information in all 12 files: linking the marks and the information related,
+  regardless of the dates of the issues [or the] registry; as soon as a file is read in Meesam, the related
+  mark's owner [is] notified by the update, as long as the watch for that mark and registry is selected."
+- Built (migration 0116): each notice is linked by registry and number to the watched record that carries it;
+  every account holding the record is told once by e-mail (`watch.news_mail`, every ten minutes) and reads the
+  notice on the trademark's Watch tab, as printed, with issue and page. Nothing is written to the record.
+- `// RULING NEEDED:` (1) the account's own application appearing among the accepted marks or the Madrid notices
+  is matched to its record already (0061) but is not announced by this e-mail yet. (2) A notice whose number
+  Meesam holds on a mark that is not active is not linked until the mark is activated, and is then shown
+  without an e-mail. (3) The e-mail goes to every active user of the account. (4) MoET is expected to publish
+  daily from 8 Dec 2026 (the Founder's understanding, not verified): the settings may need changing when the
+  first daily file is seen.

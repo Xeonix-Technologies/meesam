@@ -446,6 +446,15 @@
         "subject": "A certificate correction is held: {mark}",
         "body": "Hello {name},\n\nAn account corrected \"{field}\" to \"{value}\" on the trademark {mark}, and the certificate or the registry's publication does not bear it out. Activation waits. This is for the record only; there is nothing to open or settle:\n{link}\n\nMeesam"
       }
+    },
+    "news": {
+      "subject": "From the registry's bulletin: {count}",
+      "one": "1 notice about your trademark",
+      "many": "{n} notices about your trademarks",
+      "body": "Hello {name},\n\nA registry's bulletin that Meesam has just read carries {count}:\n\n{list}\n\nOpen the trademark's Watch tab to read each notice as printed, with its source. Meesam has not changed your records:\n{link}\n\nMeesam",
+      "item": "{mark} ({registry} {number}): {what}, published {date}",
+      "more": "and {n} more",
+      "button": "Open in Meesam"
     }
   },
   "portfolio": {
@@ -2876,5 +2885,37 @@
     "paymentClosedTitle": "Payment",
     "pilotNote": "Free during the pilot: nothing is due. The prices above are the list prices for the years remaining on each trademark, shown for information.",
     "activate": "Activate {n} trademark(s)"
+  },
+  "news": {
+    "title": "From the registry's bulletin",
+    "sub": "What the registry published about this trademark, as printed. It is shown beside your record and does not change it.",
+    "when": "Published",
+    "what": "Notice",
+    "details": "As printed",
+    "source": "Source",
+    "issue": "issue {no}",
+    "page": "page {n}",
+    "parts": {
+      "change_of_mark": "Change to the form of the mark",
+      "change_of_goods": "Change to the goods and services",
+      "change_of_agent": "Change of registration agent",
+      "change_of_owner_details": "Change to the owner's name or address",
+      "licence": "Licence to use the mark",
+      "transfer": "Transfer of ownership",
+      "registered": "Registration",
+      "renewed": "Renewal",
+      "cancellation": "Cancellation"
+    },
+    "fields": {
+      "change": "Details",
+      "new_owner": "New owner",
+      "new_address": "New address",
+      "licensee": "Licensee",
+      "agent": "Agent or applicant",
+      "registration_no": "Registration number",
+      "registered": "Registered on",
+      "changed_on": "Date of the change",
+      "recorded_on": "Recorded on"
+    }
   }
 }

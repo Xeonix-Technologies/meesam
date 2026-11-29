@@ -98,3 +98,11 @@ export async function otherMatches(s: Session, recordId: string): Promise<OtherM
       FROM watch.fn_other_matches(${recordId}::uuid)`));
   return r as unknown as OtherMatch[];
 }
+
+/** What a registry's bulletin said about this trademark, for the account that is looking (migration 0116): shown beside the record, never written to it. */
+export interface RecordNews { id: string; part: string; publication_date: string; issue_no: string | null; registry_code: string; fields: Record<string, unknown>; file: string | null; page: number | null }
+export async function recordNews(s: Session, recordId: string): Promise<RecordNews[]> {
+  const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
+    SELECT id, part, publication_date::text, issue_no, registry_code, fields, file, page FROM core.fn_record_news(${recordId}::uuid)`));
+  return r as unknown as RecordNews[];
+}

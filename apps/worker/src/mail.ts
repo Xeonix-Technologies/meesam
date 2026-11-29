@@ -144,3 +144,25 @@ export async function sendAlertMail(m: AlertMail): Promise<void> {
   const body = `${main}\n\n${t("footer.trademarks")}`;
   await sendMail(m.email, t(m.kind === "reminder" ? "mail.alert.subjectReminder" : "mail.alert.subject", { count }), body, mailHtml(locale, body, link, t("mail.alert.button")));
 }
+
+export interface NewsMail { email: string; name: string; locale: string; account_id: string; news: number;
+  items?: Array<{ record_id: string; mark: string | null; number: string | null; registry: string; part: string; date: string | Date }> | null }
+
+/**
+ * News from a registry's bulletin about the account's own trademarks (Founder ruling 29 Nov 2026; migration 0116):
+ * a transfer, a renewal, a registration, a change or a cancellation the registry published under a number the
+ * account holds. Sent once, as soon as the part is read, for marks whose watch is on. The e-mail names what was
+ * published and where to read it; it changes nothing on the record.
+ */
+export async function sendNewsMail(m: NewsMail): Promise<void> {
+  const locale: Locale = m.locale === "ar" ? "ar" : "en";
+  const t = translator(locale);
+  const n = Number(m.news);
+  const items = Array.isArray(m.items) ? m.items : [];
+  const first = items[0];
+  const link = first && n === 1 ? `${appUrl()}/${locale}/records/${first.record_id}?tab=watch` : `${appUrl()}/${locale}/records`;
+  const lines = items.map((x) => `• ${t("mail.news.item", { mark: x.mark ?? x.number ?? "—", number: x.number ?? "—", registry: x.registry, what: t(`news.parts.${x.part}`), date: formatDate(x.date instanceof Date ? x.date : new Date(String(x.date)), locale) })}`);
+  if (n > items.length && items.length) lines.push(t("mail.news.more", { n: n - items.length }));
+  const body = `${t("mail.news.body", { name: m.name, count: n === 1 ? t("mail.news.one") : t("mail.news.many", { n }), list: lines.join("\n"), link })}\n\n${t("footer.trademarks")}`;
+  await sendMail(m.email, t("mail.news.subject", { count: n === 1 ? t("mail.news.one") : t("mail.news.many", { n }) }), body, mailHtml(locale, body, link, t("mail.news.button")));
+}

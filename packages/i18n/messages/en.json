@@ -2904,7 +2904,8 @@
       "transfer": "Transfer of ownership",
       "registered": "Registration",
       "renewed": "Renewal",
-      "cancellation": "Cancellation"
+      "cancellation": "Cancellation",
+      "licence_cancellation": "Cancellation of a licence"
     },
     "fields": {
       "change": "Details",

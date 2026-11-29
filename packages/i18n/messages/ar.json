@@ -2904,7 +2904,8 @@
       "transfer": "نقل ملكية العلامة",
       "registered": "تسجيل العلامة",
       "renewed": "تجديد التسجيل",
-      "cancellation": "شطب العلامة"
+      "cancellation": "شطب العلامة",
+      "licence_cancellation": "إلغاء الترخيص باستعمال العلامة"
     },
     "fields": {
       "change": "البيان",

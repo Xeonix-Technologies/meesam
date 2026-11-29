@@ -4,7 +4,7 @@ SET client_min_messages = warning;
 DO $$ DECLARE r jsonb; BEGIN
   SELECT s.fetch_spec -> 'read' INTO r FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'AE' AND s.stream = 'national_bulletin';
   ASSERT (r -> 'picture' ->> 'min')::int = 24 AND r -> 'picture' -> 'not' = '[[292, 97], [606, 200]]'::jsonb, 'the UAE: which image is the mark is told by the settings';
-  ASSERT r ->> 'method' = 'labels' AND NOT (r ? 'accept') AND jsonb_array_length(r -> 'forms') = 11, 'nothing else changed';
+  ASSERT r ->> 'method' = 'labels' AND NOT (r ? 'accept') AND jsonb_array_length(r -> 'forms') >= 11, 'nothing else changed';
   ASSERT (SELECT NOT (s.fetch_spec -> 'read' ? 'picture') FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'TR' AND s.stream = 'national_bulletin'), 'no other registry has the setting yet';
 END $$;
 CREATE TEMP TABLE _t AS

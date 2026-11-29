@@ -3,7 +3,7 @@ BEGIN;
 SET client_min_messages = warning;
 DO $$ DECLARE r jsonb; m jsonb; c jsonb; BEGIN
   SELECT s.fetch_spec -> 'read' INTO r FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'AE' AND s.stream = 'national_bulletin';
-  ASSERT jsonb_array_length(r -> 'forms') = 11, 'eleven forms now: ' || jsonb_array_length(r -> 'forms');
+  ASSERT jsonb_array_length(r -> 'forms') >= 11, 'eleven forms then (0117 adds the cancellation of a licence): ' || jsonb_array_length(r -> 'forms');
   SELECT f INTO m FROM jsonb_array_elements(r -> 'forms') f WHERE f ->> 'key' = 'madrid';
   ASSERT 'TheTrademarksDepartment' ~ (m ->> 'title') AND 'TheTrademarksandIntellectualWorksDepartment' ~ (m ->> 'title'), 'both openings of the Madrid form are told';
   ASSERT m ->> 'start' = 'The Trademarks' AND m ->> 'number_prefix' = 'IR ' AND m ->> 'kind' = 'marks', 'the rest of the Madrid form is as it was';

@@ -1650,3 +1650,15 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   without an e-mail. (3) The e-mail goes to every active user of the account. (4) MoET is expected to publish
   daily from 8 Dec 2026 (the Founder's understanding, not verified): the settings may need changing when the
   first daily file is seen.
+
+## 29 Nov 2026 — The UAE bulletin 310 examined: a thirteenth part
+
+- From the Founder's folder: bulletin 310 (2 to 18 January 2025), thirteen files. Twelve are the parts of
+  bulletin 323 and are told by the settings as they are (checked this time against every migration that writes
+  the forms, 0087 and 0088, title by title): accepted marks 967 notices on 1,110 pages; Madrid 1,670 on 4,205
+  pages; owner's details 172; transfer 121; agent 52; form of the mark 11; goods 2; cancellation 2; licence 2;
+  registrations 171 pages; renewals 28 pages.
+- The thirteenth, "JTM license Cancel 7", is the cancellation of a licence (2 notices). No setting knew its
+  title. Added (migration 0117) as `licence_cancellation`; its notices are linked and told like the others (0116).
+- Seen in it: the two notices are the same mark and number printed twice; the store keeps both rows and the
+  holder is linked once, since a link is one per record, part, date and number.

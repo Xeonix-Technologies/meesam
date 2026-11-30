@@ -5,6 +5,10 @@ import { db } from "@/lib/db";
 import { go, requireVerified } from "@/lib/guard";
 import { addDocument, recordNumbers, setMarkImage } from "@/lib/records";
 import { storeUpload } from "@/lib/upload";
+import { NextResponse } from "next/server";
+import { getSession } from "@/lib/session";
+import { publishedPictureKey } from "@/lib/intake";
+import { getObject, vaultConfig } from "@/lib/s3";
 
 export const runtime = "nodejs";
 
@@ -24,7 +28,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const auth = await requireVerified(req, locale);
   if ("response" in auth) return auth.response;
   const back = `/${locale}/records/${id}`;
-  const file = form.get("file");
+  let file = form.get("file");
+  // "Use the bulletin's picture" (Founder, 30 Nov 2026; migration 0126): the picture the registry printed for this number is
+  // taken as the mark's image because a user said so. It is filed like an uploaded image, and a better one can replace it.
+  if (form.get("from") === "bulletin") {
+    try {
+      const key = await publishedPictureKey(auth.session, id);
+      if (!key) return go(req, back, { error: "imageType", tab: "mark" });
+      const obj = await getObject(vaultConfig("PUBLICATIONS"), key);
+      file = new File([new Uint8Array(obj.body) as unknown as BlobPart], "bulletin.png", { type: "image/png" });
+    } catch (err) {
+      console.error(JSON.stringify({ level: "error", at: "record.image.bulletin", message: (err as Error).message }));
+      return go(req, back, { error: "vault", tab: "mark" });
+    }
+  }
   if (!(file instanceof File) || !IMAGE_TYPES.has(file.type)) return go(req, back, { error: "imageType", tab: "mark" });
   if (file.size === 0 || file.size > MAX_IMAGE_BYTES) return go(req, back, { error: "imageSize", tab: "mark" });
   const numbers = await recordNumbers(auth.session, id);
@@ -44,4 +61,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return go(req, back, { error: "vault", tab: "mark" });
   }
   return go(req, back, { tab: "mark", saved: "1" });
+}
+
+/** The bulletin's picture of this trademark's own number, shown to its holder beside the image box so that it can be taken or bettered. */
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const session = await getSession();
+  if (!session || !/^[0-9a-f-]{36}$/.test(id)) return new NextResponse(null, { status: 404 });
+  try {
+    const key = await publishedPictureKey(session, id);
+    if (!key) return new NextResponse(null, { status: 404 });
+    const obj = await getObject(vaultConfig("PUBLICATIONS"), key);
+    return new NextResponse(new Uint8Array(obj.body), { headers: { "content-type": "image/png", "content-disposition": "inline", "cache-control": "private, max-age=600", "x-content-type-options": "nosniff" } });
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", at: "record.image.published", message: (err as Error).message }));
+    return new NextResponse(null, { status: 404 });
+  }
 }

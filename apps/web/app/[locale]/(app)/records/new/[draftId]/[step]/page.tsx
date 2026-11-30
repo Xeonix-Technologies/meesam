@@ -27,9 +27,10 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (draft.status === "committed" && draft.record_id) redirect(`/${locale}/records/${draft.record_id}`);
   const t = translator(locale);
   const d = draft.data;
-  // a step opened from the review's "Change" link goes back to the review; the review goes back to the certificate
+  // a step opened from the review's "Change" link goes back to the review; the review goes back to the certificate when
+  // one was given, and otherwise to the page before it, the numbers and dates (Founder, 30 Nov 2026)
   const fromReview = fromReviewRaw === "1" && step !== 6;
-  const back = step === 6 ? 5 : fromReview ? 6 : undefined;
+  const back = step === 6 ? (draft.uploads.length ? 5 : 4) : fromReview ? 6 : undefined;
   const hidden = (
     <>
       <input type="hidden" name="locale" value={locale} />
@@ -79,7 +80,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (step === 2) {
     const registries = await listRegistries(true);
     return (
-      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={2} title={title} error={error}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={2} title={title} error={error} notice={notice}>
         <form method="post" action={action} className="form">
           {hidden}
           <Field label={t("intake.registry")} name="registry_code" hint={readFrom("registry_code")}>
@@ -179,6 +180,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
 
   // ---- 5. documents
   if (step === 5) {
+    const byRegistries = draft.uploads.length ? [] : await listRegistries(true);
     return (
       <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={5} title={title} error={error}>
         <p className="lead">{t("intake.documents.leadFirst")}</p>
@@ -215,6 +217,22 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
           <p className="muted small">{t("intake.documents.fileHint")}</p>
           <noscript><button type="submit" className="button-secondary">{t("intake.documents.uploadRead")}</button></noscript>
         </form>
+        {/* the other way to begin: the application number, filled from what the registry published (Founder, 30 Nov 2026) */}
+        {draft.uploads.length ? null : (
+          <form method="post" action={action} className="form" style={{ marginBlockStart: 20 }}>
+            {hidden}<input type="hidden" name="by" value="number" />
+            <p className="field-label">{t("intake.byNumber.title")}</p>
+            <div className="grid-2">
+              <Field label={t("intake.registry")} name="by_registry" required={false}>
+                <select id="by_registry" name="registry_code" defaultValue={d.registry_code ?? byRegistries[0]?.code ?? ""}>
+                  {byRegistries.map((r) => <option key={r.code} value={r.code}>{pickText(r.name, locale)}</option>)}
+                </select>
+              </Field>
+              <Field label={t("intake.applicationNo")} name="by_number" required={false}><input id="by_number" name="application_no" dir="ltr" required defaultValue={d.application_no ?? ""} /></Field>
+            </div>
+            <div className="actions"><span className="muted small">{t("intake.byNumber.hint")}</span><button className="button-secondary" type="submit">{t("intake.byNumber.find")}</button></div>
+          </form>
+        )}
         {draft.uploads.length ? null : (
           <form method="post" action={action} className="form">
             {hidden}
@@ -239,10 +257,20 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     [t("intake.documents.title"), draft.uploads.map((u) => u.doc_type).join(", ") || t("dashboard.none"), 5, null],
   ];
   const readCount = Object.keys(sources).length;
+  const today = new Date().toISOString().slice(0, 10);
+  const opposePassed = Boolean(d._published?.oppose_until && d._published.oppose_until < today && !draft.uploads.length && !d.registration_no && d.stage !== "registered" && d.stage !== "renewed");
   return (
     <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={6} title={title} error={error}>
       <p className="lead">{t("intake.review.lead")}</p>
       {readCount ? <p className="muted small">{t("intake.review.readLead", { n: readCount })}</p> : null}
+      {/* the bulletin's dates say the time to oppose has ended and no certificate was given: ask for it (Founder, 30 Nov 2026) */}
+      {opposePassed ? (
+        <div className="ms-note ms-note--warn"><div>
+          <div className="ms-note__t">{t("intake.review.opposePassedTitle", { date: fmt(d._published?.oppose_until ?? "") })}</div>
+          <div>{t("intake.review.opposePassed")}</div>
+          <Link href={`/${locale}/records/new/${draftId}/5?r=1`} className="ms-btn ms-btn--sm" style={{ marginBlockStart: 8 }}>{t("intake.review.addCertificate")}</Link>
+        </div></div>
+      ) : null}
       <table className="review">
         <thead><tr><th>{t("intake.review.field")}</th><th>{t("intake.review.value")}</th><th>{t("intake.review.readFromCol")}</th><th /></tr></thead>
         <tbody>

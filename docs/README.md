@@ -1794,3 +1794,20 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   register allows showing; not yet in the bulk import.
 - RULING NEEDED: any signed-in account can ask about any number, one at a time. Is that acceptable, or should the
   look-up be limited (for instance a number of look-ups per day)?
+
+## 30 Nov 2026 — The entry by number, after the Founder's test
+
+- "From the beginning, options should be given: either from a document or from the filing number": the first page
+  of the entry now has both, the drop frame and "Or start from the application number" (registry, number, Find).
+- "Filing dates should be in the bulletin": the filing date printed in the bulletin is proposed with the rest; the
+  stage is proposed as "Published", the one thing the bulletin proves.
+- "When I click Back it takes me to Certificate and Documents": the review goes back to the numbers and dates when
+  no document was given, and to the certificate when one was.
+- "Meesam should recognize that this mark is past the opposition date, so should ask the availability of the
+  certificate": the review says when the time to oppose ended (computed from the registry's rules) and offers to
+  add the certificate. It asks and never blocks (rule 6).
+- "Since we have the image of the mark from the bulletin, shouldn't we add it and ask to approve": on the
+  trademark's page, where it has no image yet, the bulletin's picture is shown with "Use this picture"; a better
+  one can be dropped in the same box (migration 0126). The picture is taken only when a user says so.
+- RULING NEEDED: whether the bulletin's picture is "a clear image" for activation in every case (a small scan may
+  compare poorly with other marks).

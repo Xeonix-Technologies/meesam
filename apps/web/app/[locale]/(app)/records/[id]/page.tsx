@@ -17,6 +17,7 @@ import { appUrl } from "@/lib/mail";
 import { timerLabel } from "@/lib/timers";
 import { getRecord } from "@/lib/records";
 import { otherMatches, recordNews, recordWatch } from "@/lib/alerts";
+import { publishedPictureKey } from "@/lib/intake";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
 import { Btn, Due, Empty, MarkName, Panel, Table } from "@/components/ms";
@@ -90,6 +91,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const poaRelevant = Boolean(r.holding_agency || r.agent_of_record);
   // removing a document: administrators of an account that may edit the record (migration 0033)
   // activation (migrations 0104, 0105): asked for once the mark has its image and, if registered, its certificate
+  // the registry printed a picture for this number and the mark has no image yet (migration 0126)
+  const bulletinPicture = r.can_edit && !r.mark_image_doc_id ? Boolean(await publishedPictureKey(session, id).catch(() => null)) : false;
   const act = r.activation ?? { has_image: false, needs_certificate: false, has_certificate: false, ready: false, certificate_state: null, certificate_expiry: null, record_expiry: null, certificate_filing: null, record_filing: null, expiry_agrees: null, filing_agrees: null, certificate_number: null, number_agrees: null, certificate_office: null, record_office: null, office_agrees: null, certificate_classes: null, record_classes: null, classes_agree: null, certificate_name: null, name_agrees: null, number_taken: null, certificate_confirmed: null, corrections_open: null };
   const canActivate = r.holds && session.role !== "viewer";
   const canRemoveDocs = r.can_edit && (session.role === "company_admin" || session.role === "agency_admin");
@@ -515,6 +518,15 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                     <ImageDrop action={`/api/records/${id}/image`} locale={locale} accept=".png,.jpg,.jpeg,.webp" busyHint={t("common.dropBusy")} hint={t(r.mark_image_doc_id ? "record.imageDropReplace" : "record.imageDrop")}>
                       {r.mark_image_doc_id ? <img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} /> : null}
                     </ImageDrop>
+                    {/* no image yet and the registry printed one for this number: take it, or add a better one above (Founder, 30 Nov 2026) */}
+                    {!r.mark_image_doc_id && bulletinPicture ? (
+                      <form method="post" action={`/api/records/${id}/image`} className="ms-stack" style={{ gap: 6, maxWidth: 220, marginBlock: 8 }}>
+                        <input type="hidden" name="locale" value={locale} /><input type="hidden" name="from" value="bulletin" />
+                        <img src={`/api/records/${id}/image`} alt={title} style={{ maxWidth: "100%", maxHeight: 140, objectFit: "contain", border: "1px solid var(--line-strong)", borderRadius: 6, background: "#fff" }} />
+                        <span className="ms-cap">{t("record.bulletinPicture")}</span>
+                        <button type="submit" className="ms-btn ms-btn--sm">{t("record.useBulletinPicture")}</button>
+                      </form>
+                    ) : null}
                     <div className="ms-cap" style={{ maxWidth: 220 }}>{t("record.imageHint")}{r.mark_image_doc_id ? <> · <a href={`/api/documents/${r.mark_image_doc_id}`} className="ms-link">{t("record.downloadOriginal")}</a></> : null}</div>
                   </div>
                 ) : r.mark_image_doc_id ? <a href={`/api/documents/${r.mark_image_doc_id}`} className="mark-image" style={{ width: 200 }}><img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} style={{ maxWidth: "100%", maxHeight: 160 }} /></a> : null}

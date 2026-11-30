@@ -573,7 +573,7 @@
       "continueRead": "The next steps are pre-filled from the documents; check and correct them.",
       "continueManual": "No document yet — the next steps are typed by hand.",
       "another": "Add another document (optional):",
-      "dropHint": "Drop the certificate here, or choose the file. Meesam reads it at once and recognises what kind of document it is.",
+      "dropHint": "Drop the certificate or the application receipt here, or choose the file. Meesam reads it at once and recognises what kind of document it is.",
       "byHand": "I have no document: type the details by hand"
     },
     "review": {
@@ -592,7 +592,10 @@
       "value": "Value",
       "readFromCol": "Read from",
       "typed": "Entered by you",
-      "readLead": "{n} value(s) were read from your documents; each shows the passage it came from. Accepting saves them as your entries."
+      "readLead": "{n} value(s) were read from your documents; each shows the passage it came from. Accepting saves them as your entries.",
+      "opposePassedTitle": "The time to oppose this mark ended on {date}",
+      "opposePassed": "If the mark has been registered since, add its certificate: Meesam reads the registration and expiry dates from it. If it is not registered yet, continue as it is.",
+      "addCertificate": "Add the certificate"
     },
     "fields": {
       "filing_date": "Filing date",
@@ -625,7 +628,8 @@
       "readNothing": "The document was read but no usable field was found; continue by hand.",
       "readFailed": "The document could not be read; continue by hand (the file is kept).",
       "noReader": "Document reading is not active on this server; continue by hand.",
-      "published": "Meesam found this number in the registry's bulletin and filled in what was published. Check each value; you can change any of them."
+      "published": "Meesam found this number in the registry's bulletin and filled in what was published. Check each value; you can change any of them.",
+      "notPublished": "Meesam did not find this number in the bulletins it holds. Enter the details below."
     },
     "readFrom": "Read from {file}",
     "readByAi": "Read by AI · review",
@@ -633,7 +637,12 @@
     "applicationNoEarly": "Optional here. If the registry has published this number, Meesam fills in what it printed, for you to check.",
     "asPublished": "As published · review",
     "publishedSource": "the {registry} bulletin No. {issue} of {date}",
-    "publishedPage": "page {page}"
+    "publishedPage": "page {page}",
+    "byNumber": {
+      "title": "Or start from the application number",
+      "hint": "If the registry has published this number, Meesam fills in what it printed, for you to check.",
+      "find": "Find and fill"
+    }
   },
   "checks": {
     "filing_after_later": "The filing date is after the {later} — a mark cannot be filed after it was accepted, published or registered.",
@@ -1092,7 +1101,9 @@
       }
     },
     "imageDrop": "Drop the mark image here, or click to choose it",
-    "imageDropReplace": "Drop a new image here, or click, to replace it"
+    "imageDropReplace": "Drop a new image here, or click, to replace it",
+    "bulletinPicture": "The picture the registry printed for this number.",
+    "useBulletinPicture": "Use this picture"
   },
   "settings": {
     "title": "Account",

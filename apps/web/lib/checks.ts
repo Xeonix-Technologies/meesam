@@ -31,6 +31,8 @@ export interface IntakeData {
   /** bulk import by an agency: the client the mark was entered for, as named in the file (the agency's own list, core.client) */
   client_name?: string;
   /** where AI-read values came from, per field (file and passage); the user's own entries carry no source */
+  /** what the bulletin said about the number entered (migration 0126): used for the notes of the review, never saved on the record */
+  _published?: { issue_no: string | null; publication_date: string; oppose_until: string | null; has_picture: boolean } | null;
   /** where a value came from: a document the user uploaded, or (published: true) the registry's bulletin (migration 0125) */
   _sources?: Partial<Record<string, { file: string; quote: string | null; confidence: number; published?: boolean }>>;
   /** "Who manages it" has one possible answer for this account, so the step is not shown (Founder, 29 Nov 2026). */

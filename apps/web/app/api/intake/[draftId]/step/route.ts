@@ -27,8 +27,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   const step = Number(str(form, "step"));
   const base = `/${locale}/records/new/${draftId}`;
   const patch: Partial<IntakeData> = {};
+  // the entry may begin from the application number instead of a document (Founder, 30 Nov 2026)
+  const byNumber = str(form, "by") === "number";
 
-  if (step === 1) {
+  if (byNumber) {
+    const registry = str(form, "registry_code", 2).toUpperCase();
+    const number = str(form, "application_no", 60);
+    if (!/^[A-Z]{2}$/.test(registry) || !number) return go(req, `${base}/5`, { error: "required" });
+    patch.registry_code = registry;
+    patch.application_no = number;
+  } else if (step === 1) {
     const manager = str(form, "manager");
     patch.manager = manager === "agency" ? "agency" : "self";
     if (patch.manager === "agency") patch.agency_account_id = str(form, "agency_account_id", 40) || undefined;
@@ -71,7 +79,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   // what the registry published about this number fills what is still empty (Founder, 29 Nov 2026): proposed, with the
   // bulletin as its source, and saved only when the user accepts the review. A failed look-up never stops the entry.
   let proposed = 0;
-  if (step === 2 || step === 4) {
+  if (byNumber || step === 2 || step === 4) {
     const now = { ...draft.data, ...patch } as IntakeData;
     const asked = `${now.registry_code ?? ""}|${now.application_no ?? ""}`;
     if (now.registry_code && now.application_no && asked !== `${draft.data.registry_code ?? ""}|${draft.data.application_no ?? ""}`) {
@@ -79,6 +87,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
       for (const [k, v] of Object.entries(sources)) if (v?.published) {
         (patch as Record<string, unknown>)[k] = k === "classes" ? [] : null; (now as Record<string, unknown>)[k] = undefined; delete sources[k];
       }
+      patch._published = null;
       try {
         const pub = await publishedFor(auth.session, now.registry_code, now.application_no);
         if (pub) {
@@ -91,7 +100,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
     }
   }
   (patch as IntakeData)._sources = sources;
-  await saveDraftStep(auth.session, draftId, step, patch);
+  await saveDraftStep(auth.session, draftId, byNumber ? 2 : step, patch);
+  if (byNumber) {
+    if (!proposed) return go(req, `${base}/2`, { notice: "notPublished" });
+    return go(req, readyForReview({ ...draft.data, ...patch } as IntakeData) ? `${base}/6` : `${base}/3`, { notice: "published" });
+  }
   if (yearFixed) { yearFixed = false; return go(req, `${base}/4`, { notice: "yearFixed" }); }
   // from the certificate straight to the review when it filled what the review needs; each field there has its "Change" link
   // a step opened from the review's "Change" link returns to the review (Founder, 29 Nov 2026)

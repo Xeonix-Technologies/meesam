@@ -60,11 +60,11 @@ export async function uploadAndRead(s: Session, draft: Draft, file: File, docTyp
 
 // ---- What the registry published about the number being entered (Founder, 29 Nov 2026; migration 0125) ----
 
-export interface Published { mark_text_ar: string | null; mark_text_en: string | null; classes: number[] | null; publication_date: string; issue_no: string | null; goods: string | null; applicant: string | null; page: number | null }
+export interface Published { mark_text_ar: string | null; mark_text_en: string | null; classes: number[] | null; publication_date: string; issue_no: string | null; goods: string | null; applicant: string | null; page: number | null; filing_date: string | null; oppose_until: string | null; has_picture: boolean }
 /** The latest publication of one exact number at one registry, where the re-use register allows showing; null when there is none. */
 export async function publishedFor(s: Session, registryCode: string, number: string): Promise<Published | null> {
   const rows = (await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
-    SELECT mark_text_ar, mark_text_en, classes, publication_date::text, issue_no, goods, applicant, page FROM watch.fn_published_for(${registryCode}, ${number})`))) as unknown as Published[];
+    SELECT mark_text_ar, mark_text_en, classes, publication_date::text, issue_no, goods, applicant, page, filing_date::text, oppose_until::text, has_picture FROM watch.fn_published_for(${registryCode}, ${number})`))) as unknown as Published[];
   return rows[0] ?? null;
 }
 /**
@@ -83,5 +83,17 @@ export function proposePublished(data: IntakeData, pub: Published, label: string
   if (!data.classes?.length && pub.classes?.length) { patch.classes = pub.classes.map(Number); note("classes"); }
   if (!data.goods && pub.goods) { patch.goods = pub.goods; note("goods"); }
   if (!data.publication_date && pub.publication_date) { patch.publication_date = pub.publication_date; note("publication_date"); }
+  if (!data.filing_date && pub.filing_date) { patch.filing_date = pub.filing_date; note("filing_date"); }
+  // the bulletin proves one thing about the stage: the mark was published. The user says whether it went further.
+  if (!data.stage) { patch.stage = "published"; note("stage"); }
+  patch._published = { issue_no: pub.issue_no, publication_date: pub.publication_date, oppose_until: pub.oppose_until, has_picture: pub.has_picture };
   return { patch, sources, filled };
+}
+
+/** Where the bulletin's picture of a trademark's own number is kept, for a record the caller can open (migration 0126); null when there is none. */
+export async function publishedPictureKey(s: Session, recordId: string): Promise<string | null> {
+  const rows = (await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`SELECT watch.fn_published_picture(${recordId}::uuid) AS k`))) as unknown as Array<{ k: string | null }>;
+  const k = rows[0]?.k ?? null;
+  // only a picture the worker cut out of an issue: never another object of the publications bucket
+  return k && /\.marks\/[A-Za-z0-9_.-]+\.png$/.test(k) ? k : null;
 }

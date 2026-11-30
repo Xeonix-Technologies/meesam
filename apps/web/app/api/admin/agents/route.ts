@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const action = String(form.get("action") ?? "");
   const registry = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
   const back = `/${locale}/admin/agents`;
-  const more = registry ? { registry } : {};
+  const more: Record<string, string> = registry ? { registry } : {};
   try {
     if (action === "add") {
       const accountId = String(form.get("account_id") ?? "");

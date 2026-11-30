@@ -191,7 +191,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       <div className="ms-row" style={{ justifyContent: "space-between" }}>
         <Link href={`/${locale}/records`} className="ms-link">{t("record.backToPortfolio")}</Link>
         <span className="ms-row">
-          {r.can_edit && !inactive ? <Btn href={`${href("timeline")}#stage-change`}>{t("record.stageChange.title")}</Btn> : null}
+          {/* one main button per page (ruling 29 Nov 2026): the tab's own button is the main one, so this is the quiet way to the stage change */}
+          {r.can_edit && !inactive ? <Btn href={`${href("timeline")}#stage-change`} quiet>{t("record.stageChange.title")}</Btn> : null}
         </span>
       </div>
 
@@ -526,7 +527,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="from" value="bulletin" />
                         <img src={`/api/records/${id}/image`} alt={title} style={{ maxWidth: "100%", maxHeight: 140, objectFit: "contain", border: "1px solid var(--line-strong)", borderRadius: 6, background: "#fff" }} />
                         <span className="ms-cap">{t("record.bulletinPicture")}</span>
-                        <button type="submit" className="ms-btn ms-btn--sm">{t("record.useBulletinPicture")}</button>
+                        <button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("record.useBulletinPicture")}</button>
                       </form>
                     ) : null}
                     <div className="ms-cap" style={{ maxWidth: 220 }}>{t("record.imageHint")}{r.mark_image_doc_id ? <> · <a href={`/api/documents/${r.mark_image_doc_id}`} className="ms-link">{t("record.downloadOriginal")}</a></> : null}</div>

@@ -1872,3 +1872,15 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` different spellings of one office are tied one by one (the Founder's "ask me first" on merging).
   Should tying one spelling offer the near spellings to tie with it?
 
+## 30 Nov 2026 — Pages: first pass on the ruling of 29 Nov (no sideways scrolling; one main button)
+
+- **Tables never scroll sideways.** Every table drawn by the shared `<Table>`: on a wide screen long text wraps
+  inside its cell; under 760 px each row becomes a block and each value carries its column's name on the same
+  line (the name is written on the cell from the table's own heading). Checked by rendering a sample with the
+  product's styles at 390, 820 and 1280 px: the page is exactly as wide as the screen at each.
+- **One main button per page**, where there were several: the trademark's page (the way to the stage change and
+  "Use this picture" are quiet buttons; the tab's own button is the main one), Agencies and Clients (the invitation
+  is a quiet button; answering a request or sending one is the main one).
+- Not done in this pass: the Operations Console keeps its one-line cells on a wide screen (it stacks on a phone
+  like the rest); the length of each page top to bottom needs the Founder's eye on staging, page by page.
+

@@ -48,7 +48,7 @@ export default async function AdminAgents({ params, searchParams }: { params: Pr
       </Panel>
       <Panel title={`${t("admin.agents.tied")} · ${links.length}`}>
         {links.length === 0 ? <Empty title={t("admin.agents.none")} /> : (
-          <div className="ops-table"><Table head={[t("admin.agents.account"), t("admin.agents.printed"), t("admin.agents.marks"), t("admin.agents.since"), ""]}>
+          <Table head={[t("admin.agents.account"), t("admin.agents.printed"), t("admin.agents.marks"), t("admin.agents.since"), ""]}>
             {links.map((l) => (
               <tr key={l.id}>
                 <td>{pickText(l.account, locale)}</td>
@@ -59,7 +59,7 @@ export default async function AdminAgents({ params, searchParams }: { params: Pr
                   <button type="submit" name="action" value="remove" className="ms-btn ms-btn--sm ms-btn--quiet">{t("admin.agents.remove")}</button></form></td>
               </tr>
             ))}
-          </Table></div>
+          </Table>
         )}
       </Panel>
     </>

@@ -30,7 +30,6 @@ export default async function AgentBulletinMarks({ params, searchParams }: { par
           <input type="hidden" name="locale" value={locale} />
           <Panel title={t("agentMarks.count", { n: marks.length })} sub={t("agentMarks.how")}
             actions={<><button type="submit" name="action" value="all" className="ms-btn ms-btn--sm ms-btn--quiet">{t("agentMarks.addAll", { n: marks.length })}</button> <button type="submit" name="action" value="chosen" className="ms-btn ms-btn--sm">{t("agentMarks.addChosen")}</button></>}>
-            <div className="ops-table">
               <Table head={["", t("portfolio.cols.mark"), t("intake.applicationNo"), t("news.fields.classes"), t("portfolio.cols.client"), t("news.when")]}>
                 {marks.map((m) => (
                   <tr key={m.mark_id}>
@@ -43,7 +42,6 @@ export default async function AgentBulletinMarks({ params, searchParams }: { par
                   </tr>
                 ))}
               </Table>
-            </div>
           </Panel>
         </form>
       )}

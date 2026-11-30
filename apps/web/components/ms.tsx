@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { translator } from "@meesam/i18n";
 import { daysUntil } from "@/lib/timers";
 
@@ -32,9 +32,28 @@ export function Panel({ title, sub, actions, children, className = "" }: { title
   );
 }
 
+/**
+ * A table that never scrolls sideways (Founder ruling 29 Nov 2026, "Pages"). On a wide screen its cells wrap; on a narrow one
+ * each row becomes a block with the column's name before each value. The name is taken from the heading and written on the
+ * cell (data-l) where the row is a plain <tr> of <td>; any other row is shown without names.
+ */
+function labelled(children: ReactNode, head: ReactNode[]): ReactNode {
+  return Children.map(children, (row) => {
+    if (!isValidElement(row) || row.type !== "tr") return row;
+    const tr = row as ReactElement<{ children?: ReactNode }>;
+    let i = -1;
+    return cloneElement(tr, {}, Children.map(tr.props.children, (cell) => {
+      if (!isValidElement(cell) || cell.type !== "td") return cell;
+      i += 1;
+      const td = cell as ReactElement<{ colSpan?: number; "data-l"?: string }>;
+      const name = head[i];
+      return typeof name === "string" && name && !td.props.colSpan ? cloneElement(td, { "data-l": name }) : cell;
+    }));
+  });
+}
 export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
   return (
-    <div className="ms-table-wrap"><table className="ms-table"><thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
+    <div className="ms-table-wrap"><table className="ms-table"><thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead><tbody>{labelled(children, head)}</tbody></table></div>
   );
 }
 

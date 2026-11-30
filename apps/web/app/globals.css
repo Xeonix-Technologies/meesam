@@ -567,3 +567,24 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 /* a text box that is as tall as what it holds (goods and services): no pulling its corner, no empty panel beside it
    (Founder, 30 Nov 2026). Browsers without field-sizing keep the rows the page worked out from the text's length. */
 .grow-text { field-sizing: content; min-block-size: 5lh; max-block-size: 28lh; inline-size: 100%; }
+
+/* ---- Pages (Founder ruling 29 Nov 2026): a table never scrolls sideways ----
+   Wide screen: long text wraps inside its cell (the Operations Console keeps its own one-line cells for now).
+   Narrow screen: each row is a block, and each value carries its column's name (data-l, written by <Table>). */
+.ms-table td { overflow-wrap: anywhere; }
+.ms-table td .num, .ms-table td.num { overflow-wrap: normal; }
+:not(.ops-table) > .ms-table-wrap .ms-table .ms-cap { white-space: normal; }
+@media (max-width: 760px) {
+  .ms-table-wrap { overflow-x: visible; }
+  .ms-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ms-table, .ms-table tbody, .ms-table tr, .ms-table td { display: block; inline-size: 100%; box-sizing: border-box; }
+  .ms-table tr { padding: 10px 12px; border-block-end: 1px solid var(--line); }
+  .ms-table tr:last-child { border-block-end: 0; }
+  .ms-table td, .ops-table .ms-table td { padding: 2px 0; border: 0; white-space: normal; min-width: 0; max-inline-size: none; inline-size: 100%; overflow-wrap: anywhere; }
+  .ms-table td:empty { display: none; }
+  /* the name and its value on one line, to keep the page short */
+  .ms-table td[data-l]::before { content: attr(data-l) ": "; font-family: var(--font-sans, inherit); font-size: 12px; color: var(--ink-muted); }
+  .ms-table .ms-cap, .ms-table .ms-due { white-space: normal; }
+  .ag-child td:first-child { padding-inline-start: 0; }
+}
+

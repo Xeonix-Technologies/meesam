@@ -31,7 +31,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let file = form.get("file");
   // "Use the bulletin's picture" (Founder, 30 Nov 2026; migration 0126): the picture the registry printed for this number is
   // taken as the mark's image because a user said so. It is filed like an uploaded image, and a better one can replace it.
-  if (form.get("from") === "bulletin") {
+  const fromBulletin = form.get("from") === "bulletin";
+  if (fromBulletin) {
     try {
       const key = await publishedPictureKey(auth.session, id);
       if (!key) return go(req, back, { error: "imageType", tab: "mark" });
@@ -54,7 +55,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const stored = await storeUpload(file, "IMG", registry[0]?.code ?? "XX", numbers.registration_no, numbers.application_no, taken, auth.session);
     if ("error" in stored) return go(req, back, { error: stored.error, tab: "mark" });
-    const docId = await addDocument(auth.session, id, stored);
+    // the bulletin's picture counts as the clear image once a user has taken it (Founder ruling 30 Nov 2026); it is marked so that the page keeps asking for the holder's own
+    const docId = await addDocument(auth.session, id, fromBulletin ? { ...stored, source: "registry_bulletin" } : stored);
     await setMarkImage(auth.session, id, docId);
   } catch (err) {
     console.error(JSON.stringify({ level: "error", at: "record.image", message: (err as Error).message }));

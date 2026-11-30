@@ -3,7 +3,7 @@
   "tagline": "We make managing a trademark effortless.",
   "status": {
     "title": "Meesam is being built",
-    "body": "This is the pilot environment. The platform opens on 2 December 2026."
+    "body": "This is the pilot environment. The platform opens on 14 December 2026."
   },
   "registries": {
     "label": "Registries available",
@@ -234,7 +234,7 @@
     "confirm": "Needs your confirmation",
     "confirmSub": "Meesam never asserts a registry fact: suggested stage changes, computed statuses and unentered deadlines wait for you.",
     "notices": "Service notices",
-    "noticePilot": "Pilot opens 2 December 2026: your whole portfolio loads free and is watched free for the pilot's duration.",
+    "noticePilot": "Pilot opens 14 December 2026: your whole portfolio loads free and is watched free for the pilot's duration.",
     "portfolioSub": "Click a stage to filter the portfolio. Stages 6, 8 and 9 count flags.",
     "counters": {
       "quotes": {
@@ -1103,7 +1103,9 @@
     "imageDrop": "Drop the mark image here, or click to choose it",
     "imageDropReplace": "Drop a new image here, or click, to replace it",
     "bulletinPicture": "The picture the registry printed for this number.",
-    "useBulletinPicture": "Use this picture"
+    "useBulletinPicture": "Use this picture",
+    "bulletinImageTitle": "This image is the picture the registry printed",
+    "bulletinImageBody": "It is enough to activate the trademark. For a sharper watch, add your own clear image of the mark when you have one:"
   },
   "settings": {
     "title": "Account",
@@ -2045,7 +2047,7 @@
         },
         {
           "t": "Add your marks",
-          "b": "upload the documents and let Meesam read them, or file a new request from the form; existing marks and new filings both go in."
+          "b": "upload the documents and let Meesam read them, or type the details; registered marks and applications already filed both go in."
         },
         {
           "t": "Manage and watch",

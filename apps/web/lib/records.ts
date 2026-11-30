@@ -276,6 +276,8 @@ export interface RecordDetail extends RecordState {
   timers: Array<{ id: string; timer_type: string; family: string; due_date: string | null; due_at: string | null; state: string; awaiting_user_entry: boolean; source: string }>;
   events: Array<{ id: string; event_type: string; event_date: string; source: string; registry_status: string | null; detail: Row; confirmed_at: string | null; created_at: string; created_by_account: I18nText | null; created_through: I18nText | null }>;
   documents: Array<{ id: string; doc_type: string; file_name: string; object_key: string; valid_until: string | null; created_at: string; size_bytes: number | null;
+    /** "registry_bulletin" where the file is the picture the registry printed, taken as the mark's image (Founder, 30 Nov 2026) */
+    source: string | null;
     /** a certificate's expiry date as Meesam read it (migration 0106), shown as its validity where none was typed */
     read_expiry: string | null }>;
   edits: Array<{ id: string; table_name: string; account: I18nText | null; through: I18nText | null; created_at: string }>;
@@ -348,7 +350,7 @@ export async function getRecord(s: Session, id: string): Promise<RecordDetail | 
     const timers = rows(await tx.execute(sql`SELECT id, timer_type, family, due_date, due_at, state, awaiting_user_entry, source FROM core.timer WHERE record_id = ${id}::uuid ORDER BY state = 'open' DESC, due_date NULLS LAST`));
     const events = rows(await tx.execute(sql`SELECT e.id, e.event_type, e.event_date, e.source, e.registry_status, e.detail, e.confirmed_at, e.created_at, x.name AS created_by_account, x.through AS created_through
                                              FROM core.record_event e LEFT JOIN LATERAL core.fn_record_actor(e.record_id, e.created_by_account_id) x ON true WHERE e.record_id = ${id}::uuid ORDER BY e.event_date DESC, e.created_at DESC`));
-    const documents = rows(await tx.execute(sql`SELECT d.id, d.doc_type, d.file_name, d.object_key, d.valid_until, d.created_at, d.size_bytes,
+    const documents = rows(await tx.execute(sql`SELECT d.id, d.doc_type, d.file_name, d.object_key, d.valid_until, d.created_at, d.size_bytes, d.extracted ->> 'source' AS source,
                                                              (SELECT c.expiry_date FROM core.certificate_reading c WHERE c.document_id = d.id) AS read_expiry
                                                         FROM core.document d WHERE d.record_id = ${id}::uuid ORDER BY d.created_at DESC`));
     const edits = rows(await tx.execute(sql`SELECT e.id, e.table_name, x.name AS account, x.through, e.created_at FROM core.record_edit e LEFT JOIN LATERAL core.fn_record_actor(e.record_id, e.account_id) x ON true WHERE e.record_id = ${id}::uuid ORDER BY e.created_at DESC LIMIT 50`));
@@ -431,10 +433,13 @@ export async function enterDeadline(s: Session, timerId: string, dueDate: string
      WHERE id = ${timerId}::uuid AND awaiting_user_entry`));
 }
 
-export async function addDocument(s: Session, recordId: string, doc: { doc_type: string; object_key: string; file_name: string; content_type: string; size: number; sha256: string; valid_until?: string | null }): Promise<string> {
+export async function addDocument(s: Session, recordId: string, doc: { doc_type: string; object_key: string; file_name: string; content_type: string; size: number; sha256: string; valid_until?: string | null;
+  /** where the file came from when no person chose it from their own files ("registry_bulletin": the picture the registry printed, taken as the mark's image) */
+  source?: string }): Promise<string> {
   const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-    INSERT INTO core.document (record_id, doc_type, object_key, file_name, content_type, size_bytes, sha256, valid_until, uploaded_by_user_id, uploaded_by_account_id, serial_no)
+    INSERT INTO core.document (record_id, doc_type, object_key, file_name, content_type, size_bytes, sha256, valid_until, uploaded_by_user_id, uploaded_by_account_id, extracted, serial_no)
     VALUES (${recordId}::uuid, ${doc.doc_type}, ${doc.object_key}, ${doc.file_name}, ${doc.content_type}, ${doc.size}, decode(${doc.sha256}, 'hex'), ${doc.valid_until ?? null}::date, ${s.userId}::uuid, ${s.accountId}::uuid,
+            ${doc.source ? JSON.stringify({ source: doc.source }) : null}::jsonb,
             core.fn_next_doc_serial(${recordId}::uuid, ${doc.doc_type}))
     RETURNING id`));
   return String(rows(r)[0]!.id);

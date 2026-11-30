@@ -1814,3 +1814,20 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 
 - 30 Nov 2026, found by the Founder: "Find and fill" with the number already in the entry answered "not found",
   because the look-up ran only when the number had changed. It now runs every time the button is pressed.
+
+## 30 Nov 2026 — Founder rulings: pilot date, bulletin picture, look-ups, agent names, home page
+
+- **Pilot opens on 14 December 2026** (was 2 December). The status line and the Dashboard notice say so. This
+  settles the question of 27 Nov. The Migration and Deployment Plan v0.3 and the Pilot Agreement still to follow;
+  the price list's effective date (2 Dec 2026 in `core.price_list`) is a separate open point and is not changed.
+- **The bulletin's picture is a clear image for activation** "after the approval from the owner or the agency, but
+  keep reminding him to upload one from his side for the watch". The picture, once taken, is marked
+  `{"source": "registry_bulletin"}` on its document row (migration 0127 marks the earlier ones); while it is the
+  mark's image, the trademark's page carries a note asking for the holder's own image. Nothing is blocked.
+- **Number look-ups: no daily limit.**
+- **Agent names on the Figures page:** different spellings are not merged by Meesam on its own; the Founder is
+  asked first, case by case.
+- **Home page:** the mention of the filing request ("file a new request from the form") is removed from "How it
+  works", step 2. `MSM — Home Page Content` still carries the earlier sentence: the document is to be amended to
+  match this ruling.
+

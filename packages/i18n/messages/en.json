@@ -624,11 +624,16 @@
       "read": "{n} field(s) were read from the document. They are marked \"Read by AI\" on the next steps — check each one.",
       "readNothing": "The document was read but no usable field was found; continue by hand.",
       "readFailed": "The document could not be read; continue by hand (the file is kept).",
-      "noReader": "Document reading is not active on this server; continue by hand."
+      "noReader": "Document reading is not active on this server; continue by hand.",
+      "published": "Meesam found this number in the registry's bulletin and filled in what was published. Check each value; you can change any of them."
     },
     "readFrom": "Read from {file}",
     "readByAi": "Read by AI · review",
-    "readFailedTag": "Could not be read"
+    "readFailedTag": "Could not be read",
+    "applicationNoEarly": "Optional here. If the registry has published this number, Meesam fills in what it printed, for you to check.",
+    "asPublished": "As published · review",
+    "publishedSource": "the {registry} bulletin No. {issue} of {date}",
+    "publishedPage": "page {page}"
   },
   "checks": {
     "filing_after_later": "The filing date is after the {later} — a mark cannot be filed after it was accepted, published or registered.",

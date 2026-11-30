@@ -4,7 +4,7 @@ import { db } from "./db";
 import type { Session } from "./session";
 import { addDraftUpload, createDraft, getDraft, replaceDraftData, saveDraftStep, setDraftUploadExtraction } from "./records";
 import { extractionConfigured, mergeExtraction, readDocument } from "./extract";
-import { readyForReview } from "./checks";
+import { readyForReview, type IntakeData } from "./checks";
 import { DOC_TYPES, storeUpload } from "./upload";
 
 type Draft = NonNullable<Awaited<ReturnType<typeof getDraft>>>;
@@ -55,4 +55,33 @@ export async function uploadAndRead(s: Session, draft: Draft, file: File, docTyp
     await setDraftUploadExtraction(s, draft.id, stored.object_key, null, "failed");
     return { step: 5, query: { notice: "readFailed" } };
   }
+}
+
+
+// ---- What the registry published about the number being entered (Founder, 29 Nov 2026; migration 0125) ----
+
+export interface Published { mark_text_ar: string | null; mark_text_en: string | null; classes: number[] | null; publication_date: string; issue_no: string | null; goods: string | null; applicant: string | null; page: number | null }
+/** The latest publication of one exact number at one registry, where the re-use register allows showing; null when there is none. */
+export async function publishedFor(s: Session, registryCode: string, number: string): Promise<Published | null> {
+  const rows = (await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
+    SELECT mark_text_ar, mark_text_en, classes, publication_date::text, issue_no, goods, applicant, page FROM watch.fn_published_for(${registryCode}, ${number})`))) as unknown as Published[];
+  return rows[0] ?? null;
+}
+/**
+ * Proposes the published values for the fields the entry still leaves empty. Nothing the user typed or a document gave
+ * is replaced; each proposed field carries the bulletin as its source, shown on the review, where accepting saves it as
+ * the user's own entry (rule 13: the published data and the record stay apart).
+ */
+export function proposePublished(data: IntakeData, pub: Published, label: string, pageNote: string | null): { patch: Partial<IntakeData>; sources: NonNullable<IntakeData["_sources"]>; filled: string[] } {
+  const patch: Partial<IntakeData> = {};
+  const sources: NonNullable<IntakeData["_sources"]> = {};
+  const filled: string[] = [];
+  const src = { file: label, quote: pageNote, confidence: 1, published: true };
+  const note = (k: string) => { sources[k] = src; filled.push(k); };
+  if (!data.mark_text_ar && pub.mark_text_ar) { patch.mark_text_ar = pub.mark_text_ar.slice(0, 200); note("mark_text_ar"); }
+  if (!data.mark_text_en && pub.mark_text_en) { patch.mark_text_en = pub.mark_text_en.slice(0, 200); note("mark_text_en"); }
+  if (!data.classes?.length && pub.classes?.length) { patch.classes = pub.classes.map(Number); note("classes"); }
+  if (!data.goods && pub.goods) { patch.goods = pub.goods; note("goods"); }
+  if (!data.publication_date && pub.publication_date) { patch.publication_date = pub.publication_date; note("publication_date"); }
+  return { patch, sources, filled };
 }

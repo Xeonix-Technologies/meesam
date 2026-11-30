@@ -45,7 +45,8 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     if (!src) return undefined;
     return `${t("intake.readFrom", { file: src.file })}${src.quote ? ` — “${src.quote}”` : ""}`;
   };
-  const readTag = (field: string) => (sources[field] ? <span className="ms-tag ai-tag">{t("intake.readByAi")}</span> : null);
+  // a value proposed from the registry's bulletin says so; one read from the user's document says "read by AI"
+  const readTag = (field: string) => (sources[field] ? <span className="ms-tag ai-tag">{t(sources[field]?.published ? "intake.asPublished" : "intake.readByAi")}</span> : null);
   const title = t(`intake.steps.${step}`);
 
   // ---- 1. who manages this mark
@@ -94,6 +95,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
               <label key={s} className="choice-row"><input type="radio" name="stage" value={s} required defaultChecked={d.stage === s} /> <span>{t(`intake.stage.${s}`)}</span></label>
             ))}
           </fieldset>
+          <Field label={t("intake.applicationNo")} name="application_no" required={false} hint={readFrom("application_no") ?? t("intake.applicationNoEarly")}><input id="application_no" name="application_no" dir="ltr" defaultValue={d.application_no ?? ""} /></Field>
           <div className="actions"><span /><button className="button" type="submit">{t("common.continue")}</button></div>
         </form>
       </WizardFrame>
@@ -105,7 +107,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
     const classes = await listNiceClasses();
     const chosen = new Set(d.classes ?? []);
     return (
-      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={3} title={title} error={error}>
+      <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={3} title={title} error={error} notice={notice}>
         <form method="post" action={action} className="form">
           {hidden}
           <fieldset className="field">

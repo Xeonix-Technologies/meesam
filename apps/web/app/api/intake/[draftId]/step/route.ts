@@ -1,8 +1,9 @@
-import { isLocale } from "@meesam/i18n";
+import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
 import { getDraft, saveDraftStep } from "@/lib/records";
 import { INTAKE_STAGES, readyForReview, type IntakeData } from "@/lib/checks";
 import { nextStep, stepOrder } from "@/components/intake";
+import { proposePublished, publishedFor } from "@/lib/intake";
 
 export const runtime = "nodejs";
 const str = (f: FormData, k: string, max = 200) => { const v = f.get(k); return typeof v === "string" ? v.trim().slice(0, max) : ""; };
@@ -37,6 +38,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
     if (!/^[A-Z]{2}$/.test(registry) || !(INTAKE_STAGES as string[]).includes(stage)) return go(req, `${base}/2`, { error: "required" });
     patch.registry_code = registry;
     patch.stage = stage as IntakeData["stage"];
+    // the number may be given here, early, so that what the registry published can fill the next steps (migration 0125)
+    const early = str(form, "application_no", 60);
+    if (early || form.has("application_no")) patch.application_no = early || undefined;
   } else if (step === 3) {
     const type = str(form, "mark_type");
     if (!["word", "device", "combined"].includes(type)) return go(req, `${base}/3`, { error: "required" });
@@ -64,6 +68,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   // a value typed by the user replaces a read one and no longer carries a document source
   const sources = { ...(draft.data._sources ?? {}) };
   for (const [k, v] of Object.entries(patch)) if (k !== "_sources" && JSON.stringify(v) !== JSON.stringify((draft.data as Record<string, unknown>)[k])) delete sources[k];
+  // what the registry published about this number fills what is still empty (Founder, 29 Nov 2026): proposed, with the
+  // bulletin as its source, and saved only when the user accepts the review. A failed look-up never stops the entry.
+  let proposed = 0;
+  if (step === 2 || step === 4) {
+    const now = { ...draft.data, ...patch } as IntakeData;
+    const asked = `${now.registry_code ?? ""}|${now.application_no ?? ""}`;
+    if (now.registry_code && now.application_no && asked !== `${draft.data.registry_code ?? ""}|${draft.data.application_no ?? ""}`) {
+      // what an earlier number had proposed leaves with that number; a value the user typed carries no source and stays
+      for (const [k, v] of Object.entries(sources)) if (v?.published) {
+        (patch as Record<string, unknown>)[k] = k === "classes" ? [] : null; (now as Record<string, unknown>)[k] = undefined; delete sources[k];
+      }
+      try {
+        const pub = await publishedFor(auth.session, now.registry_code, now.application_no);
+        if (pub) {
+          const t = translator(locale as Parameters<typeof translator>[0]);
+          const label = t("intake.publishedSource", { registry: now.registry_code, issue: pub.issue_no ?? "—", date: formatDate(pub.publication_date, locale as Parameters<typeof formatDate>[1]) });
+          const got = proposePublished(now, pub, label, pub.page ? t("intake.publishedPage", { page: String(pub.page) }) : null);
+          Object.assign(patch, got.patch); Object.assign(sources, got.sources); proposed = got.filled.length;
+        }
+      } catch (err) { console.error(JSON.stringify({ level: "error", at: "intake.published", message: (err as Error).message })); }
+    }
+  }
   (patch as IntakeData)._sources = sources;
   await saveDraftStep(auth.session, draftId, step, patch);
   if (yearFixed) { yearFixed = false; return go(req, `${base}/4`, { notice: "yearFixed" }); }
@@ -71,5 +97,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   // a step opened from the review's "Change" link returns to the review (Founder, 29 Nov 2026)
   if (str(form, "ret") === "review") return go(req, `${base}/6`);
   if ((step === 5 || (step === 1 && draft.uploads.length > 0)) && readyForReview({ ...draft.data, ...patch } as IntakeData)) return go(req, `${base}/6`);
-  return go(req, `${base}/${nextStep(step, stepOrder(draft.data._one_manager))}`);
+  return go(req, `${base}/${nextStep(step, stepOrder(draft.data._one_manager))}`, proposed ? { notice: "published" } : undefined);
 }

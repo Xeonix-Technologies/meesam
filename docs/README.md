@@ -1782,3 +1782,15 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Found by the Founder: a certificate added by mistake and removed still filled the entry form. Changed: when a
   document is removed from an entry not yet saved, the values read from it are cleared; a value the user typed or
   changed stays (it carries no source).
+
+## 30 Nov 2026 — A trademark being added is filled from what the registry published
+
+- Built for the Founder's wish of 29 Nov ("easiness of filling the marks information after they add any mark"):
+  the entry asks for the application number early (with the registry and stage, optional); when the registry has
+  published that exact number, the wording, classes, goods and publication date still empty are proposed, each
+  tagged "As published" with the bulletin, its date and page as the source. Accepting the review saves them as
+  the user's own entry (rule 13). A value typed by the user or read from his document is never replaced.
+- Limits: one exact number at one registry (not a search); only marks already verified; only where the re-use
+  register allows showing; not yet in the bulk import.
+- RULING NEEDED: any signed-in account can ask about any number, one at a time. Is that acceptable, or should the
+  look-up be limited (for instance a number of look-ups per day)?

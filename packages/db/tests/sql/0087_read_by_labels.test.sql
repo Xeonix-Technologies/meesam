@@ -7,13 +7,15 @@ UPDATE core.app_user SET status = 'active' WHERE email = 'lead@x87.test';
 DO $$ DECLARE r jsonb; BEGIN
   SELECT s.fetch_spec -> 'read' INTO r FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'AE' AND s.stream = 'national_bulletin';
   ASSERT r ->> 'method' = 'labels' AND r ->> 'prepare' = 'arabic_order', 'the UAE is read by labels, its Arabic put in reading order first';
-  ASSERT NOT (r ? 'accept'), 'no mark of the UAE is accepted without a person yet';
+  ASSERT r ->> 'accept' = 'complete', 'the UAE had no such setting at 0087; since 0128 (Founder ruling 30 Nov 2026) a complete mark is accepted without a person';
   ASSERT jsonb_array_length(r -> 'forms') >= 10, 'the forms: accepted, six kinds of change, Madrid, registrations, renewals (0088 adds cancellations)';
   ASSERT (SELECT count(*) FROM jsonb_array_elements(r -> 'forms') f WHERE f ->> 'kind' = 'marks') = 2, 'two parts publish marks for the watch: accepted and Madrid';
   ASSERT (SELECT f ->> 'number_prefix' FROM jsonb_array_elements(r -> 'forms') f WHERE f ->> 'key' = 'madrid') = 'IR ', 'a Madrid number is marked as an international registration';
   ASSERT (SELECT bool_and(f ->> 'key' ~ '^[a-z0-9_]{1,40}$') FROM jsonb_array_elements(r -> 'forms') f), 'every form has a proper name';
   ASSERT (SELECT s.fetch_spec -> 'read' ->> 'accept' = 'complete_and_listed' FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'TR' AND s.stream = 'national_bulletin'), 'Türkiye keeps its own setting';
 END $$;
+-- the rest of this test describes a source without the accept setting, as the UAE was at 0087 (0128 has its own test)
+UPDATE watch.publication_source s SET fetch_spec = s.fetch_spec #- '{read,accept}' FROM registry.registry g WHERE g.id = s.registry_id AND g.code = 'AE' AND s.stream = 'national_bulletin';
 CREATE TEMP TABLE _t AS
   WITH s AS (SELECT s.id, s.registry_id FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'AE' AND s.stream = 'national_bulletin'),
        i AS (INSERT INTO watch.publication_issue (source_id, issue_no, published_on, object_key, container) SELECT id, 'T87', current_date - 20, 'AE/national_bulletin/T87_x.rar', 'rar' FROM s RETURNING id)
@@ -36,7 +38,7 @@ DO $$ DECLARE v uuid := current_setting('t87.run')::uuid; n integer; BEGIN
   PERFORM watch.fn_read_mark_store(v, '{"page":1,"page_to":1,"file":"accepted.pdf","part":"accepted","application_no":"429012","filing_date":"2026-09-09","mark_text_en":"metersbonwe","classes":[18],"applicant_name":"A","confidence":1,"read_by":"labels"}');
   PERFORM watch.fn_read_mark_store(v, '{"page":2,"page_to":3,"file":"accepted.pdf","part":"accepted","application_no":"490492","mark_text_ar":"بيوتي","classes":[35],"applicant_name":"B","confidence":0.5,"read_by":"labels","notes":"not found in the notice: date"}');
   PERFORM watch.fn_read_mark_store(v, '{"page":1,"page_to":1,"file":"madrid.pdf","part":"madrid","application_no":"IR 429012","international_no":"429012","classes":[12],"applicant_name":"C","confidence":1,"read_by":"labels"}');
-  ASSERT watch.fn_read_run_accept(v) = 0, 'the UAE: every mark waits for a person';
+  ASSERT watch.fn_read_run_accept(v) = 0, 'without the setting every mark waits for a person';
   n := watch.fn_read_notices_store(v, 'transfer', '[{"part":"transfer","file":"t.pdf","page":1,"page_to":1,"application_no":"001390","complete":true,"fields":{"number":"001390","mark":"ARPEGE","new_owner":"X"}},
                                                     {"part":"transfer","file":"t.pdf","page":2,"page_to":2,"application_no":null,"complete":false,"fields":{"mark":"DOUX"}}]', true);
   ASSERT n = 2, 'two notices stored: ' || n;

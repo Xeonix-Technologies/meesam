@@ -11,7 +11,7 @@ DO $$ DECLARE r jsonb; m jsonb; c jsonb; BEGIN
   ASSERT c ->> 'like' = 'change_of_mark' AND c ->> 'kind' = 'notices', 'cancellations are notices on the form of the changes';
   ASSERT (SELECT count(*) FROM jsonb_array_elements(r -> 'forms') f, jsonb_array_elements(f -> 'labels') l WHERE f ->> 'key' = 'change_of_mark' AND l ->> 'label' LIKE '%شطب%') = 3, 'the three labels of a cancellation';
   ASSERT (SELECT f ->> 'key' FROM jsonb_array_elements(r -> 'forms') WITH ORDINALITY AS x(f, o) ORDER BY o LIMIT 1) = 'accepted', 'the order of the forms is kept';
-  ASSERT NOT (r ? 'accept') AND r ->> 'method' = 'labels', 'nothing else changed';
+  ASSERT r ->> 'method' = 'labels', 'nothing else changed (the accept setting came later, with 0128)';
 END $$;
 ROLLBACK;
 \echo ALL 0088 TESTS PASSED

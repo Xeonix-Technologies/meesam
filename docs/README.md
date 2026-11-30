@@ -1846,4 +1846,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   Reading page has "Find a number": for one exact number it says in which issue Meesam read it, as a mark or as a
   notice, and whether it is verified or waiting; an account's look-up shows verified marks only. Staff only, one
   exact number, never a search (rule 13).
+- The cause, found by the Founder with "Find a number": 488234 had been read and was waiting for verification.
+  Issue 353 is a current issue, and every UAE mark of a current issue waited for a person ("I have to verify all
+  one by one"). **Founder ruling 30 Nov 2026: "Accept complete ones".** A UAE mark read by rules and complete is
+  accepted without a person, as in past issues; incomplete ones and anything read by the AI reader still wait
+  (migration 0128, the source's setting `fetch_spec.read.accept = "complete"`, applied also to the readings already
+  made of current issues). Accepted marks are compared with the watched trademarks, so alerts and their e-mails
+  for a current issue follow.
 

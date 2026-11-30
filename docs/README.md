@@ -1811,3 +1811,6 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   one can be dropped in the same box (migration 0126). The picture is taken only when a user says so.
 - RULING NEEDED: whether the bulletin's picture is "a clear image" for activation in every case (a small scan may
   compare poorly with other marks).
+
+- 30 Nov 2026, found by the Founder: "Find and fill" with the number already in the entry answered "not found",
+  because the look-up ran only when the number had changed. It now runs every time the button is pressed.

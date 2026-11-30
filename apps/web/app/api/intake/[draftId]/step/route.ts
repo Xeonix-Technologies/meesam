@@ -79,10 +79,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   // what the registry published about this number fills what is still empty (Founder, 29 Nov 2026): proposed, with the
   // bulletin as its source, and saved only when the user accepts the review. A failed look-up never stops the entry.
   let proposed = 0;
+  let found = false;
   if (byNumber || step === 2 || step === 4) {
     const now = { ...draft.data, ...patch } as IntakeData;
     const asked = `${now.registry_code ?? ""}|${now.application_no ?? ""}`;
-    if (now.registry_code && now.application_no && asked !== `${draft.data.registry_code ?? ""}|${draft.data.application_no ?? ""}`) {
+    // asked again by "Find and fill" even when the number is the one already entered (found 30 Nov 2026: the same number said "not found")
+    if (now.registry_code && now.application_no && (byNumber || asked !== `${draft.data.registry_code ?? ""}|${draft.data.application_no ?? ""}`)) {
       // what an earlier number had proposed leaves with that number; a value the user typed carries no source and stays
       for (const [k, v] of Object.entries(sources)) if (v?.published) {
         (patch as Record<string, unknown>)[k] = k === "classes" ? [] : null; (now as Record<string, unknown>)[k] = undefined; delete sources[k];
@@ -91,6 +93,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
       try {
         const pub = await publishedFor(auth.session, now.registry_code, now.application_no);
         if (pub) {
+          found = true;
           const t = translator(locale as Parameters<typeof translator>[0]);
           const label = t("intake.publishedSource", { registry: now.registry_code, issue: pub.issue_no ?? "—", date: formatDate(pub.publication_date, locale as Parameters<typeof formatDate>[1]) });
           const got = proposePublished(now, pub, label, pub.page ? t("intake.publishedPage", { page: String(pub.page) }) : null);
@@ -102,7 +105,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   (patch as IntakeData)._sources = sources;
   await saveDraftStep(auth.session, draftId, byNumber ? 2 : step, patch);
   if (byNumber) {
-    if (!proposed) return go(req, `${base}/2`, { notice: "notPublished" });
+    if (!found) return go(req, `${base}/2`, { notice: "notPublished" });
     return go(req, readyForReview({ ...draft.data, ...patch } as IntakeData) ? `${base}/6` : `${base}/3`, { notice: "published" });
   }
   if (yearFixed) { yearFixed = false; return go(req, `${base}/4`, { notice: "yearFixed" }); }

@@ -1357,7 +1357,8 @@
       "myLogin": "My login and two-step sign-in",
       "backups": "Backups",
       "feedback": "Feedback",
-      "certificates": "Certificates"
+      "certificates": "Certificates",
+      "agents": "Agents in the bulletins"
     },
     "accounts": {
       "title": "Accounts",
@@ -1518,6 +1519,33 @@
       "findings": "What the checks found",
       "state": "Now",
       "byUser": "On record for this user: {n}"
+    },
+    "agents": {
+      "title": "Agents in the bulletins",
+      "sub": "Tie an agency account to its name as a registry's bulletin prints it. The agency then sees the marks published under that name that it does not hold yet, and can add them. An agency cannot tie a name itself.",
+      "tie": "Tie a printed name to an agency account",
+      "account": "Agency account",
+      "name": "Name as printed in the {registry} bulletins",
+      "add": "Tie",
+      "hint": "Start typing and choose from the names the bulletins print; the number beside each is how many marks carry it. Spacing and capital letters do not matter, but a different spelling is a different name: tie each spelling that is the same office.",
+      "tied": "Names tied",
+      "none": "No name is tied yet",
+      "printed": "Printed name",
+      "marks": "Marks published",
+      "since": "Since",
+      "remove": "Untie",
+      "noAgencies": "There is no agency account yet.",
+      "noBulletins": "No bulletin is held yet.",
+      "saved": {
+        "tied": "Tied. The agency now sees those marks.",
+        "untied": "Untied."
+      },
+      "errors": {
+        "required": "Choose an agency account and a name.",
+        "unknownName": "No bulletin of this registry prints that name. Choose one from the list.",
+        "taken": "That name is already tied to an account. Untie it first.",
+        "generic": "That could not be done. Please try again."
+      }
     }
   },
   "links": {
@@ -3026,5 +3054,24 @@
       "applicant": "Applicant as printed",
       "oppose_until": "Last day to oppose, as Meesam computed it"
     }
+  },
+  "agentMarks": {
+    "title": "Your marks in the bulletins",
+    "sub": "Marks a registry published under your office's name that are not in your Meesam account yet. Tick the ones to add; they are loaded like a bulk import and wait for activation.",
+    "count": "{n} mark(s) not in your account yet",
+    "how": "Each line is one mark as the registry printed it. The applicant is put as your client.",
+    "addChosen": "Add the ticked marks",
+    "addAll": "Add all {n}",
+    "choose": "Choose {number}",
+    "none": "Nothing to add",
+    "noneBody": "Either every mark published under your office's name is already in your account, or Meesam has not yet tied your account to the name the bulletins print. Write to support if you expected marks here.",
+    "errors": {
+      "none": "Tick at least one mark, or use “Add all”.",
+      "generic": "The marks could not be prepared. Please try again."
+    },
+    "button": "Show my marks from the bulletins",
+    "buttonHint": "every mark published under your office's name, to tick and add together.",
+    "remind": "{n} mark(s) published under your office's name are not in Meesam yet.",
+    "open": "See them and add them"
   }
 }

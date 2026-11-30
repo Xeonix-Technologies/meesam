@@ -11,6 +11,7 @@ import { Btn, Due, Empty, MarkName, PageHead, Panel, Table } from "@/components/
 import { FileDrop } from "@/components/FileDrop";
 
 import { filingRequestOn } from "@/lib/filing";
+import { countAgentMarks } from "@/lib/agentMarks";
 export const dynamic = "force-dynamic";
 
 const STAGES = [
@@ -37,6 +38,8 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   const heldFor = heldCode ? await passAddressee(heldCode, session.email).catch(() => null) : null;
   const heldPass = heldCode && (heldFor === "named" || heldFor === "open") ? await passPreview(heldCode).catch(() => null) : null;
   const total = Object.values(data.stageCounts).reduce((a, b) => a + b, 0);
+  // an agency is reminded of its own marks in the bulletins that are not in its account yet (Founder, 30 Nov 2026)
+  const inBulletins = isAgency && session.role !== "viewer" ? await countAgentMarks(session) : 0;
   const acc = pickText(session.accountName, locale) || session.userName;
   const actions = (
     <>
@@ -64,6 +67,12 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
         <div className="ms-note ms-note--info" role="status"><div>
           <div className="ms-note__t">{t("dashboard.unreadMessages", { n: unread.reduce((a, u) => a + u.n, 0) })}</div>
           <div className="ms-row">{unread.slice(0, 6).map((u) => <Link key={u.record_id} href={`/${locale}/records/${u.record_id}?tab=messages`} className="ms-link">{pickText(u.mark_text, locale) || "—"} <span className="nav-badge">{u.n}</span></Link>)}</div>
+        </div></div>
+      ) : null}
+      {inBulletins > 0 ? (
+        <div className="ms-note ms-note--info" role="status"><div>
+          <div className="ms-note__t">{t("agentMarks.remind", { n: inBulletins })}</div>
+          <div><Link href={`/${locale}/records/bulletins`} className="ms-link">{t("agentMarks.open")}</Link></div>
         </div></div>
       ) : null}
       {error === "readOnly" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("dashboard.errors.readOnly")}</div></div> : null}

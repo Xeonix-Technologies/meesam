@@ -1854,3 +1854,21 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   made of current issues). Accepted marks are compared with the watched trademarks, so alerts and their e-mails
   for a current issue follow.
 
+## 30 Nov 2026 — An agency's own marks in the bulletins
+
+- **Founder:** "add in the search from bulletins for agencies, one button that shows all marks with the details in
+  one vertical line and tick before the mark to select it; the purpose of this function is to show the agency and
+  remind him of the marks to encourage him to add the mark in Meesam." His three answers: its own marks only; the
+  printed names are tied to the account by staff ("you link them"); added as not active with the client filled.
+- Built (migration 0129): System Admin, "Agents in the bulletins", ties an agency account to a name as printed
+  (chosen from the names the bulletins carry; one account per name). The agency has "Show my marks from the
+  bulletins" on the Portfolio and under the entry by number, and a reminder on its Dashboard with the count. The
+  page lists each mark on one line with a tick; "Add the ticked marks" or "Add all" stages them as a bulk import
+  (applicant as printed in the Client column, stage Published), reviewed and loaded as any import.
+- Limits kept: verified or accepted marks only; only where the re-use register allows showing; a mark already in
+  the account is not listed; an owner sees nothing; it is not a search (rule 13).
+- Found on the way: the Portfolio still offered "Request a new filing", which leads nowhere since the filing
+  request was set aside. It is now shown only where `FILING_REQUEST=on`, as on the Dashboard.
+- `RULING NEEDED:` different spellings of one office are tied one by one (the Founder's "ask me first" on merging).
+  Should tying one spelling offer the near spellings to tie with it?
+

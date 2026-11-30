@@ -4,6 +4,7 @@ import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { listPortfolio, testClearOn, type RecordState } from "@/lib/records";
 import { timerLabel } from "@/lib/timers";
+import { filingRequestOn } from "@/lib/filing";
 import { Btn, Due, Empty, MarkName, PageHead, Panel, Table } from "@/components/ms";
 import { FileDrop } from "@/components/FileDrop";
 
@@ -128,7 +129,7 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
 
   return (
     <>
-      <PageHead title={t("portfolio.title")} sub={t("portfolio.sub")} actions={<><Btn href={`/${locale}/records/import`} quiet>{t("import.title")}</Btn><Btn href={`/${locale}/records/new`} quiet>{t("dashboard.actions.addExisting")}</Btn><Btn href={`/${locale}/records/request`}>{t("dashboard.actions.newFiling")}</Btn></>} />
+      <PageHead title={t("portfolio.title")} sub={t("portfolio.sub")} actions={<>{session.accountKind === "agency_office" ? <Btn href={`/${locale}/records/bulletins`} quiet>{t("agentMarks.button")}</Btn> : null}<Btn href={`/${locale}/records/import`} quiet>{t("import.title")}</Btn><Btn href={`/${locale}/records/new`} quiet={filingRequestOn()}>{t("dashboard.actions.addExisting")}</Btn>{filingRequestOn() ? <Btn href={`/${locale}/records/request`}>{t("dashboard.actions.newFiling")}</Btn> : null}</>} />
       {removed ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.remove.done")}</div></div> : null}
       {cleared ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("portfolio.testClear.done")}</div></div> : null}
       {clearError ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`portfolio.testClear.${clearError}`)}</div></div> : null}

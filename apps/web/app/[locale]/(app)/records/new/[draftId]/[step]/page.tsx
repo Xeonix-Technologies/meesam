@@ -231,6 +231,8 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
               <Field label={t("intake.applicationNo")} name="by_number" required={false}><input id="by_number" name="application_no" dir="ltr" required defaultValue={d.application_no ?? ""} /></Field>
             </div>
             <div className="actions"><span className="muted small">{t("intake.byNumber.hint")}</span><button className="button-secondary" type="submit">{t("intake.byNumber.find")}</button></div>
+            {/* an agency: its own marks in the bulletins, all at once (Founder, 30 Nov 2026) */}
+            {session.accountKind === "agency_office" ? <p className="muted small"><Link href={`/${locale}/records/bulletins`} className="ms-link">{t("agentMarks.button")}</Link> · {t("agentMarks.buttonHint")}</p> : null}
           </form>
         )}
         {draft.uploads.length ? null : (

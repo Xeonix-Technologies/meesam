@@ -1830,4 +1830,8 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **Home page:** the mention of the filing request ("file a new request from the form") is removed from "How it
   works", step 2. `MSM — Home Page Content` still carries the earlier sentence: the document is to be amended to
   match this ruling.
-
+- Later the same day, after the Founder's look at the home page ("words about filing"): the sentences that could
+  read as Meesam filing a mark are reworded ("from application to renewal", "pending applications", "a mark that
+  is not registered yet pays a small fee"). "Filing and legal advice stay with your agent" stays. The two stage
+  names "Pre-filing" and "Filing and examination" are the lifecycle's own (rule 5) and are not changed.
+  `RULING NEEDED:` whether the home page should show them under other words than the product does.

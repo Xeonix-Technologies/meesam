@@ -1980,7 +1980,7 @@
     }
   },
   "home": {
-    "sub": "One place to hold every trademark you own or manage — its documents, its dates, its agents and its watch — from filing to renewal, in any registry.",
+    "sub": "One place to hold every trademark you own or manage — its documents, its dates, its agents and its watch — from application to renewal, in any registry.",
     "how": "See how it works",
     "card": {
       "label": "Example of a trademark record",
@@ -1991,7 +1991,7 @@
       "title": "Who it is for",
       "owners": {
         "title": "Owners",
-        "body": "Individuals and companies with one mark or a portfolio. See every mark's stage and next date, keep the certificates and filings in one record, appoint and change agencies, and let Meesam watch new publications for you."
+        "body": "Individuals and companies with one mark or a portfolio. See every mark's stage and next date, keep the certificates and application papers in one record, appoint and change agencies, and let Meesam watch new publications for you."
       },
       "agencies": {
         "title": "Agencies",
@@ -2003,7 +2003,7 @@
       "items": [
         {
           "t": "One record per mark",
-          "b": "Mark details, classes, certificate information and every document, filed or registered, local or foreign."
+          "b": "Mark details, classes, certificate information and every document, applied for or registered, local or foreign."
         },
         {
           "t": "The whole lifecycle",
@@ -2011,7 +2011,7 @@
         },
         {
           "t": "AI reads your documents",
-          "b": "Upload a certificate or filing; Meesam extracts the details for you to review and accept, and flags anything that does not add up."
+          "b": "Upload a certificate or an application document; Meesam extracts the details for you to review and accept, and flags anything that does not add up."
         },
         {
           "t": "Owners and agencies, linked",
@@ -2047,7 +2047,7 @@
         },
         {
           "t": "Add your marks",
-          "b": "upload the documents and let Meesam read them, or type the details; registered marks and applications already filed both go in."
+          "b": "upload the documents and let Meesam read them, or type the details; registered marks and pending applications both go in."
         },
         {
           "t": "Manage and watch",
@@ -2058,7 +2058,7 @@
     "pricing": {
       "title": "Pricing",
       "lead": "One price per mark, paid once, for the mark's remaining validity. No subscription.",
-      "how": "A new mark pays a small filing fee, which counts toward the full price when its registration certificate arrives. A mark that is already registered pays by the years left on its registration.",
+      "how": "A mark that is not registered yet pays a small fee, which counts toward the full price when its registration certificate arrives. A mark that is already registered pays by the years left on its registration.",
       "see": "See the prices"
     },
     "not": {

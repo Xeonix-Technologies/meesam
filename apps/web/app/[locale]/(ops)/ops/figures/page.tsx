@@ -26,6 +26,9 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   const total = f ? f.months.reduce((a, m) => a + m.national + m.international, 0) : 0;
   const national = f ? f.months.reduce((a, m) => a + m.national, 0) : 0;
   const peak = f ? Math.max(1, ...f.months.map((m) => m.national + m.international)) : 1;
+  // a row for each year, growing as issues are loaded, older years included when they are added (Founder, 30 Nov 2026)
+  const years = f ? [...f.months.reduce((a, m) => { const y = m.month.slice(0, 4); const r = a.get(y) ?? { year: y, issues: 0, national: 0, international: 0 }; r.issues += m.issues; r.national += m.national; r.international += m.international; return a.set(y, r); }, new Map<string, { year: string; issues: number; national: number; international: number }>()).values()].sort((a, b) => a.year.localeCompare(b.year)) : [];
+  const peakYear = Math.max(1, ...years.map((y) => y.national + y.international));
   const pct = (v: number, of: number) => (of > 0 ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format((v * 100) / of)}%` : "—");
   const bar = (v: number, of: number) => <span className="fig-bar" aria-hidden="true"><span style={{ inlineSize: `${Math.round((v * 100) / of)}%` }} /></span>;
   return (
@@ -46,6 +49,14 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
               <div><dt>{t("ops.figures.unnamed")}</dt><dd><span className="num">{n(f.unnamed)}</span> · {pct(f.unnamed, total)}</dd></div>
             </dl>
             {f.waiting ? <p className="ms-cap">{t("ops.figures.waiting", { n: n(f.waiting) })}</p> : null}
+          </Panel>
+          <Panel title={t("ops.figures.perYear")} sub={t("ops.figures.perYearSub")}>
+            <Table head={[t("ops.figures.year"), t("ops.figures.issues"), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.marks"), ""]}>
+              {years.map((y) => (
+                <tr key={y.year}><td className="num">{y.year}</td><td className="num">{n(y.issues)}</td><td className="num">{n(y.national)}</td><td className="num">{n(y.international)}</td>
+                  <td className="num"><b>{n(y.national + y.international)}</b></td><td>{bar(y.national + y.international, peakYear)}</td></tr>
+              ))}
+            </Table>
           </Panel>
           <div className="fig-grid">
             <Panel title={t("ops.figures.perMonth")} sub={t("ops.figures.perMonthSub")}>

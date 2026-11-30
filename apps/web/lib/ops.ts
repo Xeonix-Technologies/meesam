@@ -430,6 +430,22 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
   return { months, agents, unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts };
 }
 
+// ---- One number, wherever Meesam holds it (Founder, 30 Nov 2026: "I have one of my marks in publication 353, I couldn't see it
+// when I entered the application number"). A staff view for the cause: was the number read, in which issue, and is it verified?
+// An account's look-up shows verified marks only; this shows the waiting ones too. One exact number, never a search (rule 13).
+
+export interface FoundNumber { kind: "mark" | "notice"; code: string; issue_no: string; published_on: string; state: string | null; part: string | null; mark: string | null; page: string | null; picture: boolean }
+export const findPublishedNumber = (no: string) => read<FoundNumber>(sql`
+  SELECT 'mark' AS kind, g.code::text, i.issue_no::text, m.publication_date::text AS published_on, m.verify_state::text AS state, m.extraction ->> 'part' AS part,
+         COALESCE(NULLIF(btrim(m.mark_text ->> 'en'), ''), NULLIF(btrim(m.mark_text ->> 'ar'), '')) AS mark, m.extraction ->> 'page' AS page, (m.extraction ? 'image_key') AS picture
+    FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
+   WHERE core.fn_number_key(${no}) IS NOT NULL AND core.fn_number_key(m.application_no) = core.fn_number_key(${no})
+  UNION ALL
+  SELECT 'notice', g.code::text, i.issue_no::text, t.publication_date::text, NULL, t.part, NULL, t.source ->> 'page', false
+    FROM watch.published_notice t JOIN registry.registry g ON g.id = t.registry_id JOIN watch.publication_issue i ON i.id = t.issue_id
+   WHERE core.fn_number_key(${no}) IS NOT NULL AND core.fn_number_key(t.application_no) = core.fn_number_key(${no})
+   ORDER BY published_on DESC LIMIT 40`);
+
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----
 
 export interface OpsPictureIssue { issue_id: string; code: string; stream: string; issue_no: string; published_on: string | null; total: number; pictures: number; siglip: number; dino: number }

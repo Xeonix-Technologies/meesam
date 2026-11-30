@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { listIssues, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
+import { findPublishedNumber, listIssues, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
 import { MarksTable } from "./marks";
 import { RunCard } from "./run-card";
 
@@ -20,14 +20,16 @@ const issueLabel = (i: { code: string; stream: string; issue_no: string; publish
  * stored issue are sent to the AI reader and what it read is shown here. Nothing is loaded among the published
  * marks and nothing reaches an account; the page exists to judge the reader before the reading stage is built.
  */
-export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string }> }) {
   const { locale } = await params;
-  const { saved, error } = await searchParams;
+  const { saved, error, number } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
   const [issues, tests, runs] = await Promise.all([listIssues(), listReadTests(), listReadRuns()]);
+  const asked = (number ?? "").trim().slice(0, 40);
+  const found = asked ? await findPublishedNumber(asked) : [];
   const readable = issues.filter((i) => i.readable);
   const stored = issues.filter((i) => i.stored);
   // language names in the reader's own language, from the platform's own list (no names kept in code)
@@ -40,6 +42,24 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
       <PageHead title={t("ops.reading.title")} sub={t("ops.reading.sub")} />
       {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`ops.saved.${saved}`)}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.errors.${error}`)}</div></div> : null}
+      {/* one number, wherever Meesam holds it: read or not, verified or waiting (Founder, 30 Nov 2026) */}
+      <Panel title={t("ops.reading.find.title")} sub={t("ops.reading.find.sub")}>
+        <form method="get" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+          <label className="ms-field"><span className="ms-field__l">{t("ops.reading.find.number")}</span><input className="ms-input" name="number" defaultValue={asked} dir="ltr" required /></label>
+          <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.find.go")}</button></div>
+        </form>
+        {asked && found.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.find.none", { number: asked })}</p> : null}
+        {found.length > 0 ? (
+          <ul className="ms-list" role="status">
+            {found.map((x, k) => (
+              <li key={k}>
+                <b>{x.code} · {t("news.issue", { no: x.issue_no })}</b> · {formatDate(x.published_on, locale)}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""}
+                {" · "}{x.kind === "mark" ? <>{t("ops.reading.find.asMark")}{x.mark ? <>: <bdi>{x.mark}</bdi></> : null} · <b>{t(`ops.reading.verify.${x.state}`)}</b>{x.picture ? ` · ${t("ops.reading.find.picture")}` : ""}</> : <>{t("ops.reading.find.asNotice")}: {x.part}</>}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Panel>
       {lead ? (
         <Panel title={t("ops.reading.whole.ask")}>
           {readable.length === 0 ? <p className="ms-sub">{t("ops.reading.whole.noIssues")}</p> : (

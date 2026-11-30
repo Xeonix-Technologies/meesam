@@ -1835,3 +1835,15 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   is not registered yet pays a small fee"). "Filing and legal advice stay with your agent" stays. The two stage
   names "Pre-filing" and "Filing and examination" are the lifecycle's own (rule 5) and are not changed.
   `RULING NEEDED:` whether the home page should show them under other words than the product does.
+
+## 30 Nov 2026 — Figures per year; one number on the Reading page
+
+- **Founder:** "In figures, keep a row for each year, add to it while the number increased, and I will add older
+  years also." The Figures page has "Marks per year": one row for each year of publication, counted from what is
+  held, so a row grows as its issues are loaded and an older year appears when its issues are added.
+- **Founder:** "I have one of my marks in publication 353, I couldn't see it when I entered the application
+  number" (application 488234, issue 353 of 3 Nov 2026). The cause cannot be seen from the code alone. The
+  Reading page has "Find a number": for one exact number it says in which issue Meesam read it, as a mark or as a
+  notice, and whether it is verified or waiting; an account's look-up shows verified marks only. Staff only, one
+  exact number, never a search (rule 13).
+

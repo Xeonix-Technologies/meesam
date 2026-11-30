@@ -2455,6 +2455,16 @@
         "ai_extracted": "Waiting for verification",
         "human_verified": "Verified",
         "waived": "Released without verification"
+      },
+      "find": {
+        "title": "Find a number",
+        "sub": "One application number, wherever Meesam holds it: in which issue it was read, and whether it is verified. An account's look-up shows verified marks only.",
+        "number": "Application number",
+        "go": "Find",
+        "none": "{number} is not among the marks or notices Meesam has read. Either its issue is not loaded, or that part of the issue was not read, or the number was read differently.",
+        "asMark": "read as a mark",
+        "asNotice": "read as a notice",
+        "picture": "picture kept"
       }
     },
     "verify": {
@@ -2725,7 +2735,10 @@
       "rule": "Staff only. Counted only where the re-use register allows deriving from a registry's data. Not a contact list and never shown to an account.",
       "search": "Search an agent's name",
       "found": "{n} of {of} agent names",
-      "noMatch": "No agent name matches."
+      "noMatch": "No agent name matches.",
+      "perYear": "Marks per year",
+      "perYearSub": "One row for each year of publication. A row grows as its issues are loaded, and older years appear when theirs are added.",
+      "year": "Year"
     }
   },
   "alerts": {

@@ -1776,3 +1776,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Not changed: the public home page copy still says a new request can be filed from the form (a document of
   record: `MSM — Home Page Content`). RULING NEEDED: that sentence, and the pricing page's line on filing.
 - Not checked yet: what the basket charges an unregistered mark once the pilot's "everything free" ends.
+
+## 30 Nov 2026 — A removed document takes its read values with it
+
+- Found by the Founder: a certificate added by mistake and removed still filled the entry form. Changed: when a
+  document is removed from an entry not yet saved, the values read from it are cleared; a value the user typed or
+  changed stays (it carries no source).

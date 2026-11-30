@@ -24,8 +24,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
 
   const remove = form.get("remove");
   if (typeof remove === "string" && remove) {
-    if (draft.uploads.some((u) => u.object_key === remove)) {
+    const gone = draft.uploads.find((u) => u.object_key === remove);
+    if (gone) {
       await removeDraftUpload(auth.session, draftId, remove);
+      // what was read from the removed document leaves with it (found by the Founder, 30 Nov 2026: a certificate added by
+      // mistake and removed still filled the form). A value the user has typed or changed carries no source and stays.
+      const sources = { ...(draft.data._sources ?? {}) };
+      const fromIt = Object.entries(sources).filter(([, v]) => v?.file === gone.file_name).map(([k]) => k);
+      if (fromIt.length && !draft.uploads.some((u) => u.object_key !== remove && u.file_name === gone.file_name)) {
+        const data = { ...draft.data } as Record<string, unknown>;
+        for (const k of fromIt) { delete data[k]; delete sources[k]; }
+        data._sources = sources;
+        await replaceDraftData(auth.session, draftId, data as typeof draft.data);
+      }
       try { await deleteObject(vaultConfig(), remove); } catch (err) { console.error(JSON.stringify({ level: "error", at: "vault.delete", message: (err as Error).message })); }
     }
     return go(req, back);

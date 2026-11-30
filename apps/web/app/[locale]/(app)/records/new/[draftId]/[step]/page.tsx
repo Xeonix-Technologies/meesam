@@ -135,7 +135,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
             <span className="field-hint">{t("intake.classesHint")}</span>
           </fieldset>
           <Field label={t("intake.goods")} name="goods" required={false} hint={t("intake.goodsHint")}>
-            <textarea id="goods" name="goods" rows={4} defaultValue={d.goods ?? ""} />
+            <textarea id="goods" name="goods" className="grow-text" rows={Math.min(16, Math.max(4, Math.ceil((d.goods ?? "").length / 90)))} defaultValue={d.goods ?? ""} dir="auto" />
           </Field>
           <div className="actions"><span /><button className="button" type="submit">{t("common.continue")}</button></div>
         </form>

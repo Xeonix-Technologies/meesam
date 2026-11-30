@@ -563,3 +563,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
 .fig-bar { display: block; inline-size: 100%; min-inline-size: 60px; block-size: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .fig-bar > span { display: block; block-size: 100%; background: var(--ink-muted); }
+
+/* a text box that is as tall as what it holds (goods and services): no pulling its corner, no empty panel beside it
+   (Founder, 30 Nov 2026). Browsers without field-sizing keep the rows the page worked out from the text's length. */
+.grow-text { field-sizing: content; min-block-size: 5lh; max-block-size: 28lh; inline-size: 100%; }

@@ -551,7 +551,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                         <label className="field"><span className="field-label">{t("record.classNumber")}</span>
                           <input name={`number:${c.id}`} type="number" min={1} max={45} required defaultValue={c.number} dir="ltr" className="num" /></label>
                         <label className="field"><span className="field-label">{t("intake.goods")}</span>
-                          <textarea name={`goods:${c.id}`} rows={3} defaultValue={goods} dir="auto" />
+                          <textarea name={`goods:${c.id}`} className="grow-text" rows={Math.min(16, Math.max(3, Math.ceil((goods ?? "").length / 45)))} defaultValue={goods} dir="auto" />
                           <span className="field-hint">{pickText(c.heading, locale)}</span></label>
                       </div>
                     );

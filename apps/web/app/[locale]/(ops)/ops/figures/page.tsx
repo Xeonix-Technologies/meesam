@@ -87,14 +87,15 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
                 {f.registered.unseen.length > 0 ? <details><summary className="ms-cap">{t("ops.figures.registered.unseen", { n: n(f.registered.unseen.length) })}</summary><p className="ms-cap" dir="auto">{f.registered.unseen.join(" · ")}</p></details> : null}
               </>
             ) : <p className="ms-sub">{t("ops.figures.registered.none")}</p>}
-            <details style={{ marginBlockStart: 10 }}>
-              <summary className="ms-cap">{t(f.registered.total > 0 ? "ops.figures.registered.replace" : "ops.figures.registered.load")}</summary>
+            {/* open and plain while no list is held, so that the box cannot be missed; folded behind a button once one is */}
+            <details open={f.registered.total === 0} style={{ marginBlockStart: 10 }}>
+              <summary className="ms-btn ms-btn--sm ms-btn--quiet" style={{ display: "inline-block", cursor: "pointer", marginBlockEnd: 10 }}>{t(f.registered.total > 0 ? "ops.figures.registered.replace" : "ops.figures.registered.load")}</summary>
               <form method="post" action="/api/ops/figures">
                 <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code ?? ""} />
                 <label className="ms-field"><span className="ms-field__l">{t("ops.figures.registered.names")}</span>
                   <textarea className="ms-input grow-text" name="names" rows={6} dir="auto" required /></label>
                 <p className="ms-cap">{t("ops.figures.registered.hint")}</p>
-                <button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.registered.save")}</button>
+                <button type="submit" className="ms-btn ms-btn--sm">{t("ops.figures.registered.save")}</button>
               </form>
             </details>
           </Panel>

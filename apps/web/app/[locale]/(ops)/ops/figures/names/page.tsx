@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isLocale, translator } from "@meesam/i18n";
+import { PageHead, Panel, Table } from "@/components/ms";
+import { listFigureRegistries, listNameGroups, type NameLevel } from "@/lib/ops";
+import { getSession } from "@/lib/session";
+import { staffRoles } from "@/lib/staff";
+
+export const dynamic = "force-dynamic";
+const PAGE = 100;
+
+/**
+ * Operations Console → Figures → names printed in more than one way (Founder, 1 Dec 2026: "show me which need to be
+ * merged before you do and I will approve it"). Meesam proposes groups; the watch operations lead or a System
+ * Administrator chooses for each: the same office, different, or later. Spelling groups come first; the wording
+ * groups follow when no spelling group is left. Nothing is counted together without a decision made here.
+ */
+export default async function OpsFigureNamesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string; level?: string; saved?: string; error?: string }> }) {
+  const { locale } = await params;
+  const { registry, level: asked, saved, error } = await searchParams;
+  if (!isLocale(locale)) notFound();
+  const session = await getSession();
+  const roles = session ? await staffRoles(session) : [];
+  if (!session || !(roles.includes("watch_lead") || roles.includes("system_admin"))) notFound();
+  const t = translator(locale);
+  const n = (v: number) => new Intl.NumberFormat(locale).format(v);
+  const registries = await listFigureRegistries();
+  const code = registries.find((r) => r.code === registry)?.code ?? registries[0]?.code ?? null;
+  if (!code) notFound();
+  const [spelling, wording] = await Promise.all([listNameGroups(session, code, "spelling"), listNameGroups(session, code, "wording")]);
+  const level: NameLevel = asked === "wording" || (asked !== "spelling" && spelling.length === 0) ? "wording" : "spelling";
+  const groups = level === "spelling" ? spelling : wording;
+  const shown = groups.slice(0, PAGE);
+  const back = `/${locale}/ops/figures?registry=${code}`;
+  return (
+    <>
+      <PageHead title={t("ops.figures.names.title")} sub={t("ops.figures.names.sub")} />
+      <div className="ms-row" style={{ marginBlockEnd: 12 }}>
+        {(["spelling", "wording"] as const).map((l) => (
+          <Link key={l} href={`/${locale}/ops/figures/names?registry=${code}&level=${l}`} className={l === level ? "ms-btn ms-btn--sm" : "ms-btn ms-btn--sm ms-btn--quiet"}>
+            {t(`ops.figures.names.levels.${l}.title`)} · {n((l === "spelling" ? spelling : wording).length)}
+          </Link>
+        ))}
+        <Link href={back} className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.names.back")}</Link>
+      </div>
+      {saved !== undefined ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{Number(saved) > 0 ? t("ops.figures.names.saved", { n: n(Number(saved)) }) : t("ops.figures.names.savedNone")}</div></div> : null}
+      {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("ops.figures.names.error")}</div></div> : null}
+      <Panel title={t(`ops.figures.names.levels.${level}.title`)} sub={t(`ops.figures.names.levels.${level}.sub`)}>
+        {shown.length === 0 ? <p className="ms-sub">{t("ops.figures.names.noneLeft")}</p> : (
+          <form method="post" action="/api/ops/figures/names">
+            <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code} /><input type="hidden" name="level" value={level} />
+            {groups.length > shown.length ? <p className="ms-cap">{t("ops.figures.names.more", { n: n(shown.length), of: n(groups.length) })}</p> : null}
+            <Table head={[t("ops.figures.names.head.decision"), t("ops.figures.names.head.names"), t("ops.figures.names.head.marks")]}>
+              {shown.map((g, i) => (
+                <tr key={g.key}>
+                  <td>
+                    <input type="hidden" name={`k${i}`} value={g.key} />
+                    {/* spelling groups are the same letters, so "same" is offered first; a wording group is left for the person to judge */}
+                    <select className="ms-input" name={`d${i}`} id={`d${i}`} defaultValue={level === "spelling" ? "same" : "later"} aria-label={t("ops.figures.names.head.decision")}>
+                      <option value="same">{t("ops.figures.names.same")}</option>
+                      <option value="apart">{t("ops.figures.names.apart")}</option>
+                      <option value="later">{t("ops.figures.names.later")}</option>
+                    </select>
+                  </td>
+                  <td>{g.names.map((x, k) => (
+                    <div key={k}><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}</span></div>
+                  ))}</td>
+                  <td className="num"><b>{n(g.marks)}</b></td>
+                </tr>
+              ))}
+            </Table>
+            <input type="hidden" name="count" value={shown.length} />
+            <button type="submit" className="ms-btn" style={{ marginBlockStart: 12 }}>{t("ops.figures.names.save")}</button>
+          </form>
+        )}
+      </Panel>
+      <p className="ms-cap">{t("ops.figures.rule")}</p>
+    </>
+  );
+}

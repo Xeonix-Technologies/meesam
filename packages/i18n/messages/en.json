@@ -2757,7 +2757,7 @@
       "kind": "Kind",
       "count": "Notices",
       "agents": "Agents, by marks published",
-      "agentsSub": "Counted by the name as printed, whatever its spacing or letter case. Two spellings of one office are two lines.",
+      "agentsSub": "Counted by the name as printed, whatever its spacing or letter case. Spellings you have approved as one office are counted on one line.",
       "agent": "Agent as printed",
       "seen": "First and last seen",
       "rule": "Staff only. Counted only where the re-use register allows deriving from a registry's data. Not a contact list and never shown to an account.",
@@ -2786,6 +2786,40 @@
           "noNames": "Paste at least one name.",
           "generic": "The list could not be saved. Please try again."
         }
+      },
+      "names": {
+        "title": "Names printed in more than one way",
+        "sub": "Meesam proposes, you decide. Nothing is counted together until you approve it, and the names stay as printed on every mark.",
+        "state": "{spelling} groups differ only in dots, spaces or letter forms. {wording} groups differ only in company words such as \"LLC\" or \"شركة\".",
+        "review": "Review and decide",
+        "spellings": "{n} spellings counted together",
+        "levels": {
+          "spelling": {
+            "title": "Same letters, different dots or spaces",
+            "sub": "The names in a group are the same letter for letter. They differ only in dots, spaces, capital letters or Arabic letter forms."
+          },
+          "wording": {
+            "title": "Same name, different company words",
+            "sub": "The names in a group are the same once company words (LLC, Ltd, Company, شركة, ذ.م.م and the like) are left out. Look at each group: two different companies can share a name."
+          }
+        },
+        "head": {
+          "decision": "Your decision",
+          "names": "Names as printed",
+          "marks": "Marks"
+        },
+        "same": "Same office: count together",
+        "apart": "Different: keep apart",
+        "later": "Decide later",
+        "decided": "already decided",
+        "marksOf": "{n} marks",
+        "more": "The first {n} of {of} groups. The next ones appear after you save.",
+        "save": "Save my decisions",
+        "saved": "{n} names were decided.",
+        "savedNone": "Nothing was changed.",
+        "noneLeft": "Nothing waits for a decision.",
+        "back": "Back to Figures",
+        "error": "Not saved. Press Save again; if it repeats, tell the developer."
       }
     }
   },

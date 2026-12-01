@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { isLocale } from "@meesam/i18n";
+import { go } from "@/lib/guard";
+import { getSession } from "@/lib/session";
+import { staffRoles } from "@/lib/staff";
+import { decideNameGroups } from "@/lib/ops";
+
+export const runtime = "nodejs";
+
+/**
+ * Operations Console → Figures → names printed in more than one way: a person's decisions on the groups shown
+ * (Founder, 1 Dec 2026). "same" counts a group's names together, "apart" keeps them apart and stops asking, "later"
+ * leaves the group as it is. The watch operations lead or a System Administrator only; the database checks it again.
+ */
+export async function POST(req: Request) {
+  const form = await req.formData();
+  const localeRaw = String(form.get("locale") ?? "");
+  const locale = isLocale(localeRaw) ? localeRaw : "en";
+  const session = await getSession();
+  if (!session) return go(req, `/${locale}/login`);
+  const roles = await staffRoles(session);
+  if (!roles.includes("watch_lead") && !roles.includes("system_admin")) return new NextResponse(null, { status: 404 });
+  const code = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
+  const level = String(form.get("level") ?? "") === "wording" ? "wording" : "spelling";
+  const back = `/${locale}/ops/figures/names`;
+  const count = Math.min(200, Math.max(0, Number(form.get("count") ?? 0) || 0));
+  const same: string[] = [], apart: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const key = String(form.get(`k${i}`) ?? "").slice(0, 600), d = String(form.get(`d${i}`) ?? "");
+    if (!key) continue;
+    if (d === "same") same.push(key); else if (d === "apart") apart.push(key);
+  }
+  try {
+    const n = same.length + apart.length > 0 ? await decideNameGroups(session, code, level, same, apart) : 0;
+    return go(req, back, { registry: code, level, saved: String(n) });
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "ops.figures.names", message: ((e as Error).message ?? "").slice(0, 200) }));
+    return go(req, back, { registry: code, level, error: "generic" });
+  }
+}

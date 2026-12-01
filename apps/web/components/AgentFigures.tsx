@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 
 export interface AgentFigureRow { rank: number; name: string; marks: string; share: string; national: string; international: string; seen: string;
   /** on the registry's own list of registered agents: shown with a star */ registered: boolean;
-  /** marks per year, in the order of the year columns */ years: string[] }
+  /** marks per year, in the order of the year columns */ years: string[];
+  /** said under the name when more than one printed spelling is counted on the line */ spellings?: string }
 
 /**
  * Operations Console → Figures: the list of agents with a search box (Founder, 29 Nov 2026). The search looks in the
@@ -32,7 +33,7 @@ export function AgentFigures({ rows, labels }: { rows: AgentFigureRow[]; labels:
         <div className="ms-table-wrap"><table className="ms-table"><thead><tr>{labels.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
           <tbody>
             {shown.map((a) => (
-              <tr key={a.rank}><td className="num">{a.rank}</td><td>{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <bdi>{a.name}</bdi></td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
+              <tr key={a.rank}><td className="num">{a.rank}</td><td>{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <bdi>{a.name}</bdi>{a.spellings ? <div className="ms-cap">{a.spellings}</div> : null}</td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
                 {a.years.map((y, k) => <td key={k} className="num">{y}</td>)}
                 <td className="num">{a.national}</td><td className="num">{a.international}</td><td className="ms-cap">{a.seen}</td></tr>
             ))}

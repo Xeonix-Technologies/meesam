@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { getFigures, listFigureRegistries } from "@/lib/ops";
+import { getFigures, listFigureRegistries, listNameGroups, type NameGroup } from "@/lib/ops";
+import { getSession } from "@/lib/session";
+import { staffRoles } from "@/lib/staff";
 import { AgentFigures } from "@/components/AgentFigures";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +25,13 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   // every agent name is listed (Founder, 29 Nov 2026: "list all of them"); the ceiling only guards the page against a runaway list
   const f = code ? await getFigures(code, 5000) : null;
   const n = (v: number) => new Intl.NumberFormat(locale).format(v);
+  // names printed in more than one way wait for a person's decision (0132): the lead and System Administrators see how many
+  const session = await getSession();
+  const roles = session ? await staffRoles(session) : [];
+  const decides = roles.includes("watch_lead") || roles.includes("system_admin");
+  const none: NameGroup[] = [];
+  const [bySpelling, byWording] = session && decides && code
+    ? await Promise.all([listNameGroups(session, code, "spelling"), listNameGroups(session, code, "wording")]).catch(() => [none, none] as const) : [none, none] as const;
   const total = f ? f.months.reduce((a, m) => a + m.national + m.international, 0) : 0;
   const national = f ? f.months.reduce((a, m) => a + m.national, 0) : 0;
   const peak = f ? Math.max(1, ...f.months.map((m) => m.national + m.international)) : 1;
@@ -99,10 +108,17 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
               </form>
             </details>
           </Panel>
+          {decides && bySpelling.length + byWording.length > 0 ? (
+            <Panel title={t("ops.figures.names.title")} sub={t("ops.figures.names.sub")}>
+              <p>{t("ops.figures.names.state", { spelling: n(bySpelling.length), wording: n(byWording.length) })}</p>
+              <Link href={`/${locale}/ops/figures/names?registry=${code}`} className="ms-btn ms-btn--sm">{t("ops.figures.names.review")}</Link>
+            </Panel>
+          ) : null}
           <Panel title={`${t("ops.figures.agents")} · ${f.agents.length < f.agentNames ? t("ops.figures.shownOf", { n: n(f.agents.length), of: n(f.agentNames) }) : n(f.agents.length)}`} sub={t("ops.figures.agentsSub")}>
             <AgentFigures
               rows={f.agents.map((x, i) => ({ rank: i + 1, name: x.name, marks: n(x.marks), share: pct(x.marks, total), national: n(x.national), international: n(x.international),
                                               seen: `${formatDate(x.first, locale)} – ${formatDate(x.last, locale)}`, registered: x.registered,
+                                              spellings: x.spellings > 1 ? t("ops.figures.names.spellings", { n: n(x.spellings) }) : undefined,
                                               years: years.map((y) => (x.years[y.year] ? n(x.years[y.year]!) : "")) }))}
               labels={{ search: t("ops.figures.search"), found: t("ops.figures.found", { n: "{n}", of: "{of}" }), none: t("ops.figures.noMatch"),
                         star: t("ops.figures.registered.star"), onlyStar: t("ops.figures.registered.only"),

@@ -400,7 +400,8 @@ export async function addPastIssue(s: Session, sourceId: string, issueNo: string
 export interface FigureRegistry { code: string; marks: number }
 export interface FigureMonth { month: string; issues: number; national: number; international: number }
 export interface FigureAgent { key: string; name: string; marks: number; national: number; international: number; first: string; last: string;
-  /** the name is on the registry's own list of registered agents (0131) */ registered: boolean;
+  /** the name, or one of the spellings counted with it, is on the registry's own list of registered agents (0131) */ registered: boolean;
+  /** how many printed spellings are counted on this line (0132) */ spellings: number;
   /** marks per year of publication, e.g. { "2026": 41 } */ years: Record<string, number> }
 export interface RegisteredAgents { total: number; loaded_at: string | null; seen: number; unseen: string[] }
 export interface FigureCountry { country: string | null; marks: number }
@@ -414,8 +415,13 @@ export const listFigureRegistries = () => read<FigureRegistry>(sql`
 /** One registry's figures: marks per month of publication, the agents named most often, the applicants' countries, and the notices by kind. */
 export async function getFigures(code: string, top = 40): Promise<Figures> {
   // an agent's name is counted as printed, whatever its spacing or letter case; the spelling shown is the one printed most often
-  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_country, m.verify_state, (m.extraction ->> 'part' = 'madrid') AS intl, NULLIF(lower(regexp_replace(btrim(m.agent_name), '\\s+', ' ', 'g')), '') AS agent_key
-                      FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id WHERE g.code = ${code} AND ${DERIVE}`;
+  // names a person has approved as one office are counted under one key (0132): the printed key, then its 'spelling' and 'wording' decisions
+  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_country, m.verify_state, (m.extraction ->> 'part' = 'madrid') AS intl,
+                           watch.fn_agent_key(m.agent_name) AS raw_key, COALESCE(d2.counts_as, d1.counts_as, watch.fn_agent_key(m.agent_name)) AS agent_key
+                      FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
+                      LEFT JOIN watch.agent_name_decision d1 ON d1.registry_id = m.registry_id AND d1.level = 'spelling' AND d1.agent_key = watch.fn_agent_key(m.agent_name)
+                      LEFT JOIN watch.agent_name_decision d2 ON d2.registry_id = m.registry_id AND d2.level = 'wording' AND d2.agent_key = COALESCE(d1.counts_as, watch.fn_agent_key(m.agent_name))
+                     WHERE g.code = ${code} AND ${DERIVE}`;
   // the registry's own list of registered agents (0131): a printed name is on it when the two fold to the same key
   const listed = sql`SELECT a.name, a.name_key, a.loaded_at FROM watch.registered_agent a JOIN registry.registry g ON g.id = a.registry_id WHERE g.code = ${code}`;
   const [months, agents, counts, countries, parts, perYear, reg] = await Promise.all([
@@ -423,7 +429,7 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international
       FROM (${marks}) x GROUP BY 1 ORDER BY 1`),
     read<Omit<FigureAgent, "years">>(sql`SELECT x.agent_key AS key, mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
-        (watch.fn_name_fold(x.agent_key) IN (SELECT l.name_key FROM (${listed}) l)) AS registered,
+        COALESCE(bool_or(watch.fn_name_fold(x.raw_key) IN (SELECT l.name_key FROM (${listed}) l)), false) AS registered, count(DISTINCT x.raw_key)::int AS spellings,
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international,
         min(x.publication_date)::text AS first, max(x.publication_date)::text AS last
       FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY x.agent_key ORDER BY count(*) DESC, 1 LIMIT ${top}::int`),
@@ -434,7 +440,7 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
       WHERE g.code = ${code} AND ${DERIVE} GROUP BY t.part ORDER BY count(*) DESC`),
     read<{ key: string; y: string; c: number }>(sql`SELECT x.agent_key AS key, to_char(x.publication_date, 'YYYY') AS y, count(*)::int AS c FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY 1, 2`),
     read<{ total: number; loaded_at: string | null; unseen: string[] | null }>(sql`
-      WITH k AS (SELECT DISTINCT watch.fn_name_fold(d.agent_key) AS k FROM (SELECT DISTINCT x.agent_key FROM (${marks}) x WHERE x.agent_key IS NOT NULL) d)
+      WITH k AS (SELECT DISTINCT watch.fn_name_fold(d.raw_key) AS k FROM (SELECT DISTINCT x.raw_key FROM (${marks}) x WHERE x.raw_key IS NOT NULL) d)
       SELECT count(*)::int AS total, max(l.loaded_at)::text AS loaded_at,
              array_agg(l.name ORDER BY l.name) FILTER (WHERE l.name_key NOT IN (SELECT k.k FROM k WHERE k.k IS NOT NULL)) AS unseen
         FROM (${listed}) l`),
@@ -445,6 +451,28 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
   return { months, agents: agents.map((a) => ({ ...a, years: years.get(a.key) ?? {} })), unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts,
            registered: { total, loaded_at: reg[0]?.loaded_at ?? null, seen: total - unseen.length, unseen } };
 }
+
+// ---- Names printed in more than one way (0132; Founder, 1 Dec 2026: "show me which need to be merged before you do and I will approve it").
+// Meesam proposes groups; the watch operations lead or a System Administrator decides each one. Nothing is merged by itself.
+
+export type NameLevel = "spelling" | "wording";
+export interface NameProposal { group_key: string; agent_key: string; name: string; marks: number; decided: boolean; group_marks: number }
+export interface NameGroup { key: string; marks: number; names: { name: string; marks: number; decided: boolean }[] }
+const readAs = <T>(s: Session, q: ReturnType<typeof sql>) => withRole(db(), "meesam_staff", async (tx) => {
+  await tx.execute(sql`SELECT set_config('meesam.user_id', ${s.userId}, true)`);
+  return rows<T>(await tx.execute(q));
+});
+/** The proposed groups of one level, the largest first. */
+export async function listNameGroups(s: Session, code: string, level: NameLevel): Promise<NameGroup[]> {
+  const list = await readAs<NameProposal>(s, sql`SELECT p.group_key, p.agent_key, p.name, p.marks, p.decided, p.group_marks FROM watch.fn_agent_name_proposals(${code}, ${level}) p
+    ORDER BY p.group_marks DESC, p.group_key, p.marks DESC, p.name`);
+  const groups = new Map<string, NameGroup>();
+  for (const r of list) { const g = groups.get(r.group_key) ?? { key: r.group_key, marks: r.group_marks, names: [] }; g.names.push({ name: r.name, marks: r.marks, decided: r.decided }); groups.set(r.group_key, g); }
+  return [...groups.values()];
+}
+/** A person's decisions: the groups counted together, and the groups kept apart. Returns how many names were decided. */
+export const decideNameGroups = async (s: Session, code: string, level: NameLevel, same: string[], apart: string[]) => (await readAs<{ n: number }>(s, sql`
+  SELECT watch.fn_agent_names_decide(${code}, ${level}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(same)}::jsonb)), ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(apart)}::jsonb))) AS n`))[0]?.n ?? 0;
 
 /** The registry's list of registered agents is replaced by these names (the watch lead or a System Administrator; names only, never an e-mail address). */
 export const loadRegisteredAgents = (s: Session, code: string, names: string[]) => act(s, sql`SELECT watch.fn_registered_agents_load(${code}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(names)}::jsonb)))`);

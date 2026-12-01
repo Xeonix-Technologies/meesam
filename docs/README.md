@@ -1924,3 +1924,12 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` more than 5,000 different names are printed as "agent" in the UAE bulletins against 308 on the
   ministry's list. Should the list show registered agents first, or only them by default?
 
+### 1 Dec 2026: agent names printed in more than one way (Founder: "yes both, show me which need to be merged before you do and I will approve it")
+
+- Figures showed one office on several lines (the same name with other dots or spaces in its legal form; or with and without the word for "company").
+- Built (migration 0132): Meesam proposes groups at two levels, spelling and wording, on Operations Console → Figures → "Review and decide".
+  For each group the lead chooses: same office, different, or later. Only approved groups are counted on one line; the line says how many spellings it holds.
+- The printed name on each mark is untouched (rule 13: published data is never changed). "Agents in the bulletins" (the names tied to agency accounts) is not affected.
+- `RULING NEEDED:` a decision cannot be taken back on the page yet (a way back is to be built if wanted).
+- `RULING NEEDED:` names that differ by a typing mistake or a missing word (not only by company words) are not proposed; whether to offer near spellings too.
+

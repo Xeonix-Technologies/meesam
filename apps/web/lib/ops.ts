@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { contentTypeOf, deleteObject, getObject, issueKey, putObject, shapeProblem, vaultConfig, withRole } from "@meesam/db";
 import type { I18nText } from "@meesam/db";
 import { db } from "./db";
+import { nearClusters, pairKey, type NearCluster, type NearName } from "./agentNames";
 import type { Session } from "./session";
 
 /**
@@ -475,6 +476,18 @@ export async function listNameGroups(s: Session, code: string, level: NameLevel)
 /** A person's decisions: the groups counted together, and the groups kept apart. Returns how many names were decided. */
 export const decideNameGroups = async (s: Session, code: string, level: NameLevel, same: string[], apart: string[]) => (await readAs<{ n: number }>(s, sql`
   SELECT watch.fn_agent_names_decide(${code}, ${level}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(same)}::jsonb)), ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(apart)}::jsonb))) AS n`))[0]?.n ?? 0;
+
+/** Names that are nearly the same, across the whole list (0135): worked out here from every printed name; pairs decided "different" are left out. */
+export async function listNearNames(s: Session, code: string): Promise<NearCluster[]> {
+  const [names, words, apart] = await Promise.all([
+    readAs<NearName>(s, sql`SELECT x.agent_key, x.name, x.marks, x.counts_as, x.fold FROM watch.fn_agent_names_all(${code}) x`),
+    read<{ word: string }>(sql`SELECT f.word FROM watch.agent_form_word f`),
+    read<{ a: string; b: string }>(sql`SELECT p.core_a AS a, p.core_b AS b FROM watch.agent_name_apart p JOIN registry.registry g ON g.id = p.registry_id WHERE g.code = ${code}`),
+  ]);
+  return nearClusters(names, new Set(words.map((w) => w.word)), new Set(apart.map((p) => pairKey(p.a, p.b))));
+}
+/** Pairs of names a person has decided are different offices: not proposed again. */
+export const keepNamesApart = (s: Session, code: string, pairs: [string, string][]) => act(s, sql`SELECT watch.fn_agent_names_apart(${code}, ${JSON.stringify(pairs)}::jsonb)`);
 
 /** Names a person knows to be one office, as printed (0134): counted on one line from now on. Returns how many names are on that line's group. */
 export const joinAgentNames = async (s: Session, code: string, names: string[]) => (await readAs<{ n: number }>(s, sql`

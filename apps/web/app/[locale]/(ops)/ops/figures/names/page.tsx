@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { listFigureRegistries, listNameGroups, type NameLevel } from "@/lib/ops";
+import { listFigureRegistries, listNameGroups, listNearNames } from "@/lib/ops";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 
@@ -28,17 +28,21 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
   const code = registries.find((r) => r.code === registry)?.code ?? registries[0]?.code ?? null;
   if (!code) notFound();
   const [spelling, wording] = await Promise.all([listNameGroups(session, code, "spelling"), listNameGroups(session, code, "wording")]);
-  const level: NameLevel = asked === "wording" || (asked !== "spelling" && spelling.length === 0) ? "wording" : "spelling";
-  const groups = level === "spelling" ? spelling : wording;
+  // spelling first, then wording, then the names that are nearly the same across the whole list (0135)
+  const level: "spelling" | "wording" | "near" = asked === "near" || asked === "wording" || asked === "spelling" ? asked : spelling.length > 0 ? "spelling" : wording.length > 0 ? "wording" : "near";
+  // the near names are worked out only when their tab is open: every name of the registry is compared
+  const near = level === "near" ? await listNearNames(session, code) : [];
+  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, names: c.names.map((x) => ({ ...x, decided: false })), cores: c.cores }))
+    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, cores: [] as string[] }));
   const shown = groups.slice(0, PAGE);
   const back = `/${locale}/ops/figures?registry=${code}`;
   return (
     <>
       <PageHead title={t("ops.figures.names.title")} sub={t("ops.figures.names.sub")} />
       <div className="ms-row" style={{ marginBlockEnd: 12 }}>
-        {(["spelling", "wording"] as const).map((l) => (
+        {(["spelling", "wording", "near"] as const).map((l) => (
           <Link key={l} href={`/${locale}/ops/figures/names?registry=${code}&level=${l}`} className={l === level ? "ms-btn ms-btn--sm" : "ms-btn ms-btn--sm ms-btn--quiet"}>
-            {t(`ops.figures.names.levels.${l}.title`)} · {n((l === "spelling" ? spelling : wording).length)}
+            {t(`ops.figures.names.levels.${l}.title`)}{l === "near" ? (level === "near" ? ` · ${n(near.length)}` : "") : ` · ${n((l === "spelling" ? spelling : wording).length)}`}
           </Link>
         ))}
         <Link href={back} className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.names.back")}</Link>
@@ -53,9 +57,11 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
             {groups.length > shown.length ? <p className="ms-cap">{t("ops.figures.names.more", { n: n(shown.length), of: n(groups.length) })}</p> : null}
             <Table head={[t("ops.figures.names.head.decision"), t("ops.figures.names.head.names"), t("ops.figures.names.head.marks")]}>
               {shown.map((g, i) => (
-                <tr key={g.key}>
+                <tr key={g.key || i}>
                   <td>
-                    <input type="hidden" name={`k${i}`} value={g.key} />
+                    {level === "near"
+                      ? <><input type="hidden" name={`n${i}`} value={JSON.stringify(g.names.map((x) => x.name))} /><input type="hidden" name={`c${i}`} value={JSON.stringify(g.cores)} /></>
+                      : <input type="hidden" name={`k${i}`} value={g.key} />}
                     {/* spelling groups are the same letters, so "same" is offered first; a wording group is left for the person to judge */}
                     <select className="ms-input" name={`d${i}`} id={`d${i}`} defaultValue={level === "spelling" ? "same" : "later"} aria-label={t("ops.figures.names.head.decision")}>
                       <option value="same">{t("ops.figures.names.same")}</option>

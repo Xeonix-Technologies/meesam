@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { decideNameGroups, joinAgentNames } from "@/lib/ops";
+import { decideNameGroups, joinAgentNames, keepNamesApart } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -21,7 +21,8 @@ export async function POST(req: Request) {
   const roles = await staffRoles(session);
   if (!roles.includes("watch_lead") && !roles.includes("system_admin")) return new NextResponse(null, { status: 404 });
   const code = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
-  const level = String(form.get("level") ?? "") === "wording" ? "wording" : "spelling";
+  const asked = String(form.get("level") ?? "");
+  const level = asked === "wording" || asked === "near" ? asked : "spelling";
   const back = `/${locale}/ops/figures/names`;
   if (String(form.get("action") ?? "") === "join") {
     // names the person knows to be one office, one per line, as printed (migration 0134)
@@ -39,6 +40,29 @@ export async function POST(req: Request) {
     }
   }
   const count = Math.min(200, Math.max(0, Number(form.get("count") ?? 0) || 0));
+  if (level === "near") {
+    // near names (migration 0135): "same" joins the cluster's names as printed; "different" keeps every pair of the cluster apart
+    const list = (v: FormDataEntryValue | null): string[] => { try { const a: unknown = JSON.parse(String(v ?? "[]")); return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 600).slice(0, 60) : []; } catch { return []; } };
+    let done = 0;
+    try {
+      for (let i = 0; i < count; i++) {
+        const d = String(form.get(`d${i}`) ?? ""), names = list(form.get(`n${i}`)), cores = list(form.get(`c${i}`));
+        if (d === "same" && names.length > 1) {
+          // a cluster whose names are already on one line is refused by the database as "not two names": nothing to do
+          try { done += await joinAgentNames(session, code, names); } catch (e) { if ((e as Error & { cause?: { code?: string } }).cause?.code !== "22023") throw e; }
+        } else if (d === "apart" && cores.length > 1) {
+          const pairs: [string, string][] = [];
+          for (let x = 0; x < cores.length; x++) for (let y = x + 1; y < cores.length; y++) pairs.push([cores[x]!, cores[y]!]);
+          await keepNamesApart(session, code, pairs.slice(0, 2000));
+          done += cores.length;
+        }
+      }
+      return go(req, back, { registry: code, level, saved: String(done) });
+    } catch (e) {
+      console.error(JSON.stringify({ level: "error", at: "ops.figures.names.near", message: ((e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "").slice(0, 200) }));
+      return go(req, back, { registry: code, level, error: "generic" });
+    }
+  }
   const same: string[] = [], apart: string[] = [];
   for (let i = 0; i < count; i++) {
     const key = String(form.get(`k${i}`) ?? "").slice(0, 600), d = String(form.get(`d${i}`) ?? "");

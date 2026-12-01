@@ -1939,3 +1939,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - After the last mark of an issue is verified one by one, the list of issues opens directly.
 - `RULING NEEDED:` rule 7 keeps a person's verification of AI-read marks per registry "until retired by ruling". This step is the lead's own decision issue by issue; whether it stays after the pilot, and whether an alert from a mark accepted this way should say so to the account.
 
+### 1 Dec 2026: agent names joined by hand, and near names looked for across the whole list
+
+- Founder: two names of one agency that differ by a real word "are the same agency"; then one agency printed four ways in two groups: "do this checking again for the whole list to avoid any duplications".
+- Built (migrations 0134, 0135): on Figures → "Review and decide", (1) a box to name names known to be one office, (2) a third tab "Nearly the same name": names that differ by one letter, or by one word more or less, once company words are left out. Same / different / later, as on the other tabs; "different" is remembered.
+- Still a person's decision for every cluster; the printed name on a mark never changes.
+- `RULING NEEDED:` names that differ by two or more letters, or by two words, are not proposed (to keep wrong proposals few); the box covers them.
+- `RULING NEEDED:` a decision still cannot be taken back on the page.
+

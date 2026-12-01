@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { loadRegisteredAgents } from "@/lib/ops";
+import { loadRegisteredAgents, setAgentKind } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -22,6 +22,17 @@ export async function POST(req: Request) {
   if (!roles.includes("watch_lead") && !roles.includes("system_admin")) return new NextResponse(null, { status: 404 });
   const code = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
   const back = `/${locale}/ops/figures`;
+  const move = String(form.get("move") ?? "").slice(0, 600);
+  if (move) {
+    // a name is moved to the agents or to the owners (migration 0136); the page comes back on the list the person was on
+    const to = String(form.get("to") ?? "") === "owner" ? "owner" : "agent";
+    const list = String(form.get("list") ?? "") === "owner" ? "owner" : "agent";
+    try { await setAgentKind(session, code, move, to); return go(req, back, { registry: code, list, saved: "moved" }, "agents"); }
+    catch (e) {
+      console.error(JSON.stringify({ level: "error", at: "ops.figures.kind", message: ((e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "").slice(0, 200) }));
+      return go(req, back, { registry: code, list, error: "move" }, "agents");
+    }
+  }
   const names = [...new Set(String(form.get("names") ?? "").slice(0, 400_000).split(/\r?\n/)
     .map((l) => (l.split("\t")[0] ?? "").replace(/\s+/g, " ").trim())
     .filter((l) => l && !l.includes("@") && !/^(agent name|name|\u0627\u0633\u0645 \u0627\u0644\u0648\u0643\u064a\u0644)$/i.test(l)))].slice(0, 5000);

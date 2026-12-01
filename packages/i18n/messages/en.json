@@ -2761,13 +2761,13 @@
       "notices": "Notices by kind",
       "kind": "Kind",
       "count": "Notices",
-      "agents": "Agents, by marks published",
+      "agents": "Names in the agent field, by marks published",
       "agentsSub": "Counted by the name as printed, whatever its spacing or letter case. Spellings you have approved as one office are counted on one line.",
       "agent": "Agent as printed",
       "seen": "First and last seen",
       "rule": "Staff only. Counted only where the re-use register allows deriving from a registry's data. Not a contact list and never shown to an account.",
       "search": "Search an agent's name",
-      "found": "{n} of {of} agent names",
+      "found": "{n} of {of} names",
       "noMatch": "No agent name matches.",
       "perYear": "Marks per year",
       "perYearSub": "One row for each year of publication. A row grows as its issues are loaded, and older years appear when theirs are added.",
@@ -2837,6 +2837,26 @@
           "saved": "Done: {n} names are now counted on one line.",
           "missing": "Not saved. One of the names is not printed in any bulletin held: copy each name from the agents table exactly as it is shown.",
           "few": "Not saved. Give at least two different names, one per line."
+        }
+      },
+      "kinds": {
+        "agents": "Agents",
+        "owners": "Owners",
+        "ownersNote": "Names printed in the agent field that are the applicant of their own marks: owners who filed for themselves. Meesam sorts a name first; move it if it is in the wrong list.",
+        "toOwners": "Move to Owners",
+        "toAgents": "Move to Agents",
+        "placed": "placed by a person",
+        "show": "show",
+        "hide": "hide",
+        "bandSum": "{names} names, {marks} marks",
+        "moved": "Moved. The name is now in the other list.",
+        "notMoved": "Not moved. Press the button again; if it repeats, tell the developer.",
+        "bands": {
+          "b100": "100 marks and more",
+          "b50": "50 to 99 marks",
+          "b10": "10 to 49 marks",
+          "b2": "2 to 9 marks",
+          "b1": "1 mark"
         }
       }
     }

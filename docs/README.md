@@ -1947,3 +1947,10 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` names that differ by two or more letters, or by two words, are not proposed (to keep wrong proposals few); the box covers them.
 - `RULING NEEDED:` a decision still cannot be taken back on the page.
 
+### 1 Dec 2026: agents and owners apart on Figures, grouped by number of marks
+
+- Founder: "let's put them in groups by number of marks. agents and owners each has separate group with option of moving from and to agents and owners". His answers: Meesam sorts first; five groups (100 and more, 50 to 99, 10 to 49, 2 to 9, 1).
+- Built (migration 0136): two lists on the names table, Agents and Owners, each in the five groups (a long group starts folded); a button on each line moves the name to the other list. First sorting: on the ministry's registered list, or filing for other applicants: agent; the applicant of most of its own marks: owner.
+- `RULING NEEDED:` a name that filed only for one other applicant (a parent company for its subsidiary, say) is first sorted as an agent.
+- `RULING NEEDED:` the limits of the five groups are fixed in the page; whether they should be a setting.
+

@@ -601,3 +601,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .la__cols .ops-table .ms-table td.ops-wraps { min-width: min(140px, 14vw); }
 .ops-table .ms-table td code, .ops-table .ms-table td .mono { overflow-wrap: anywhere; }
 .fig-star { color: #b7791f; font-size: 1.05em; }
+/* Figures: the heading of a group of names by number of marks; a button, so that a long group folds */
+.fig-band > th { background: color-mix(in srgb, var(--line) 45%, transparent); text-align: start; padding-block: 6px; }
+.fig-band__b { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.fig-band__b:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

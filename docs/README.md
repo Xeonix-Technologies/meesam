@@ -1954,3 +1954,10 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` a name that filed only for one other applicant (a parent company for its subsidiary, say) is first sorted as an agent.
 - `RULING NEEDED:` the limits of the five groups are fixed in the page; whether they should be a setting.
 
+### 1 Dec 2026: "لأ" was read as "مآ" in the UAE bulletins (found by the Founder on Figures: "الأليفة" beside "امآليفة")
+
+- Cause: Meesam's own preparation of the file for reading, not the ministry's print. The ministry's files describe the joined letters lam + alef-madda and lam + alef-hamza in one entry for two shapes; turning that entry round (`arabic-order.ts`) made the second shape read as meem + alef-madda. Confirmed on the ministry's file of issue 285.
+- Fixed in the worker for every reading from now on (`arabicOrderInPlace`, `lamAlefBack`). It touched every word with "لأ": names, mark wording and goods.
+- What is already stored still holds the wrong letters until its issue is read again (a second reading corrects the stored marks in place).
+- `RULING NEEDED:` whether Meesam reads every UAE issue again by rules in the background (no AI, no cost), or the lead does it issue by issue.
+

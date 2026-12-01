@@ -5,7 +5,7 @@ import { sql } from "drizzle-orm";
 import { withRole, type Db } from "@meesam/db";
 import { bringIssue, bringIssueAll, cutPages } from "./read.js";
 import { capture } from "./read-codes.js";
-import { arabicOrderInPlace } from "./arabic-order.js";
+import { arabicOrderInPlace, lamAlefBack } from "./arabic-order.js";
 import { FormReader, TableReader, formOf, formsOf, markOf, noticeOf, pagesOf, type Entry, type FormSpec, type LabelsMark, type LabelsNotice, type LabelsSpec, type LPage } from "./labels.js";
 
 /**
@@ -39,7 +39,7 @@ async function words(pdf: string, from: number, to: number): Promise<LPage[]> {
   const t = await capture("pdftotext", ["-bbox", "-f", String(from), "-l", String(to), "-enc", "UTF-8", pdf, "-"], 20 * 60 * 1000);
   if (t.code === 127) throw new Error("pdftotext is not installed in this service");
   if (t.code !== 0) throw new Error(`pages ${from} to ${to} could not be read as text (pdftotext ended with code ${t.code}${t.err.trim() ? `: ${t.err.trim().slice(-160)}` : ""})`);
-  const pages = pagesOf(t.out);
+  const pages = pagesOf(lamAlefBack(t.out));
   if (pages.length !== to - from + 1) throw new Error(`pages ${from} to ${to}: ${pages.length} of ${to - from + 1} pages came back from the file's text`);
   return pages;
 }

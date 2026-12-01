@@ -1933,3 +1933,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` a decision cannot be taken back on the page yet (a way back is to be built if wanted).
 - `RULING NEEDED:` names that differ by a typing mistake or a missing word (not only by company words) are not proposed; whether to offer near spellings too.
 
+### 1 Dec 2026: an issue's waiting marks accepted at once (Founder: "I have these two issues I need to verify at once")
+
+- Built (migration 0133): on Verify marks the lead has "Accept all as read" on an issue that has marks waiting. The marks are accepted as read, each with a note (not checked by a person, who, when), and the issue is compared. A mark with no number stays waiting.
+- After the last mark of an issue is verified one by one, the list of issues opens directly.
+- `RULING NEEDED:` rule 7 keeps a person's verification of AI-read marks per registry "until retired by ruling". This step is the lead's own decision issue by issue; whether it stays after the pilot, and whether an alert from a mark accepted this way should say so to the account.
+

@@ -44,6 +44,17 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
                 <td className="num ops-wraps vq__alerts">{i.alerts}<div className="ms-cap">{t("ops.verify.matches", { n: i.matches })}{i.low ? ` · ${t("ops.verify.low", { n: i.low })}` : ""}{i.own ? ` · ${t("ops.verify.own", { n: i.own })}` : ""}</div>
                   {i.held ? <div className="ms-cap vq__held">{t("ops.verify.held", { n: i.held })}</div> : null}</td>
                 <td><div className="vq__rowacts">{i.waiting ? <Link className="ms-btn ms-btn--sm" href={`/${locale}/ops/verify/${i.issue_id}`}>{t("ops.verify.start")}</Link> : <span className="flag flag-green">{t("ops.verify.allDone")}</span>}
+                  {/* the lead accepts an issue's waiting marks as read, in one step (0133): folded, so that it is never pressed by mistake */}
+                  {lead && i.waiting > 0 ? (
+                    <details>
+                      <summary className="ms-btn ms-btn--sm ms-btn--quiet" style={{ display: "inline-block", cursor: "pointer" }}>{t("ops.verify.acceptAll")}</summary>
+                      <form method="post" action="/api/ops/verify" style={{ marginBlockStart: 8 }}>
+                        <input type="hidden" name="locale" value={locale} /><input type="hidden" name="issue" value={i.issue_id} />
+                        <p className="ms-cap">{t("ops.verify.acceptAllNote")}</p>
+                        <button type="submit" name="action" value="accept_waiting" className="ms-btn ms-btn--sm">{t("ops.verify.acceptAllDo", { n: i.waiting })}</button>
+                      </form>
+                    </details>
+                  ) : null}
                   {lead && i.total - i.waiting > 0 ? <form method="post" action="/api/ops/verify" className="inline"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="issue" value={i.issue_id} /><button type="submit" name="action" value="compare_again" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.verify.again")}</button></form> : null}</div></td>
               </tr>
             ))}

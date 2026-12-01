@@ -281,6 +281,8 @@ export const getMarkAux = async (issueId: string, markId: string, lang: string) 
          EXISTS (SELECT 1 FROM platform.job j WHERE j.kind = 'watch.mark_pages' AND j.status IN ('queued', 'running') AND j.payload ->> 'issue_id' = m.issue_id::text) AS page_pending
     FROM watch.published_mark m WHERE m.issue_id = ${issueId}::uuid AND m.id = ${markId}::uuid`))[0] ?? null;
 export const requestMarkPages = (s: Session, issueId: string, markId: string) => act(s, sql`SELECT watch.fn_mark_pages_request(${issueId}::uuid, ${markId}::uuid)`);
+/** The lead accepts every waiting mark of an issue as read, in one step (0133): not checked by a person, and each mark says so. */
+export const acceptIssueWaiting = (s: Session, issueId: string) => act(s, sql`SELECT watch.fn_issue_accept_waiting(${issueId}::uuid)`);
 export const compareIssueAgain = (s: Session, issueId: string) => act(s, sql`SELECT watch.fn_issue_compare_again(${issueId}::uuid)`);
 export const requestTranslation = (s: Session, issueId: string, markId: string, lang: string) => act(s, sql`SELECT watch.fn_translation_request(${issueId}::uuid, ${markId}::uuid, ${lang})`);
 export const rejectMark = (s: Session, issueId: string, markId: string, reason: string) => act(s, sql`SELECT watch.fn_mark_reject(${issueId}::uuid, ${markId}::uuid, ${reason})`);

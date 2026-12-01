@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { compareIssueAgain, rejectMark, verifyMark } from "@/lib/ops";
+import { acceptIssueWaiting, compareIssueAgain, rejectMark, verifyMark } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -26,6 +26,14 @@ export async function POST(req: Request) {
   const mark = String(form.get("mark") ?? "");
   const next = String(form.get("next") ?? "");
   const action = String(form.get("action") ?? "");
+  if (action === "accept_waiting" && UUID.test(issue)) {
+    // the lead accepts every waiting mark of an issue as read (migration 0133; Founder, 1 Dec 2026); the database checks the role
+    try { await acceptIssueWaiting(session, issue); return go(req, `/${locale}/ops/verify`, { saved: "acceptedWaiting" }); }
+    catch (e) {
+      console.error(JSON.stringify({ level: "error", at: "ops.verify", action, message: (e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message }));
+      return go(req, `/${locale}/ops/verify`, { error: "generic" });
+    }
+  }
   if (action === "compare_again" && UUID.test(issue)) {
     // the lead has every verified mark of an issue compared again (migration 0081); the database checks the role
     try { await compareIssueAgain(session, issue); return go(req, `/${locale}/ops/verify`, { saved: "comparedAgain" }); }

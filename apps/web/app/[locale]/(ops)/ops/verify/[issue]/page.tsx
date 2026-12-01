@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isLocale, translator } from "@meesam/i18n";
 import { PageHead } from "@/components/ms";
 import { getSession } from "@/lib/session";
@@ -42,6 +42,8 @@ export default async function OpsVerifyIssue({ params, searchParams }: { params:
     </>
   );
   if (!mark) {
+    // the last waiting mark was just verified or removed: straight back to the list of issues, which says so (Founder, 1 Dec 2026)
+    if (saved === "markVerified" || saved === "markRemoved") redirect(`/${locale}/ops/verify?saved=issueVerified`);
     return (
       <>
         <PageHead title={t("ops.verify.title")} sub={t("ops.verify.sub")} />

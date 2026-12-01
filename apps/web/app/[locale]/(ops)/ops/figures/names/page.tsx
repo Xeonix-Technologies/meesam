@@ -32,8 +32,8 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
   const level: "spelling" | "wording" | "near" = asked === "near" || asked === "wording" || asked === "spelling" ? asked : spelling.length > 0 ? "spelling" : wording.length > 0 ? "wording" : "near";
   // the near names are worked out only when their tab is open: every name of the registry is compared
   const near = level === "near" ? await listNearNames(session, code) : [];
-  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, names: c.names.map((x) => ({ ...x, decided: false })) }))
-    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, names: g.names.map((x) => ({ ...x, core: "" })) }));
+  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, sameBox: c.sameBox, names: c.names.map((x) => ({ ...x, decided: false })) }))
+    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, sameBox: null as string | null, names: g.names.map((x) => ({ ...x, core: "", box: null as string | null })) }));
   const marksOf = (name: string) => `/${locale}/ops/figures/marks?registry=${code}&name=${encodeURIComponent(name)}`;
   const shown = groups.slice(0, PAGE);
   const back = `/${locale}/ops/figures?registry=${code}`;
@@ -75,10 +75,10 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                     <div key={k} className="ms-row" style={{ gap: 6, alignItems: "baseline" }}>
                       {/* a cluster of near names can hold one that is another office: a name whose tick is taken off is left out of "same office" and kept apart from the others */}
                       {level === "near" ? <input type="checkbox" name={`p${i}_${k}`} id={`p${i}_${k}`} value="1" defaultChecked aria-label={t("ops.figures.names.tick")} /> : null}
-                      <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""} · <a href={marksOf(x.name)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span></span>
+                      <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}{x.box ? ` · ${t("ops.figures.names.box", { n: x.box })}` : ""} · <a href={marksOf(x.name)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span></span>
                     </div>
                   ))}</td>
-                  <td className="num"><b>{n(g.marks)}</b></td>
+                  <td className="num"><b>{n(g.marks)}</b>{g.sameBox ? <div><span className="flag flag-green">{t("ops.figures.names.sameBox")}</span></div> : null}</td>
                 </tr>
               ))}
             </Table>

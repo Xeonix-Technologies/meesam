@@ -1967,3 +1967,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Built: on the "Nearly the same name" tab every name has a tick; with "Same office" the ticked names are counted together and an unticked name is kept apart from them. Each name (there and on the Figures table) opens "Marks printed under one name": the marks the registry printed under it, each with the page of the publication (cut from the registry's own file, as on Verify marks). Staff only, one exact name, never a search.
 - `RULING NEEDED:` the two other tabs (same letters; company words) still decide a group as a whole.
 
+### 1 Dec 2026: the same address as a sign of one office (Founder: "the address in both are the same, this is one way to link")
+
+- Built (migration 0137): on the "Nearly the same name" tab each name that filed for itself shows its P.O. box; a group whose names share one box is flagged; and two names with the same box are proposed when their first words are the same or one letter apart.
+- Limits: the bulletin's address read today is the applicant's, so only a name that is its own applicant has a box; an agent's own address (the left column of the notice) is not read yet. A box alone never links two names, and a box used by more than 25 names is ignored.
+- `RULING NEEDED:` whether to read the agent's own address from the notice (a change to the reader, then the issues read again).
+

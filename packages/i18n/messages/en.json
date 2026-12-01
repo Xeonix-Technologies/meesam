@@ -2809,7 +2809,7 @@
           },
           "near": {
             "title": "Nearly the same name",
-            "sub": "Looked for across the whole list: names that differ by one letter, or by one word more or less, once company words are left out. A cluster can hold names from the other two tabs. Look at each one: near names can be different offices."
+            "sub": "Looked for across the whole list: names that differ by one letter, or by one word more or less, once company words are left out; and names with the same P.O. box whose first words are the same or one letter apart. A group can hold names from the other two tabs. Look at each one: near names can be different offices, and one P.O. box can serve several companies."
           }
         },
         "head": {
@@ -2840,7 +2840,9 @@
         },
         "tick": "Part of the same office",
         "tickNote": "Every name in a group starts ticked. If one name in a group is another office, take its tick off, then choose \"Same office\": the ticked names are counted together and the other one is kept apart from them.",
-        "seeMarks": "see its marks"
+        "seeMarks": "see its marks",
+        "box": "P.O. Box {n}",
+        "sameBox": "same P.O. box"
       },
       "kinds": {
         "agents": "Agents",

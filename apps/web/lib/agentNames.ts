@@ -5,11 +5,14 @@
  * once their company words are left out,
  *   - they are the same letters, or
  *   - they differ by one letter (one more, one less, one other, or two neighbours swapped), or
- *   - one is the other with a single word more.
+ *   - one is the other with a single word more, or
+ *   - they have the same P.O. box and their first words are the same or one letter apart (Founder, 1 Dec 2026: "the
+ *     address in both are the same, this is one way to link"). A box alone links nothing: many companies share one.
  * A cluster is only ever a proposal: a person decides (rule 13; nothing is merged by itself).
  */
-export interface NearName { agent_key: string; name: string; marks: number; counts_as: string; fold: string }
-export interface NearCluster { cores: string[]; marks: number; names: { name: string; marks: number; /** the name without its company words: what a "different" decision is kept by */ core: string }[] }
+export interface NearName { agent_key: string; name: string; marks: number; counts_as: string; fold: string; /** the P.O. box of a name that filed for itself (0137) */ box?: string | null }
+export interface NearCluster { cores: string[]; marks: number; names: { name: string; marks: number; /** the name without its company words: what a "different" decision is kept by */ core: string; box: string | null }[];
+  /** every name of the cluster that has a P.O. box has the same one */ sameBox: string | null }
 
 const SEP = "\u0001";
 export const pairKey = (a: string, b: string) => (a < b ? a + SEP + b : b + SEP + a);
@@ -55,6 +58,27 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
     meet(c, i);
     for (let k = 0; k < l.length; k++) { if (k > 0 && l[k] === l[k - 1]) continue; meet(l.slice(0, k).join("") + l.slice(k + 1).join(""), i); }
   });
+  // the same P.O. box, and first words that are the same or one letter apart. A box used by many names (a business
+  // centre, a free zone) says nothing, so it is left out.
+  const boxes = new Map<string, number[]>();
+  cores.forEach((c, i) => { for (const b of new Set(byCore.get(c)!.rows.map((r) => r.box).filter((x): x is string => !!x))) { const l = boxes.get(b) ?? []; l.push(i); boxes.set(b, l); } });
+  // the same word; or one of them is the other with one letter more; or, for words of five letters and more, one letter changed
+  const firstNear = (a: string, b: string) => {
+    if (a === b) return true;
+    const x = [...a], y = [...b];
+    if (Math.min(x.length, y.length) < 3 || Math.abs(x.length - y.length) > 1) return false;
+    const less = (l: string[]) => l.map((_, k) => l.slice(0, k).join("") + l.slice(k + 1).join(""));
+    if (x.length !== y.length) return (x.length > y.length ? less(x).includes(b) : less(y).includes(a));
+    return x.length >= 5 && x.filter((c, k) => c !== y[k]).length === 1;
+  };
+  for (const l of boxes.values()) {
+    if (l.length < 2 || l.length > 25) continue;
+    for (let x = 0; x < l.length; x++) for (let y = x + 1; y < l.length; y++) {
+      const i = l[x]!, j = l[y]!;
+      const fa = byCore.get(cores[i]!)!.tokens[0], fb = byCore.get(cores[j]!)!.tokens[0];
+      if (fa && fb && firstNear(fa, fb)) link(i, j);
+    }
+  }
   const groups = new Map<number, string[]>();
   cores.forEach((c, i) => { const r = find(i); const g = groups.get(r) ?? []; g.push(c); groups.set(r, g); });
   const out: NearCluster[] = [];
@@ -62,7 +86,8 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
     const members = g.flatMap((c) => byCore.get(c)!.rows.map((r) => ({ ...r, core: c })));
     if (new Set(members.map((m) => m.counts_as)).size < 2) continue;   // already counted on one line, or a single name
     members.sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name));
-    out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: members.map((m) => ({ name: m.name, marks: m.marks, core: m.core })) });
+    out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: members.map((m) => ({ name: m.name, marks: m.marks, core: m.core, box: m.box ?? null })),
+      sameBox: ((b) => (b.length > 1 && new Set(b).size === 1 ? b[0]! : null))(members.map((m) => m.box).filter((x): x is string => !!x)) });
   }
   return out.sort((a, b) => b.marks - a.marks || (a.names[0]?.name ?? "").localeCompare(b.names[0]?.name ?? ""));
 }

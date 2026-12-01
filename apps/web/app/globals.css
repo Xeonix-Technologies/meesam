@@ -587,4 +587,6 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
   .ms-table .ms-cap, .ms-table .ms-due { white-space: normal; }
   .ag-child td:first-child { padding-inline-start: 0; }
 }
+/* Verify marks: the line under the alert count wraps inside its column instead of running under the row's buttons */
+.ops-table .ms-table td.vq__alerts .ms-cap, .ops-table .ms-table td.vq__issue .ms-cap { white-space: normal; overflow-wrap: anywhere; }
 

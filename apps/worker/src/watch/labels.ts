@@ -507,6 +507,8 @@ export interface LabelsMark {
   applicant_name: string | null; applicant_country: string | null; applicant_address: string | null;
   agent_name: string | null; agent_city: null;
   international_no: string | null; other: Record<string, string>;
+  /** parts whose label the registry printed with nothing after it ("classes", "goods"): the notice itself is incomplete, the reading is not */
+  not_printed: string[];
   confidence: number; notes: string | null; read_by: "labels";
 }
 
@@ -535,7 +537,12 @@ export function markOf(e: Entry, f: FormSpec, file: string): LabelsMark {
   if (!clean(v.goods)) missing.push("goods");
   if (clean(v.filed) ? !realDate(filed) : true) missing.push("date");
   if (!("mark" in v) && f.labels?.some((l) => l.field === "mark")) missing.push("wording");
-  const notes = [missing.length ? `not found in the notice: ${missing.join(", ")}` : null, other.unplaced ? "text that belongs to no field was found in the notice" : null].filter(Boolean).join("; ");
+  // Founder ruling 1 Dec 2026: where the registry printed the label and left it blank ("Class(es) :" with nothing after it, as in the
+  // international section of the UAE bulletin), the reading is certain and the mark is accepted with a note; the class is information only
+  const notPrinted = ["classes", "goods"].filter((k) => missing.includes(k) && k in v && !clean(v[k]));
+  const unread = missing.filter((k) => !notPrinted.includes(k));
+  const notes = [unread.length ? `not found in the notice: ${unread.join(", ")}` : null, notPrinted.length ? `left blank by the registry: ${notPrinted.join(", ")}` : null,
+    other.unplaced ? "text that belongs to no field was found in the notice" : null].filter(Boolean).join("; ");
   return {
     page: e.page, page_to: e.page_to, printed_page: null, file, part: f.key,
     application_no: no ? `${f.number_prefix ?? ""}${no}` : null, filing_date: realDate(filed) ? filed : null,
@@ -544,7 +551,8 @@ export function markOf(e: Entry, f: FormSpec, file: string): LabelsMark {
     applicant_name: clean(v.applicant) || null, applicant_country: country, applicant_address: clean(v.address) || null,
     agent_name: clean(v.agent) || null, agent_city: null,
     international_no: f.number_prefix && no ? no : null, other,
-    confidence: missing.length || other.unplaced ? 0.5 : 1, notes: notes || null, read_by: "labels",
+    not_printed: notPrinted,
+    confidence: unread.length || other.unplaced ? 0.5 : 1, notes: notes || null, read_by: "labels",
   };
 }
 

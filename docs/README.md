@@ -1884,3 +1884,18 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Not done in this pass: the Operations Console keeps its one-line cells on a wide screen (it stacks on a phone
   like the rest); the length of each page top to bottom needs the Founder's eye on staging, page by page.
 
+## 1 Dec 2026 — A mark the registry itself printed without classes
+
+- Found by the Founder in "Verify marks": one mark waits in almost every UAE issue. The one he opened (IR 1833106,
+  the last entry of issue 348) is printed by the ministry with "Class(es) :" and "Goods and Services:" and nothing
+  after them; the mark is a picture. The reader read what is there.
+- **Founder ruling 1 Dec 2026: "yes accept with the note".** The reader now tells apart "the label is printed and
+  blank" from "not found" (`extraction.not_printed`, note "left blank by the registry: classes, goods"); such a mark
+  is read with full confidence and accepted like a complete one (migration 0130). On an alert its classes read
+  "not printed by the registry". A mark whose classes the reader cannot find otherwise still waits for a person.
+- It applies to readings made from now on. The marks already waiting keep waiting until they are verified by hand
+  or their issue is read again.
+- `RULING NEEDED:` such a mark has no wording either where the registry shows it only as a picture, so it matches
+  nothing by wording. Should the reviewer be asked to type the wording of picture-only international marks, or do
+  they wait for picture comparison?
+

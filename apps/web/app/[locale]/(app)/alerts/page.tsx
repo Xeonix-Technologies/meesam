@@ -81,7 +81,7 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                     <div className="ms-cap">{t("alerts.published", { registry: a.registry_code, issue: a.issue_no, date: formatDate(a.published_on, locale) })}</div>
                     <MarkName size="sm" runs={[a.pub_text?.ar, a.pub_text?.en]} />
                     <div className="ms-cap num" dir="ltr">{a.pub_no ?? "—"}</div>
-                    <div className="ms-cap">{t("alerts.classes", { classes: a.pub_classes.join(", ") || "—" })}</div>
+                    <div className="ms-cap">{t("alerts.classes", { classes: a.pub_classes.join(", ") || (a.pub_classes_blank ? t("alerts.classesNotPrinted") : "—") })}</div>
                     {a.applicant_name ? <div className="ms-cap">{t("alerts.applicant")}: <span dir="auto">{a.applicant_name}</span>{a.applicant_country ? <span className="num"> · {a.applicant_country}</span> : null}{a.t?.applicant_name ? <div className="tr-line" dir="auto">{a.t.applicant_name}</div> : null}</div> : null}
                     {a.agent_name ? <div className="ms-cap">{t("alerts.agent")}: <span dir="auto">{a.agent_name}</span>{a.t?.agent_name ? <div className="tr-line" dir="auto">{a.t.agent_name}</div> : null}</div> : null}
                     {a.goods ? (

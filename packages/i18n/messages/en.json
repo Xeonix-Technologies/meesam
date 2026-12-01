@@ -2862,7 +2862,8 @@
     "goods": "Goods or services as published",
     "translationNote": "Translated by Meesam for your convenience. The registry's own text is the official one.",
     "watchedIn": "watched in {registry}",
-    "past": "Past issue: published {date}"
+    "past": "Past issue: published {date}",
+    "classesNotPrinted": "not printed by the registry"
   },
   "pricing": {
     "title": "Pricing",

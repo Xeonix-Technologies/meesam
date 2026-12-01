@@ -15,7 +15,7 @@ export interface AlertRow {
   id: string; band: "very_high" | "high" | "medium" | "low"; status: "new" | "reviewing" | "dismissed" | "relevant" | "actioned"; dismiss_reason: string | null; created_at: string;
   deadline: string | null; days_left: number | null; deadline_by_hand: boolean; record_id: string; registry_code: string; /** the registry where the trademark itself is filed */ home_code: string | null;
   mark_text: I18nText | null; number: string | null; record_classes: number[];
-  pub_text: I18nText | null; pub_no: string | null; pub_classes: number[]; applicant_name: string | null; applicant_country: string | null; agent_name: string | null;
+  pub_text: I18nText | null; pub_no: string | null; pub_classes: number[]; /** the registry printed the class label and left it blank */ pub_classes_blank: boolean; applicant_name: string | null; applicant_country: string | null; agent_name: string | null;
   published_on: string; issue_no: string; /** found in an issue loaded as history (migration 0118): Very high only, never e-mailed */ past: boolean; score: number; goods: string | null;
   /** translation into the reader's language, beside the registry's own text (migration 0080) */
   t: Partial<Record<"applicant_name" | "agent_name" | "goods", string>> | null; class_kind: "same" | "different" | "related" | "outside"; class_overlap: number[]; reasons: Reason[];
@@ -32,7 +32,7 @@ export async function listAlerts(s: Session, view: AlertView, recordId?: string,
            CASE WHEN a.opposition_deadline IS NOT NULL THEN a.opposition_deadline - (now() AT TIME ZONE COALESCE(p.rules #>> '{calendar,timezone}', 'UTC'))::date END AS days_left,
            a.deadline_entered_by IS NOT NULL AS deadline_by_hand, a.record_id, g.code AS registry_code, (SELECT x.code FROM registry.registry x WHERE x.id = r.registry_id) AS home_code,
            r.mark_text, COALESCE(r.registration_no, r.application_no) AS number, COALESCE(c.explanation -> 'record_classes', '[]'::jsonb) AS record_classes,
-           m.mark_text AS pub_text, m.application_no AS pub_no, m.classes::int[] AS pub_classes, m.applicant_name, m.applicant_country, m.agent_name,
+           m.mark_text AS pub_text, m.application_no AS pub_no, m.classes::int[] AS pub_classes, COALESCE(m.extraction -> 'not_printed' ? 'classes', false) AS pub_classes_blank, m.applicant_name, m.applicant_country, m.agent_name,
            m.publication_date::text AS published_on, i.issue_no, i.past, c.score::float8 AS score, c.explanation ->> 'class' AS class_kind, c.class_overlap::int[] AS class_overlap,
            COALESCE(c.explanation -> 'reasons', '[]'::jsonb) AS reasons, m.extraction ->> 'goods' AS goods, CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t
       FROM watch.alert a

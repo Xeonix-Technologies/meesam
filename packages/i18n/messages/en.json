@@ -2766,7 +2766,27 @@
       "noMatch": "No agent name matches.",
       "perYear": "Marks per year",
       "perYearSub": "One row for each year of publication. A row grows as its issues are loaded, and older years appear when theirs are added.",
-      "year": "Year"
+      "year": "Year",
+      "shownOf": "the first {n} of {of} names",
+      "registered": {
+        "title": "Registered agents (the registry's own list)",
+        "sub": "The names on the registry's list of registered agents. A printed name that is on it carries a star below. Names only: no e-mail address of the list is kept.",
+        "state": "{total} names loaded on {date}. {seen} appear as an agent in the bulletins held; {unseen} do not.",
+        "unseen": "The {n} names not seen in the bulletins",
+        "none": "No list is loaded for this registry yet.",
+        "load": "Load the list",
+        "replace": "Replace the list",
+        "names": "Names, one per line",
+        "hint": "Copy the names column from the spreadsheet and paste it here. If you paste two columns, only the first is taken. Loading replaces the list held for this registry.",
+        "save": "Save the list",
+        "saved": "The list is saved.",
+        "star": "Registered agent",
+        "only": "Registered agents only",
+        "errors": {
+          "noNames": "Paste at least one name.",
+          "generic": "The list could not be saved. Please try again."
+        }
+      }
     }
   },
   "alerts": {

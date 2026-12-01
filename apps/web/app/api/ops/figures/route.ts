@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { isLocale } from "@meesam/i18n";
+import { go } from "@/lib/guard";
+import { getSession } from "@/lib/session";
+import { staffRoles } from "@/lib/staff";
+import { loadRegisteredAgents } from "@/lib/ops";
+
+export const runtime = "nodejs";
+
+/**
+ * Operations Console → Figures: the registry's own list of registered agents, pasted by the watch operations lead (Founder, 1 Dec 2026).
+ * One name per line. If a line carries more columns (a tab, as when two spreadsheet columns are pasted), only the first is taken:
+ * the list's e-mail addresses are never stored (rule 13: no contact lists).
+ */
+export async function POST(req: Request) {
+  const form = await req.formData();
+  const localeRaw = String(form.get("locale") ?? "");
+  const locale = isLocale(localeRaw) ? localeRaw : "en";
+  const session = await getSession();
+  if (!session) return go(req, `/${locale}/login`);
+  const roles = await staffRoles(session);
+  if (!roles.includes("watch_lead") && !roles.includes("system_admin")) return new NextResponse(null, { status: 404 });
+  const code = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
+  const back = `/${locale}/ops/figures`;
+  const names = [...new Set(String(form.get("names") ?? "").slice(0, 400_000).split(/\r?\n/)
+    .map((l) => (l.split("\t")[0] ?? "").replace(/\s+/g, " ").trim())
+    .filter((l) => l && !l.includes("@") && !/^(agent name|name|\u0627\u0633\u0645 \u0627\u0644\u0648\u0643\u064a\u0644)$/i.test(l)))].slice(0, 5000);
+  if (!code || names.length === 0) return go(req, back, { registry: code, error: "noNames" });
+  try {
+    await loadRegisteredAgents(session, code, names);
+    return go(req, back, { registry: code, saved: "list" });
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "ops.figures.registered", message: ((e as Error).message ?? "").slice(0, 200) }));
+    return go(req, back, { registry: code, error: "generic" });
+  }
+}

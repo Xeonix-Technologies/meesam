@@ -399,10 +399,13 @@ export async function addPastIssue(s: Session, sourceId: string, issueNo: string
 
 export interface FigureRegistry { code: string; marks: number }
 export interface FigureMonth { month: string; issues: number; national: number; international: number }
-export interface FigureAgent { name: string; marks: number; national: number; international: number; first: string; last: string }
+export interface FigureAgent { key: string; name: string; marks: number; national: number; international: number; first: string; last: string;
+  /** the name is on the registry's own list of registered agents (0131) */ registered: boolean;
+  /** marks per year of publication, e.g. { "2026": 41 } */ years: Record<string, number> }
+export interface RegisteredAgents { total: number; loaded_at: string | null; seen: number; unseen: string[] }
 export interface FigureCountry { country: string | null; marks: number }
 export interface FigurePart { part: string; notices: number }
-export interface Figures { months: FigureMonth[]; agents: FigureAgent[]; unnamed: number; agentNames: number; countries: FigureCountry[]; parts: FigurePart[]; waiting: number }
+export interface Figures { months: FigureMonth[]; agents: FigureAgent[]; unnamed: number; agentNames: number; countries: FigureCountry[]; parts: FigurePart[]; waiting: number; registered: RegisteredAgents }
 const DERIVE = sql`EXISTS (SELECT 1 FROM watch.reuse_register u WHERE u.registry_id = g.id AND u.may_derive IS TRUE)`;
 /** The registries whose published marks may be counted, with how many Meesam holds. */
 export const listFigureRegistries = () => read<FigureRegistry>(sql`
@@ -413,11 +416,14 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
   // an agent's name is counted as printed, whatever its spacing or letter case; the spelling shown is the one printed most often
   const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_country, m.verify_state, (m.extraction ->> 'part' = 'madrid') AS intl, NULLIF(lower(regexp_replace(btrim(m.agent_name), '\\s+', ' ', 'g')), '') AS agent_key
                       FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id WHERE g.code = ${code} AND ${DERIVE}`;
-  const [months, agents, counts, countries, parts] = await Promise.all([
+  // the registry's own list of registered agents (0131): a printed name is on it when the two fold to the same key
+  const listed = sql`SELECT a.name, a.name_key, a.loaded_at FROM watch.registered_agent a JOIN registry.registry g ON g.id = a.registry_id WHERE g.code = ${code}`;
+  const [months, agents, counts, countries, parts, perYear, reg] = await Promise.all([
     read<FigureMonth>(sql`SELECT to_char(x.publication_date, 'YYYY-MM') AS month, count(DISTINCT x.issue_id)::int AS issues,
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international
       FROM (${marks}) x GROUP BY 1 ORDER BY 1`),
-    read<FigureAgent>(sql`SELECT mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
+    read<Omit<FigureAgent, "years">>(sql`SELECT x.agent_key AS key, mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
+        (watch.fn_name_fold(x.agent_key) IN (SELECT l.name_key FROM (${listed}) l)) AS registered,
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international,
         min(x.publication_date)::text AS first, max(x.publication_date)::text AS last
       FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY x.agent_key ORDER BY count(*) DESC, 1 LIMIT ${top}::int`),
@@ -426,9 +432,22 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
     read<FigureCountry>(sql`SELECT x.applicant_country::text AS country, count(*)::int AS marks FROM (${marks}) x GROUP BY 1 ORDER BY count(*) DESC LIMIT 15`),
     read<FigurePart>(sql`SELECT t.part, count(*)::int AS notices FROM watch.published_notice t JOIN registry.registry g ON g.id = t.registry_id
       WHERE g.code = ${code} AND ${DERIVE} GROUP BY t.part ORDER BY count(*) DESC`),
+    read<{ key: string; y: string; c: number }>(sql`SELECT x.agent_key AS key, to_char(x.publication_date, 'YYYY') AS y, count(*)::int AS c FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY 1, 2`),
+    read<{ total: number; loaded_at: string | null; unseen: string[] | null }>(sql`
+      WITH k AS (SELECT DISTINCT watch.fn_name_fold(d.agent_key) AS k FROM (SELECT DISTINCT x.agent_key FROM (${marks}) x WHERE x.agent_key IS NOT NULL) d)
+      SELECT count(*)::int AS total, max(l.loaded_at)::text AS loaded_at,
+             array_agg(l.name ORDER BY l.name) FILTER (WHERE l.name_key NOT IN (SELECT k.k FROM k WHERE k.k IS NOT NULL)) AS unseen
+        FROM (${listed}) l`),
   ]);
-  return { months, agents, unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts };
+  const years = new Map<string, Record<string, number>>();
+  for (const r of perYear) { const o = years.get(r.key) ?? {}; o[r.y] = r.c; years.set(r.key, o); }
+  const total = reg[0]?.total ?? 0, unseen = reg[0]?.unseen ?? [];
+  return { months, agents: agents.map((a) => ({ ...a, years: years.get(a.key) ?? {} })), unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts,
+           registered: { total, loaded_at: reg[0]?.loaded_at ?? null, seen: total - unseen.length, unseen } };
 }
+
+/** The registry's list of registered agents is replaced by these names (the watch lead or a System Administrator; names only, never an e-mail address). */
+export const loadRegisteredAgents = (s: Session, code: string, names: string[]) => act(s, sql`SELECT watch.fn_registered_agents_load(${code}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(names)}::jsonb)))`);
 
 // ---- One number, wherever Meesam holds it (Founder, 30 Nov 2026: "I have one of my marks in publication 353, I couldn't see it
 // when I entered the application number"). A staff view for the cause: was the number read, in which issue, and is it verified?

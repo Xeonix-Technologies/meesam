@@ -1907,3 +1907,20 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   product's styles at 1440, 1280, 1024, 820 and 390 px: at each width the page and both tables are exactly as wide
   as the screen. With the first pass of 30 Nov, no table drawn by the shared styles scrolls sideways.
 
+## 1 Dec 2026 — Figures: the ministry's list of registered agents, a column per year, and what "5000" was
+
+- **Founder:** "attached excel file I received from MoET for all registered agencies, link it to the Agents, by marks
+  published, and put a coloured star in front of the name to show that they are agent." This rules on the use of the
+  ministry's list (held back until now): on the staff's Figures page only. Built (migration 0131): the lead pastes the
+  names in "Registered agents (the registry's own list)"; a printed agent name on the list carries a star, a tick box
+  shows the registered agents only, and the panel says how many of the list appear in the bulletins and which do
+  not. Names only: the file's e-mail column is not stored and the file is not in the repository. The file has 308
+  rows, 292 different names after folding (16 names are written more than once).
+- **Founder:** "Create a separate column for each year, and I will upload older years." The agents table has one
+  column per year of publication held; a column appears when an issue of that year is loaded.
+- **Founder:** "what is the 5000 refer to?" It was the ceiling of the list, not a count of agents: the page shows the
+  first 5,000 names and more are printed. The title now says "the first 5,000 of N names".
+- `RULING NEEDED:` the International (Madrid) column: keep it (advised: yes, see the reply of 1 Dec) or drop it.
+- `RULING NEEDED:` more than 5,000 different names are printed as "agent" in the UAE bulletins against 308 on the
+  ministry's list. Should the list show registered agents first, or only them by default?
+

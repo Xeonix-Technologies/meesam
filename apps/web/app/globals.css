@@ -600,4 +600,4 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .ops-table .ms-table td.ops-wraps { min-width: 0; }
 .la__cols .ops-table .ms-table td.ops-wraps { min-width: min(140px, 14vw); }
 .ops-table .ms-table td code, .ops-table .ms-table td .mono { overflow-wrap: anywhere; }
-
+.fig-star { color: #b7791f; font-size: 1.05em; }

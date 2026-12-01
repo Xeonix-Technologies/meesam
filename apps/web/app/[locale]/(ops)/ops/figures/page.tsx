@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
  * by kind. For Meesam's own use: staff only, counted only where the re-use register allows deriving, never a contact
  * list and never shown to an account (rule 13).
  */
-export default async function OpsFiguresPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string }> }) {
+export default async function OpsFiguresPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string; saved?: string; error?: string }> }) {
   const { locale } = await params;
-  const { registry } = await searchParams;
+  const { registry, saved, error } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const registries = await listFigureRegistries();
@@ -77,12 +77,35 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
               </Table>
             </Panel>
           </div>
-          <Panel title={`${t("ops.figures.agents")} · ${f.agents.length}`} sub={t("ops.figures.agentsSub")}>
+          {/* the registry's own list of registered agents (Founder, 1 Dec 2026): names only, pasted by the lead; its names get a star below */}
+          <Panel title={t("ops.figures.registered.title")} sub={t("ops.figures.registered.sub")}>
+            {saved === "list" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.registered.saved")}</div></div> : null}
+            {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.figures.registered.errors.${error === "noNames" ? "noNames" : "generic"}`)}</div></div> : null}
+            {f.registered.total > 0 ? (
+              <>
+                <p><span className="fig-star" aria-hidden="true">★</span> {t("ops.figures.registered.state", { total: n(f.registered.total), seen: n(f.registered.seen), unseen: n(f.registered.unseen.length), date: f.registered.loaded_at ? formatDate(f.registered.loaded_at.slice(0, 10), locale) : "—" })}</p>
+                {f.registered.unseen.length > 0 ? <details><summary className="ms-cap">{t("ops.figures.registered.unseen", { n: n(f.registered.unseen.length) })}</summary><p className="ms-cap" dir="auto">{f.registered.unseen.join(" · ")}</p></details> : null}
+              </>
+            ) : <p className="ms-sub">{t("ops.figures.registered.none")}</p>}
+            <details style={{ marginBlockStart: 10 }}>
+              <summary className="ms-cap">{t(f.registered.total > 0 ? "ops.figures.registered.replace" : "ops.figures.registered.load")}</summary>
+              <form method="post" action="/api/ops/figures">
+                <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code ?? ""} />
+                <label className="ms-field"><span className="ms-field__l">{t("ops.figures.registered.names")}</span>
+                  <textarea className="ms-input grow-text" name="names" rows={6} dir="auto" required /></label>
+                <p className="ms-cap">{t("ops.figures.registered.hint")}</p>
+                <button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.registered.save")}</button>
+              </form>
+            </details>
+          </Panel>
+          <Panel title={`${t("ops.figures.agents")} · ${f.agents.length < f.agentNames ? t("ops.figures.shownOf", { n: n(f.agents.length), of: n(f.agentNames) }) : n(f.agents.length)}`} sub={t("ops.figures.agentsSub")}>
             <AgentFigures
               rows={f.agents.map((x, i) => ({ rank: i + 1, name: x.name, marks: n(x.marks), share: pct(x.marks, total), national: n(x.national), international: n(x.international),
-                                              seen: `${formatDate(x.first, locale)} – ${formatDate(x.last, locale)}` }))}
+                                              seen: `${formatDate(x.first, locale)} – ${formatDate(x.last, locale)}`, registered: x.registered,
+                                              years: years.map((y) => (x.years[y.year] ? n(x.years[y.year]!) : "")) }))}
               labels={{ search: t("ops.figures.search"), found: t("ops.figures.found", { n: "{n}", of: "{of}" }), none: t("ops.figures.noMatch"),
-                        head: ["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.seen")] }} />
+                        star: t("ops.figures.registered.star"), onlyStar: t("ops.figures.registered.only"),
+                        head: ["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), ...years.map((y) => y.year), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.seen")] }} />
           </Panel>
           <p className="ms-cap">{t("ops.figures.rule")}</p>
         </>

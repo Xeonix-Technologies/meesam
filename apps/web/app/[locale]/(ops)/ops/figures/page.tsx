@@ -126,7 +126,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
               labels={{ search: t("ops.figures.search"), found: t("ops.figures.found", { n: "{n}", of: "{of}" }), none: t("ops.figures.noMatch"),
                         star: t("ops.figures.registered.star"), onlyStar: t("ops.figures.registered.only"),
                         agents: t("ops.figures.kinds.agents"), owners: t("ops.figures.kinds.owners"), ownersNote: t("ops.figures.kinds.ownersNote"), toOwners: t("ops.figures.kinds.toOwners"), toAgents: t("ops.figures.kinds.toAgents"),
-                        placed: t("ops.figures.kinds.placed"), show: t("ops.figures.kinds.show"), hide: t("ops.figures.kinds.hide"), bandSum: t("ops.figures.kinds.bandSum", { names: "{names}", marks: "{marks}" }),
+                        placed: t("ops.figures.kinds.placed"), show: t("ops.figures.kinds.show"), hide: t("ops.figures.kinds.hide"), bandSum: t("ops.figures.kinds.bandSum", { names: "{names}", marks: "{marks}" }), allBands: t("ops.figures.kinds.allBands"),
                         bands: [t("ops.figures.kinds.bands.b100"), t("ops.figures.kinds.bands.b50"), t("ops.figures.kinds.bands.b10"), t("ops.figures.kinds.bands.b2"), t("ops.figures.kinds.bands.b1")],
                         head: ["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), ...years.map((y) => y.year), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.seen")] }} />
           </Panel>

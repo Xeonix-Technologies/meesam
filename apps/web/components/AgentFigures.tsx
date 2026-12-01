@@ -11,7 +11,7 @@ export interface AgentFigureRow { rank: number; name: string; marks: string; sha
   /** agent or owner: sorted by Meesam, or placed by a person */ kind: "agent" | "owner"; placed: boolean }
 export interface AgentFigureLabels { search: string; found: string; none: string; head: string[]; star: string; onlyStar: string;
   agents: string; owners: string; ownersNote: string; toOwners: string; toAgents: string; placed: string; show: string; hide: string;
-  /** one label for each band, in the order of BANDS */ bands: string[]; bandSum: string }
+  /** one label for each band, in the order of BANDS */ bands: string[]; bandSum: string; allBands: string }
 
 /** The groups by number of marks (Founder, 1 Dec 2026): 100 and more, 50 to 99, 10 to 49, 2 to 9, and 1. The lower bound of each. */
 const BANDS = [100, 50, 10, 2, 1];
@@ -31,13 +31,17 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
   const [only, setOnly] = useState(false);
   const [tab, setTab] = useState<"agent" | "owner">(start);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  /** the group of marks shown: every group, or one of BANDS by its place */
+  const [band, setBand] = useState<number | null>(null);
   const folded = useMemo(() => rows.map((r) => fold(r.name)), [rows]);
   const want = fold(q);
   const inTab = rows.filter((r) => r.kind === tab);
   const shown = rows.filter((r, i) => r.kind === tab && (!want || folded[i]!.includes(want)) && (!only || r.registered));
   const anyStar = inTab.some((r) => r.registered);
   const count = (k: "agent" | "owner") => rows.reduce((a, r) => a + (r.kind === k ? 1 : 0), 0);
-  const groups = BANDS.map((_, b) => shown.filter((r) => bandOf(r.count) === b));
+  const groups = BANDS.map((_, b) => (band === null || band === b ? shown.filter((r) => bandOf(r.count) === b) : []));
+  const inBand = groups.reduce((a, g) => a + g.length, 0);
+  const sizes = BANDS.map((_, b) => shown.reduce((a, r) => a + (bandOf(r.count) === b ? 1 : 0), 0));
   const nf = new Intl.NumberFormat(locale);
   const cols = labels.head.length + (canMove ? 1 : 0);
   return (
@@ -55,8 +59,15 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
         <input className="ms-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} dir="auto" />
       </label>
       {anyStar ? <label className="ms-row" style={{ gap: 6, alignItems: "center" }}><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /><span><span className="fig-star" aria-hidden="true">★</span> {labels.onlyStar}</span></label> : null}
-      <p className="ms-cap" role="status">{labels.found.replace("{n}", nf.format(shown.length)).replace("{of}", nf.format(inTab.length))}</p>
-      {shown.length === 0 ? <p className="ms-sub">{labels.none}</p> : (
+      <p className="ms-cap" role="status">{labels.found.replace("{n}", nf.format(inBand)).replace("{of}", nf.format(inTab.length))}</p>
+      {/* one tab for each group by number of marks, right above the table (Founder, 1 Dec 2026) */}
+      <div className="ms-row" role="tablist" style={{ marginBlockEnd: 8 }}>
+        <button type="button" role="tab" aria-selected={band === null} className={band === null ? "ms-btn ms-btn--sm" : "ms-btn ms-btn--sm ms-btn--quiet"} onClick={() => setBand(null)}>{labels.allBands} · {nf.format(shown.length)}</button>
+        {BANDS.map((_, b) => (
+          <button key={b} type="button" role="tab" aria-selected={band === b} className={band === b ? "ms-btn ms-btn--sm" : "ms-btn ms-btn--sm ms-btn--quiet"} onClick={() => setBand(b)}>{labels.bands[b]} · {nf.format(sizes[b] ?? 0)}</button>
+        ))}
+      </div>
+      {inBand === 0 ? <p className="ms-sub">{labels.none}</p> : (
         <form method="post" action="/api/ops/figures">
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={registry} />
           <input type="hidden" name="to" value={tab === "agent" ? "owner" : "agent"} /><input type="hidden" name="list" value={tab} />
@@ -64,7 +75,7 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
             {groups.map((g, b) => {
               if (g.length === 0) return null;
               const key = `${tab}:${b}`;
-              const isOpen = want !== "" || (open[key] ?? g.length <= FOLD_OVER);
+              const isOpen = band !== null || want !== "" || (open[key] ?? g.length <= FOLD_OVER);   // a group chosen by its tab is always open
               return (
                 <tbody key={key}>
                   <tr className="fig-band"><th colSpan={cols} scope="colgroup">

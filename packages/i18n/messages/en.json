@@ -2857,7 +2857,8 @@
           "b10": "10 to 49 marks",
           "b2": "2 to 9 marks",
           "b1": "1 mark"
-        }
+        },
+        "allBands": "All"
       }
     }
   },

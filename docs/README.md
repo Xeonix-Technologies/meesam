@@ -1899,3 +1899,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
   nothing by wording. Should the reviewer be asked to type the wording of picture-only international marks, or do
   they wait for picture comparison?
 
+## 1 Dec 2026 — Pages, second pass: the Operations Console and System Admin tables
+
+- Founder: "Finish task 2, Operations Console tables." Their cells no longer stay on one line: text wraps at word
+  boundaries, numbers, flags and buttons stay whole, and a cell of long unbroken text (file names) may break
+  anywhere. Checked by rendering two sample console tables (the Verify marks list and a file log) with the
+  product's styles at 1440, 1280, 1024, 820 and 390 px: at each width the page and both tables are exactly as wide
+  as the screen. With the first pass of 30 Nov, no table drawn by the shared styles scrolls sideways.
+

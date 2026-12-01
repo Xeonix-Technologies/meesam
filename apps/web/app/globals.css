@@ -590,3 +590,14 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 /* Verify marks: the line under the alert count wraps inside its column instead of running under the row's buttons */
 .ops-table .ms-table td.vq__alerts .ms-cap, .ops-table .ms-table td.vq__issue .ms-cap { white-space: normal; overflow-wrap: anywhere; }
 
+/* ---- Pages (ruling 29 Nov 2026), second pass, 1 Dec 2026: the Operations Console and System Admin tables do not scroll sideways either.
+   Their cells used to stay on one line; now text wraps at word boundaries, and only what must stay whole does (numbers, flags, buttons).
+   A cell that holds long unbroken text (file names, keys) is marked ops-wraps / ops-detail and may break anywhere. */
+.ops-table .ms-table td { white-space: normal; overflow-wrap: break-word; }
+.ops-table .ms-table td.num, .ops-table .ms-table td .num, .ops-table .ms-table td .flag, .ops-table .ms-table td .ms-btn { white-space: nowrap; }
+.ops-table .ms-table td .ms-cap { white-space: normal; }
+.ops-table .ms-table td.ops-detail, .ops-table .ms-table td.ops-wraps { min-width: min(240px, 22vw); overflow-wrap: anywhere; }
+.ops-table .ms-table td.ops-wraps { min-width: 0; }
+.la__cols .ops-table .ms-table td.ops-wraps { min-width: min(140px, 14vw); }
+.ops-table .ms-table td code, .ops-table .ms-table td .mono { overflow-wrap: anywhere; }
+

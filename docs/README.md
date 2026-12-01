@@ -1961,3 +1961,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - What is already stored still holds the wrong letters until its issue is read again (a second reading corrects the stored marks in place).
 - `RULING NEEDED:` whether Meesam reads every UAE issue again by rules in the background (no AI, no cost), or the lead does it issue by issue.
 
+### 1 Dec 2026: a group of near names split and merged in one step; the publication behind a name
+
+- Founder: "2 are same and one is different, how should I split and merge at the same time?" and "it will be easier for me if I can go back and review the publication".
+- Built: on the "Nearly the same name" tab every name has a tick; with "Same office" the ticked names are counted together and an unticked name is kept apart from them. Each name (there and on the Figures table) opens "Marks printed under one name": the marks the registry printed under it, each with the page of the publication (cut from the registry's own file, as on Verify marks). Staff only, one exact name, never a search.
+- `RULING NEEDED:` the two other tabs (same letters; company words) still decide a group as a whole.
+

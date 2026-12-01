@@ -2837,7 +2837,10 @@
           "saved": "Done: {n} names are now counted on one line.",
           "missing": "Not saved. One of the names is not printed in any bulletin held: copy each name from the agents table exactly as it is shown.",
           "few": "Not saved. Give at least two different names, one per line."
-        }
+        },
+        "tick": "Part of the same office",
+        "tickNote": "Every name in a group starts ticked. If one name in a group is another office, take its tick off, then choose \"Same office\": the ticked names are counted together and the other one is kept apart from them.",
+        "seeMarks": "see its marks"
       },
       "kinds": {
         "agents": "Agents",
@@ -2859,6 +2862,22 @@
           "b1": "1 mark"
         },
         "allBands": "All"
+      },
+      "marksOf": {
+        "title": "Marks printed under one name",
+        "sub": "What the registry printed, with the page of the publication. For staff, to check a name before deciding; one exact name, never a search.",
+        "count": "{n} marks shown (the latest 80 at most)",
+        "list": "Its marks, the latest first",
+        "none": "No mark is held under this name.",
+        "see": "See the page",
+        "page": "Page {n} of the file",
+        "head": {
+          "issue": "Issue",
+          "number": "Number",
+          "mark": "Mark",
+          "applicant": "Applicant",
+          "agent": "Agent as printed"
+        }
       }
     }
   },

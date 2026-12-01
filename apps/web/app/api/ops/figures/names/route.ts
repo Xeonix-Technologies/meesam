@@ -48,11 +48,18 @@ export async function POST(req: Request) {
       for (let i = 0; i < count; i++) {
         const d = String(form.get(`d${i}`) ?? ""), names = list(form.get(`n${i}`)), cores = list(form.get(`c${i}`));
         if (d === "same" && names.length > 1) {
+          // the ticked names are one office; a name whose tick was taken off is another one, kept apart from each ticked name
+          const on = names.map((_, k) => form.get(`p${i}_${k}`) !== null);
+          const same = names.filter((_, k) => on[k]);
+          if (same.length < 2) continue;
           // a cluster whose names are already on one line is refused by the database as "not two names": nothing to do
-          try { done += await joinAgentNames(session, code, names); } catch (e) { if ((e as Error & { cause?: { code?: string } }).cause?.code !== "22023") throw e; }
+          try { done += await joinAgentNames(session, code, same); } catch (e) { if ((e as Error & { cause?: { code?: string } }).cause?.code !== "22023") throw e; }
+          const inCores = new Set(cores.filter((_, k) => on[k])), pairs: [string, string][] = [];
+          cores.forEach((c, k) => { if (!on[k] && c && !inCores.has(c)) for (const s of inCores) if (s) pairs.push([c, s]); });
+          if (pairs.length > 0 && cores.length === names.length) { await keepNamesApart(session, code, pairs.slice(0, 2000)); done += names.length - same.length; }
         } else if (d === "apart" && cores.length > 1) {
           const pairs: [string, string][] = [];
-          for (let x = 0; x < cores.length; x++) for (let y = x + 1; y < cores.length; y++) pairs.push([cores[x]!, cores[y]!]);
+          for (let x = 0; x < cores.length; x++) for (let y = x + 1; y < cores.length; y++) if (cores[x] !== cores[y]) pairs.push([cores[x]!, cores[y]!]);
           await keepNamesApart(session, code, pairs.slice(0, 2000));
           done += cores.length;
         }

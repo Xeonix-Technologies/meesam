@@ -11,7 +11,7 @@ export interface AgentFigureRow { rank: number; name: string; marks: string; sha
   /** agent or owner: sorted by Meesam, or placed by a person */ kind: "agent" | "owner"; placed: boolean }
 export interface AgentFigureLabels { search: string; found: string; none: string; head: string[]; star: string; onlyStar: string;
   agents: string; owners: string; ownersNote: string; toOwners: string; toAgents: string; placed: string; show: string; hide: string;
-  /** one label for each band, in the order of BANDS */ bands: string[]; bandSum: string; allBands: string }
+  /** one label for each band, in the order of BANDS */ bands: string[]; bandSum: string; allBands: string; seeMarks: string }
 
 /** The groups by number of marks (Founder, 1 Dec 2026): 100 and more, 50 to 99, 10 to 49, 2 to 9, and 1. The lower bound of each. */
 const BANDS = [100, 50, 10, 2, 1];
@@ -27,6 +27,7 @@ const FOLD_OVER = 150;
 const fold = (v: string) => v.toLowerCase().normalize("NFKD").replace(/[\u064B-\u0655\u0640]/g, "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647").replace(/\s+/g, " ").trim();
 
 export function AgentFigures({ rows, labels, locale, registry, canMove, start }: { rows: AgentFigureRow[]; labels: AgentFigureLabels; locale: string; registry: string; canMove: boolean; start: "agent" | "owner" }) {
+  const marksOf = (id: string) => `/${locale}/ops/figures/marks?registry=${registry}&key=${encodeURIComponent(id)}`;
   const [q, setQ] = useState("");
   const [only, setOnly] = useState(false);
   const [tab, setTab] = useState<"agent" | "owner">(start);
@@ -84,7 +85,7 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
                     </button>
                   </th></tr>
                   {isOpen ? g.map((a) => (
-                    <tr key={a.id}><td className="num">{a.rank}</td><td>{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <bdi>{a.name}</bdi>
+                    <tr key={a.id}><td className="num">{a.rank}</td><td>{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
                       {a.spellings || a.placed ? <div className="ms-cap">{[a.spellings, a.placed ? labels.placed : ""].filter(Boolean).join(" · ")}</div> : null}</td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
                       {a.years.map((y, k) => <td key={k} className="num">{y}</td>)}
                       <td className="num">{a.national}</td><td className="num">{a.international}</td><td className="ms-cap">{a.seen}</td>

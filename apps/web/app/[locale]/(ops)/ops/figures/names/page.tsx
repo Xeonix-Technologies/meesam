@@ -32,8 +32,9 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
   const level: "spelling" | "wording" | "near" = asked === "near" || asked === "wording" || asked === "spelling" ? asked : spelling.length > 0 ? "spelling" : wording.length > 0 ? "wording" : "near";
   // the near names are worked out only when their tab is open: every name of the registry is compared
   const near = level === "near" ? await listNearNames(session, code) : [];
-  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, names: c.names.map((x) => ({ ...x, decided: false })), cores: c.cores }))
-    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, cores: [] as string[] }));
+  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, names: c.names.map((x) => ({ ...x, decided: false })) }))
+    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, names: g.names.map((x) => ({ ...x, core: "" })) }));
+  const marksOf = (name: string) => `/${locale}/ops/figures/marks?registry=${code}&name=${encodeURIComponent(name)}`;
   const shown = groups.slice(0, PAGE);
   const back = `/${locale}/ops/figures?registry=${code}`;
   return (
@@ -51,6 +52,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
       {joined !== undefined ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.names.join.saved", { n: n(Number(joined) || 0) })}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(error === "joinMissing" ? "ops.figures.names.join.missing" : error === "joinFew" ? "ops.figures.names.join.few" : "ops.figures.names.error")}</div></div> : null}
       <Panel title={t(`ops.figures.names.levels.${level}.title`)} sub={t(`ops.figures.names.levels.${level}.sub`)}>
+        {level === "near" && shown.length > 0 ? <p className="ms-cap">{t("ops.figures.names.tickNote")}</p> : null}
         {shown.length === 0 ? <p className="ms-sub">{t("ops.figures.names.noneLeft")}</p> : (
           <form method="post" action="/api/ops/figures/names">
             <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code} /><input type="hidden" name="level" value={level} />
@@ -60,7 +62,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                 <tr key={g.key || i}>
                   <td>
                     {level === "near"
-                      ? <><input type="hidden" name={`n${i}`} value={JSON.stringify(g.names.map((x) => x.name))} /><input type="hidden" name={`c${i}`} value={JSON.stringify(g.cores)} /></>
+                      ? <><input type="hidden" name={`n${i}`} value={JSON.stringify(g.names.map((x) => x.name))} /><input type="hidden" name={`c${i}`} value={JSON.stringify(g.names.map((x) => x.core))} /></>
                       : <input type="hidden" name={`k${i}`} value={g.key} />}
                     {/* spelling groups are the same letters, so "same" is offered first; a wording group is left for the person to judge */}
                     <select className="ms-input" name={`d${i}`} id={`d${i}`} defaultValue={level === "spelling" ? "same" : "later"} aria-label={t("ops.figures.names.head.decision")}>
@@ -70,7 +72,11 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                     </select>
                   </td>
                   <td>{g.names.map((x, k) => (
-                    <div key={k}><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}</span></div>
+                    <div key={k} className="ms-row" style={{ gap: 6, alignItems: "baseline" }}>
+                      {/* a cluster of near names can hold one that is another office: a name whose tick is taken off is left out of "same office" and kept apart from the others */}
+                      {level === "near" ? <input type="checkbox" name={`p${i}_${k}`} id={`p${i}_${k}`} value="1" defaultChecked aria-label={t("ops.figures.names.tick")} /> : null}
+                      <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""} · <a href={marksOf(x.name)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span></span>
+                    </div>
                   ))}</td>
                   <td className="num"><b>{n(g.marks)}</b></td>
                 </tr>

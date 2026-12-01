@@ -9,7 +9,7 @@
  * A cluster is only ever a proposal: a person decides (rule 13; nothing is merged by itself).
  */
 export interface NearName { agent_key: string; name: string; marks: number; counts_as: string; fold: string }
-export interface NearCluster { cores: string[]; marks: number; names: { name: string; marks: number }[] }
+export interface NearCluster { cores: string[]; marks: number; names: { name: string; marks: number; /** the name without its company words: what a "different" decision is kept by */ core: string }[] }
 
 const SEP = "\u0001";
 export const pairKey = (a: string, b: string) => (a < b ? a + SEP + b : b + SEP + a);
@@ -59,10 +59,10 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
   cores.forEach((c, i) => { const r = find(i); const g = groups.get(r) ?? []; g.push(c); groups.set(r, g); });
   const out: NearCluster[] = [];
   for (const g of groups.values()) {
-    const members = g.flatMap((c) => byCore.get(c)!.rows);
+    const members = g.flatMap((c) => byCore.get(c)!.rows.map((r) => ({ ...r, core: c })));
     if (new Set(members.map((m) => m.counts_as)).size < 2) continue;   // already counted on one line, or a single name
     members.sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name));
-    out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: members.map((m) => ({ name: m.name, marks: m.marks })) });
+    out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: members.map((m) => ({ name: m.name, marks: m.marks, core: m.core })) });
   }
   return out.sort((a, b) => b.marks - a.marks || (a.names[0]?.name ?? "").localeCompare(b.names[0]?.name ?? ""));
 }

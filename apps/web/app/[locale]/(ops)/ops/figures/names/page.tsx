@@ -15,9 +15,9 @@ const PAGE = 100;
  * Administrator chooses for each: the same office, different, or later. Spelling groups come first; the wording
  * groups follow when no spelling group is left. Nothing is counted together without a decision made here.
  */
-export default async function OpsFigureNamesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string; level?: string; saved?: string; error?: string }> }) {
+export default async function OpsFigureNamesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string; level?: string; saved?: string; joined?: string; error?: string }> }) {
   const { locale } = await params;
-  const { registry, level: asked, saved, error } = await searchParams;
+  const { registry, level: asked, saved, joined, error } = await searchParams;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   const roles = session ? await staffRoles(session) : [];
@@ -44,7 +44,8 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
         <Link href={back} className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.names.back")}</Link>
       </div>
       {saved !== undefined ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{Number(saved) > 0 ? t("ops.figures.names.saved", { n: n(Number(saved)) }) : t("ops.figures.names.savedNone")}</div></div> : null}
-      {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("ops.figures.names.error")}</div></div> : null}
+      {joined !== undefined ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.names.join.saved", { n: n(Number(joined) || 0) })}</div></div> : null}
+      {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(error === "joinMissing" ? "ops.figures.names.join.missing" : error === "joinFew" ? "ops.figures.names.join.few" : "ops.figures.names.error")}</div></div> : null}
       <Panel title={t(`ops.figures.names.levels.${level}.title`)} sub={t(`ops.figures.names.levels.${level}.sub`)}>
         {shown.length === 0 ? <p className="ms-sub">{t("ops.figures.names.noneLeft")}</p> : (
           <form method="post" action="/api/ops/figures/names">
@@ -73,6 +74,15 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
             <button type="submit" className="ms-btn" style={{ marginBlockStart: 12 }}>{t("ops.figures.names.save")}</button>
           </form>
         )}
+      </Panel>
+      {/* names that are one office although a real word differs: Meesam cannot propose these, so the person names them (0134) */}
+      <Panel title={t("ops.figures.names.join.title")} sub={t("ops.figures.names.join.sub")}>
+        <form method="post" action="/api/ops/figures/names">
+          <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code} /><input type="hidden" name="level" value={level} />
+          <label className="ms-field"><span className="ms-field__l">{t("ops.figures.names.join.names")}</span>
+            <textarea className="ms-input grow-text" name="names" id="join-names" rows={3} dir="auto" required /></label>
+          <button type="submit" name="action" value="join" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.names.join.do")}</button>
+        </form>
       </Panel>
       <p className="ms-cap">{t("ops.figures.rule")}</p>
     </>

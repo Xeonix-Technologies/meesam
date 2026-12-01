@@ -2795,7 +2795,7 @@
       "names": {
         "title": "Names printed in more than one way",
         "sub": "Meesam proposes, you decide. Nothing is counted together until you approve it, and the names stay as printed on every mark.",
-        "state": "{spelling} groups differ only in dots, spaces or letter forms. {wording} groups differ only in company words such as \"LLC\" or \"شركة\".",
+        "state": "{spelling} groups differ only in dots, spaces or letter forms. {wording} groups differ only in company words such as \"LLC\" or \"شركة\". You can also name names you know are one office.",
         "review": "Review and decide",
         "spellings": "{n} spellings counted together",
         "levels": {
@@ -2824,7 +2824,16 @@
         "savedNone": "Nothing was changed.",
         "noneLeft": "Nothing waits for a decision.",
         "back": "Back to Figures",
-        "error": "Not saved. Press Save again; if it repeats, tell the developer."
+        "error": "Not saved. Press Save again; if it repeats, tell the developer.",
+        "join": {
+          "title": "Names you know are one office",
+          "sub": "For names Meesam cannot propose because a real word differs. They are counted on one line from now on; the names stay as printed on every mark.",
+          "names": "The names as printed, one per line",
+          "do": "Count these names together",
+          "saved": "Done: {n} names are now counted on one line.",
+          "missing": "Not saved. One of the names is not printed in any bulletin held: copy each name from the agents table exactly as it is shown.",
+          "few": "Not saved. Give at least two different names, one per line."
+        }
       }
     }
   },

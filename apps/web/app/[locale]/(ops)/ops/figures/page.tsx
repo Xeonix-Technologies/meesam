@@ -108,7 +108,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
               </form>
             </details>
           </Panel>
-          {decides && bySpelling.length + byWording.length > 0 ? (
+          {decides ? (
             <Panel title={t("ops.figures.names.title")} sub={t("ops.figures.names.sub")}>
               <p>{t("ops.figures.names.state", { spelling: n(bySpelling.length), wording: n(byWording.length) })}</p>
               <Link href={`/${locale}/ops/figures/names?registry=${code}`} className="ms-btn ms-btn--sm">{t("ops.figures.names.review")}</Link>

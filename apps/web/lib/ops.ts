@@ -476,6 +476,10 @@ export async function listNameGroups(s: Session, code: string, level: NameLevel)
 export const decideNameGroups = async (s: Session, code: string, level: NameLevel, same: string[], apart: string[]) => (await readAs<{ n: number }>(s, sql`
   SELECT watch.fn_agent_names_decide(${code}, ${level}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(same)}::jsonb)), ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(apart)}::jsonb))) AS n`))[0]?.n ?? 0;
 
+/** Names a person knows to be one office, as printed (0134): counted on one line from now on. Returns how many names are on that line's group. */
+export const joinAgentNames = async (s: Session, code: string, names: string[]) => (await readAs<{ n: number }>(s, sql`
+  SELECT watch.fn_agent_names_join(${code}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(names)}::jsonb))) AS n`))[0]?.n ?? 0;
+
 /** The registry's list of registered agents is replaced by these names (the watch lead or a System Administrator; names only, never an e-mail address). */
 export const loadRegisteredAgents = (s: Session, code: string, names: string[]) => act(s, sql`SELECT watch.fn_registered_agents_load(${code}, ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(names)}::jsonb)))`);
 

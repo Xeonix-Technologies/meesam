@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { decideNameGroups } from "@/lib/ops";
+import { decideNameGroups, joinAgentNames } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -23,6 +23,21 @@ export async function POST(req: Request) {
   const code = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
   const level = String(form.get("level") ?? "") === "wording" ? "wording" : "spelling";
   const back = `/${locale}/ops/figures/names`;
+  if (String(form.get("action") ?? "") === "join") {
+    // names the person knows to be one office, one per line, as printed (migration 0134)
+    const names = [...new Set(String(form.get("names") ?? "").slice(0, 20_000).split(/\r?\n/).map((l) => l.replace(/^[\s*•·-]+/, "").replace(/\s+/g, " ").trim()).filter(Boolean))].slice(0, 40);
+    if (names.length < 2) return go(req, back, { registry: code, level, error: "joinFew" });
+    try {
+      const n = await joinAgentNames(session, code, names);
+      return go(req, back, { registry: code, level, joined: String(n) });
+    } catch (e) {
+      const c = (e as Error & { cause?: { code?: string; message?: string } }).cause;
+      if (c?.code === "P0002") return go(req, back, { registry: code, level, error: "joinMissing" });
+      if (c?.code === "22023") return go(req, back, { registry: code, level, error: "joinFew" });
+      console.error(JSON.stringify({ level: "error", at: "ops.figures.names.join", message: (c?.message ?? (e as Error).message ?? "").slice(0, 200) }));
+      return go(req, back, { registry: code, level, error: "generic" });
+    }
+  }
   const count = Math.min(200, Math.max(0, Number(form.get("count") ?? 0) || 0));
   const same: string[] = [], apart: string[] = [];
   for (let i = 0; i < count; i++) {

@@ -2885,6 +2885,11 @@
           "agent": "Agent as printed"
         }
       }
+    },
+    "failed": {
+      "title": "This page could not be shown",
+      "body": "Nothing was lost or changed. Send a screenshot of this box to the developer: the line below says what failed.",
+      "again": "Try again"
     }
   },
   "alerts": {

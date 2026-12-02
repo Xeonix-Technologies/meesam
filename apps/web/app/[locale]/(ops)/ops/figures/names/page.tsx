@@ -85,7 +85,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                       <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}{x.box ? ` · ${t("ops.figures.names.box", { n: x.box })}` : ""} · <a href={marksOf(x.name)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span></span>
                     </div>
                   ))}</td>
-                  <td className="num"><b>{n(g.marks)}</b>{g.shared.map((k) => <div key={k}><span className="flag flag-green">{t(`ops.figures.names.same.${k}`)}</span></div>)}</td>
+                  <td className="num"><b>{n(g.marks)}</b>{g.shared.map((k) => <div key={k}><span className="flag flag-green">{t(`ops.figures.names.shares.${k}`)}</span></div>)}</td>
                 </tr>
               ))}
             </Table>

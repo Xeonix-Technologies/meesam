@@ -2817,12 +2817,7 @@
           "names": "Names as printed",
           "marks": "Marks"
         },
-        "same": {
-          "box": "same P.O. box",
-          "phone": "same telephone",
-          "email": "same e-mail",
-          "address": "same address"
-        },
+        "same": "Same office: count together",
         "apart": "Different: keep apart",
         "later": "Decide later",
         "decided": "already decided",
@@ -2847,7 +2842,13 @@
         "tickNote": "Every name in a group starts ticked. If one name in a group is another office, take its tick off, then choose \"Same office\": the ticked names are counted together and the other one is kept apart from them.",
         "seeMarks": "see its marks",
         "box": "P.O. Box {n}",
-        "nearFailed": "The near names could not be worked out just now. Refresh the page; if it repeats, tell the developer."
+        "nearFailed": "The near names could not be worked out just now. Refresh the page; if it repeats, tell the developer.",
+        "shares": {
+          "box": "same P.O. box",
+          "phone": "same telephone",
+          "email": "same e-mail",
+          "address": "same address"
+        }
       },
       "kinds": {
         "agents": "Agents",

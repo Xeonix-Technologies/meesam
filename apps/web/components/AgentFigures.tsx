@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-export interface AgentFigureRow { rank: number; name: string; marks: string; share: string; national: string; international: string; seen: string;
+export interface AgentFigureRow { rank: number; name: string; marks: string; share: string;  seen: string;
   /** on the registry's own list of registered agents: shown with a star */ registered: boolean;
   /** marks per year, in the order of the year columns */ years: string[];
   /** said under the name when more than one printed spelling is counted on the line */ spellings?: string;
@@ -72,7 +72,7 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
         <form method="post" action="/api/ops/figures">
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={registry} />
           <input type="hidden" name="to" value={tab === "agent" ? "owner" : "agent"} /><input type="hidden" name="list" value={tab} />
-          <div className="ms-table-wrap"><table className="ms-table"><thead><tr>{labels.head.map((h, i) => <th key={i}>{h}</th>)}{canMove ? <th /> : null}</tr></thead>
+          <div className="ms-table-wrap"><table className="ms-table fig-names"><thead><tr>{labels.head.map((h, i) => <th key={i} className={i === 1 ? "fig-names__n" : undefined}>{h}</th>)}{canMove ? <th /> : null}</tr></thead>
             {groups.map((g, b) => {
               if (g.length === 0) return null;
               const key = `${tab}:${b}`;
@@ -85,10 +85,10 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
                     </button>
                   </th></tr>
                   {isOpen ? g.map((a) => (
-                    <tr key={a.id}><td className="num">{a.rank}</td><td>{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
+                    <tr key={a.id}><td className="num">{a.rank}</td><td className="fig-names__n">{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
                       {a.spellings || a.placed ? <div className="ms-cap">{[a.spellings, a.placed ? labels.placed : ""].filter(Boolean).join(" · ")}</div> : null}</td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
                       {a.years.map((y, k) => <td key={k} className="num">{y}</td>)}
-                      <td className="num">{a.national}</td><td className="num">{a.international}</td><td className="ms-cap">{a.seen}</td>
+                      <td className="ms-cap">{a.seen}</td>
                       {canMove ? <td><button type="submit" name="move" value={a.id} className="ms-btn ms-btn--sm ms-btn--quiet">{tab === "agent" ? labels.toOwners : labels.toAgents}</button></td> : null}</tr>
                   )) : null}
                 </tbody>

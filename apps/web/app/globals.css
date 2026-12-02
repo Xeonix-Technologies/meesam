@@ -605,3 +605,10 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .fig-band > th { background: color-mix(in srgb, var(--line) 45%, transparent); text-align: start; padding-block: 6px; }
 .fig-band__b { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
 .fig-band__b:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Figures: the table of names never runs wider than the page (Founder, 2 Dec 2026). The name takes the room that is
+   left and wraps; every other cell is as narrow as its figures. */
+.ops-table .ms-table.fig-names, .ms-table.fig-names { table-layout: auto; }
+.ms-table.fig-names th, .ms-table.fig-names td { white-space: nowrap; padding-inline: 8px; }
+.ms-table.fig-names .fig-names__n { white-space: normal; overflow-wrap: anywhere; inline-size: 99%; min-inline-size: 220px; }
+.ms-table.fig-names .fig-band > th { white-space: normal; }
+@media (max-width: 900px) { .ms-table.fig-names th, .ms-table.fig-names td { white-space: normal; } }

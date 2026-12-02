@@ -25,6 +25,8 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   // every agent name is listed (Founder, 29 Nov 2026: "list all of them"); the ceiling only guards the page against a runaway list
   const f = code ? await getFigures(code, 5000) : null;
   const n = (v: number) => new Intl.NumberFormat(locale).format(v);
+  // the month a name was first and last printed: the day adds nothing in this table and the short form keeps it narrow
+  const monthOf = (d: string) => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d.slice(0, 10)}T00:00:00Z`));
   // names printed in more than one way wait for a person's decision (0132): the lead and System Administrators see how many
   const session = await getSession();
   const roles = session ? await staffRoles(session) : [];
@@ -119,8 +121,8 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
           {saved === "moved" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.kinds.moved")}</div></div> : null}
           <Panel title={`${t("ops.figures.agents")} · ${f.agents.length < f.agentNames ? t("ops.figures.shownOf", { n: n(f.agents.length), of: n(f.agentNames) }) : n(f.agents.length)}`} sub={t("ops.figures.agentsSub")}>
             <AgentFigures locale={locale} registry={code} canMove={decides} start={list === "owner" ? "owner" : "agent"}
-              rows={f.agents.map((x, i) => ({ rank: i + 1, id: x.key, count: x.marks, kind: x.kind, placed: x.placed, name: x.name, marks: n(x.marks), share: pct(x.marks, total), national: n(x.national), international: n(x.international),
-                                              seen: `${formatDate(x.first, locale)} – ${formatDate(x.last, locale)}`, registered: x.registered,
+              rows={f.agents.map((x, i) => ({ rank: i + 1, id: x.key, count: x.marks, kind: x.kind, placed: x.placed, name: x.name, marks: n(x.marks), share: pct(x.marks, total),
+                                              seen: `${monthOf(x.first)} – ${monthOf(x.last)}`, registered: x.registered,
                                               spellings: x.spellings > 1 ? t("ops.figures.names.spellings", { n: n(x.spellings) }) : undefined,
                                               years: years.map((y) => (x.years[y.year] ? n(x.years[y.year]!) : "")) }))}
               labels={{ search: t("ops.figures.search"), found: t("ops.figures.found", { n: "{n}", of: "{of}" }), none: t("ops.figures.noMatch"),
@@ -128,7 +130,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
                         agents: t("ops.figures.kinds.agents"), owners: t("ops.figures.kinds.owners"), ownersNote: t("ops.figures.kinds.ownersNote"), toOwners: t("ops.figures.kinds.toOwners"), toAgents: t("ops.figures.kinds.toAgents"),
                         placed: t("ops.figures.kinds.placed"), show: t("ops.figures.kinds.show"), hide: t("ops.figures.kinds.hide"), bandSum: t("ops.figures.kinds.bandSum", { names: "{names}", marks: "{marks}" }), allBands: t("ops.figures.kinds.allBands"), seeMarks: t("ops.figures.names.seeMarks"),
                         bands: [t("ops.figures.kinds.bands.b100"), t("ops.figures.kinds.bands.b50"), t("ops.figures.kinds.bands.b10"), t("ops.figures.kinds.bands.b2"), t("ops.figures.kinds.bands.b1")],
-                        head: ["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), ...years.map((y) => y.year), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.seen")] }} />
+                        head: ["#", t("ops.figures.agent"), t("ops.figures.marks"), t("ops.figures.share"), ...years.map((y) => y.year), t("ops.figures.seen")] }} />
           </Panel>
           <p className="ms-cap">{t("ops.figures.rule")}</p>
         </>

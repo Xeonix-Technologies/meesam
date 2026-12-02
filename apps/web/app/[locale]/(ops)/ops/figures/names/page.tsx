@@ -32,7 +32,12 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
   // spelling first, then wording, then the names that are nearly the same across the whole list (0135)
   const level: "spelling" | "wording" | "near" = asked === "near" || asked === "wording" || asked === "spelling" ? asked : spelling.length > 0 ? "spelling" : wording.length > 0 ? "wording" : "near";
   // the near names are worked out only when their tab is open: every name of the registry is compared
-  const near = level === "near" ? await listNearNames(session, code) : [];
+  // a failure here must not take the whole page away: the other two tabs and the box below still work
+  let nearFailed = false;
+  const near = level === "near" ? await listNearNames(session, code).catch((e: unknown) => {
+    console.error(JSON.stringify({ level: "error", at: "ops.figures.names.near", message: ((e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "").slice(0, 300) }));
+    nearFailed = true; return [];
+  }) : [];
   const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, shared: c.shared, names: c.names.map((x) => ({ ...x, decided: false })) }))
     : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, shared: [] as NearSign[], names: g.names.map((x) => ({ ...x, core: "", box: null as string | null })) }));
   const marksOf = (name: string) => `/${locale}/ops/figures/marks?registry=${code}&name=${encodeURIComponent(name)}`;
@@ -53,6 +58,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
       {joined !== undefined ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.names.join.saved", { n: n(Number(joined) || 0) })}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(error === "joinMissing" ? "ops.figures.names.join.missing" : error === "joinFew" ? "ops.figures.names.join.few" : "ops.figures.names.error")}</div></div> : null}
       <Panel title={t(`ops.figures.names.levels.${level}.title`)} sub={t(`ops.figures.names.levels.${level}.sub`)}>
+        {nearFailed ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("ops.figures.names.nearFailed")}</div></div> : null}
         {level === "near" && shown.length > 0 ? <p className="ms-cap">{t("ops.figures.names.tickNote")}</p> : null}
         {shown.length === 0 ? <p className="ms-sub">{t("ops.figures.names.noneLeft")}</p> : (
           <form method="post" action="/api/ops/figures/names">

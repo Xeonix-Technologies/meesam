@@ -54,16 +54,47 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
       if (j !== undefined && less !== core) link(at.get(core)!, j);
     }
   }
-  // one letter more, less or other, or two neighbouring letters swapped: two names are linked when taking one letter
-  // out of each (or out of one of them) leaves the same letters. Every name is looked at once, so a long list stays quick.
-  const seen = new Map<string, number>();
-  const meet = (k: string, i: number) => { const j = seen.get(k); if (j === undefined) seen.set(k, i); else link(i, j); };
-  cores.forEach((c, i) => {
-    const l = [...c];
-    if (l.length < 8) return;
-    meet(c, i);
-    for (let k = 0; k < l.length; k++) { if (k > 0 && l[k] === l[k - 1]) continue; meet(l.slice(0, k).join("") + l.slice(k + 1).join(""), i); }
+  // one letter more, less or other, or two neighbouring letters swapped. Every name is looked at once, so a long list
+  // stays quick: a name and each of its "one letter taken out" forms leave a fingerprint (two numbers worked out from
+  // the letters, no text is built, so that tens of thousands of names fit in memory); two names with a fingerprint
+  // in common are then compared letter by letter before they are linked.
+  const letters = cores.map((c) => [...c]);
+  const near1 = (a: string[], b: string[]): boolean => {
+    if (a.length === b.length) {
+      let first = -1, second = -1;
+      for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) { if (first < 0) first = k; else if (second < 0) second = k; else return false; }
+      return second < 0 || (second === first + 1 && a[first] === b[second] && a[second] === b[first]);
+    }
+    if (Math.abs(a.length - b.length) !== 1) return false;
+    const [sh, lo] = a.length < b.length ? [a, b] : [b, a];
+    let k = 0;
+    while (k < sh.length && sh[k] === lo[k]) k++;
+    while (k < sh.length && sh[k] === lo[k + 1]) k++;
+    return k === sh.length;
+  };
+  const seen = new Map<number, number>();
+  const meet = (h1: number, h2: number, i: number) => {
+    const key = (h1 >>> 0) * 2097152 + ((h2 >>> 0) & 0x1fffff);
+    const j = seen.get(key);
+    if (j === undefined) seen.set(key, i); else if (j !== i && find(i) !== find(j) && near1(letters[i]!, letters[j]!)) link(i, j);
+  };
+  const B1 = 1000003, B2 = 16777619;
+  letters.forEach((l, i) => {
+    const n = l.length;
+    if (n < 8) return;
+    const code = l.map((ch) => ch.codePointAt(0) ?? 0);
+    // the value of the letters before a place, and of the letters from a place on, for two bases
+    const p1 = new Int32Array(n + 1), p2 = new Int32Array(n + 1), s1 = new Int32Array(n + 2), s2 = new Int32Array(n + 2), w1 = new Int32Array(n + 1), w2 = new Int32Array(n + 1);
+    w1[0] = 1; w2[0] = 1;
+    for (let k = 0; k < n; k++) { p1[k + 1] = (Math.imul(p1[k]!, B1) + code[k]!) | 0; p2[k + 1] = (Math.imul(p2[k]!, B2) + code[k]!) | 0; w1[k + 1] = Math.imul(w1[k]!, B1); w2[k + 1] = Math.imul(w2[k]!, B2); }
+    for (let k = n - 1; k >= 0; k--) { s1[k] = (Math.imul(code[k]!, w1[n - 1 - k]!) + s1[k + 1]!) | 0; s2[k] = (Math.imul(code[k]!, w2[n - 1 - k]!) + s2[k + 1]!) | 0; }
+    meet(p1[n]!, p2[n]!, i);
+    for (let k = 0; k < n; k++) {
+      if (k > 0 && l[k] === l[k - 1]) continue;
+      meet((Math.imul(p1[k]!, w1[n - 1 - k]!) + s1[k + 1]!) | 0, (Math.imul(p2[k]!, w2[n - 1 - k]!) + s2[k + 1]!) | 0, i);
+    }
   });
+  seen.clear();
   // the same P.O. box, and first words that are the same or one letter apart. A box used by many names (a business
   // centre, a free zone) says nothing, so it is left out.
   const boxes = new Map<string, number[]>();

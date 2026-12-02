@@ -2846,7 +2846,8 @@
         "tick": "Part of the same office",
         "tickNote": "Every name in a group starts ticked. If one name in a group is another office, take its tick off, then choose \"Same office\": the ticked names are counted together and the other one is kept apart from them.",
         "seeMarks": "see its marks",
-        "box": "P.O. Box {n}"
+        "box": "P.O. Box {n}",
+        "nearFailed": "The near names could not be worked out just now. Refresh the page; if it repeats, tell the developer."
       },
       "kinds": {
         "agents": "Agents",

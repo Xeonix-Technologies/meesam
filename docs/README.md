@@ -1973,3 +1973,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Limits: the bulletin's address read today is the applicant's, so only a name that is its own applicant has a box; an agent's own address (the left column of the notice) is not read yet. A box alone never links two names, and a box used by more than 25 names is ignored.
 - `RULING NEEDED:` whether to read the agent's own address from the notice (a change to the reader, then the issues read again).
 
+### 2 Dec 2026: the address, the telephone and the e-mail as signs of one office (Founder: "use more information like" these)
+
+- What the UAE bulletin prints (checked on issue 354): no separate telephone or e-mail field; an applicant sometimes types them into its address, most often in the renewals part.
+- Built (migration 0138): for a name that filed for itself, Meesam takes the telephone, the e-mail and the whole address from the address printed on its own marks. Same telephone or same e-mail: the names are proposed as one office whatever their wording (unless more than five names use it). Same whole address: proposed when the first words are the same or one letter apart, as with the P.O. box. A group shows which signs its names share.
+- Privacy: the telephone and the e-mail leave the database only as fingerprints and are never shown; nothing new is stored; no contact is made (rule 13).
+- `RULING NEEDED:` the ruling of 1 Dec 2026 keeps the e-mail addresses of the ministry's list of registered agents out of Meesam. Using that list's e-mails or telephones as a sign too would change that ruling.
+- `RULING NEEDED:` the address read from a notice of accepted marks is the applicant's; the agent's own address (the left column) and the renewals part's owner address are not read as addresses yet.
+

@@ -7,12 +7,18 @@
  *   - they differ by one letter (one more, one less, one other, or two neighbours swapped), or
  *   - one is the other with a single word more, or
  *   - they have the same P.O. box and their first words are the same or one letter apart (Founder, 1 Dec 2026: "the
- *     address in both are the same, this is one way to link"). A box alone links nothing: many companies share one.
+ *     address in both are the same, this is one way to link"). A box alone links nothing: many companies share one;
+ *     the same holds for the whole address, or
+ *   - they have the same telephone or the same e-mail (Founder, 2 Dec 2026), whatever their wording: this is how an
+ *     Arabic and an English name of one company meet. A telephone or e-mail used by many names (a consultant who
+ *     files for others under their names) links nothing.
  * A cluster is only ever a proposal: a person decides (rule 13; nothing is merged by itself).
  */
-export interface NearName { agent_key: string; name: string; marks: number; counts_as: string; fold: string; /** the P.O. box of a name that filed for itself (0137) */ box?: string | null }
+export interface NearName { agent_key: string; name: string; marks: number; counts_as: string; fold: string; /** the P.O. box of a name that filed for itself (0137) */ box?: string | null;
+  /** fingerprints of the telephone, the e-mail and the whole address printed for a name that filed for itself (0138): never the values themselves */ phone?: string | null; email?: string | null; addr?: string | null }
+export type NearSign = "box" | "phone" | "email" | "address";
 export interface NearCluster { cores: string[]; marks: number; names: { name: string; marks: number; /** the name without its company words: what a "different" decision is kept by */ core: string; box: string | null }[];
-  /** every name of the cluster that has a P.O. box has the same one */ sameBox: string | null }
+  /** the signs at least two names of the cluster have in common */ shared: NearSign[] }
 
 const SEP = "\u0001";
 export const pairKey = (a: string, b: string) => (a < b ? a + SEP + b : b + SEP + a);
@@ -71,13 +77,24 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
     if (x.length !== y.length) return (x.length > y.length ? less(x).includes(b) : less(y).includes(a));
     return x.length >= 5 && x.filter((c, k) => c !== y[k]).length === 1;
   };
-  for (const l of boxes.values()) {
+  const sameAddr = new Map<string, number[]>(), sameContact = new Map<string, number[]>();
+  cores.forEach((c, i) => {
+    const rows = byCore.get(c)!.rows;
+    const put = (m: Map<string, number[]>, k: string) => { const l = m.get(k) ?? []; if (!l.includes(i)) l.push(i); m.set(k, l); };
+    for (const r of rows) { if (r.addr) put(sameAddr, r.addr); if (r.phone) put(sameContact, "p" + r.phone); if (r.email) put(sameContact, "e" + r.email); }
+  });
+  for (const m of [boxes, sameAddr]) for (const l of m.values()) {
     if (l.length < 2 || l.length > 25) continue;
     for (let x = 0; x < l.length; x++) for (let y = x + 1; y < l.length; y++) {
       const i = l[x]!, j = l[y]!;
       const fa = byCore.get(cores[i]!)!.tokens[0], fb = byCore.get(cores[j]!)!.tokens[0];
       if (fa && fb && firstNear(fa, fb)) link(i, j);
     }
+  }
+  // the same telephone or e-mail: the names need not look alike; one used by more than five names is not a company's own
+  for (const l of sameContact.values()) {
+    if (l.length < 2 || l.length > 5) continue;
+    for (let x = 1; x < l.length; x++) link(l[0]!, l[x]!);
   }
   const groups = new Map<number, string[]>();
   cores.forEach((c, i) => { const r = find(i); const g = groups.get(r) ?? []; g.push(c); groups.set(r, g); });
@@ -87,7 +104,10 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
     if (new Set(members.map((m) => m.counts_as)).size < 2) continue;   // already counted on one line, or a single name
     members.sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name));
     out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: members.map((m) => ({ name: m.name, marks: m.marks, core: m.core, box: m.box ?? null })),
-      sameBox: ((b) => (b.length > 1 && new Set(b).size === 1 ? b[0]! : null))(members.map((m) => m.box).filter((x): x is string => !!x)) });
+      shared: (["box", "phone", "email", "address"] as const).filter((k) => {
+        const v = members.map((m) => (k === "address" ? m.addr : m[k])).filter((x): x is string => !!x);
+        return new Set(v).size < v.length;
+      }) });
   }
   return out.sort((a, b) => b.marks - a.marks || (a.names[0]?.name ?? "").localeCompare(b.names[0]?.name ?? ""));
 }

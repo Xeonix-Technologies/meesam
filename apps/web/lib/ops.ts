@@ -505,7 +505,7 @@ export const setAgentKind = (s: Session, code: string, key: string, kind: "agent
 /** Names that are nearly the same, across the whole list (0135): worked out here from every printed name; pairs decided "different" are left out. */
 export async function listNearNames(s: Session, code: string): Promise<NearCluster[]> {
   const [names, words, apart] = await Promise.all([
-    readAs<NearName>(s, sql`SELECT x.agent_key, x.name, x.marks, x.counts_as, x.fold, x.box FROM watch.fn_agent_names_all(${code}) x`),
+    readAs<NearName>(s, sql`SELECT x.agent_key, x.name, x.marks, x.counts_as, x.fold, x.box, x.phone, x.email, x.addr FROM watch.fn_agent_names_all(${code}) x`),
     read<{ word: string }>(sql`SELECT f.word FROM watch.agent_form_word f`),
     read<{ a: string; b: string }>(sql`SELECT p.core_a AS a, p.core_b AS b FROM watch.agent_name_apart p JOIN registry.registry g ON g.id = p.registry_id WHERE g.code = ${code}`),
   ]);

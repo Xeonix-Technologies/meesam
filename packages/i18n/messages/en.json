@@ -2809,7 +2809,7 @@
           },
           "near": {
             "title": "Nearly the same name",
-            "sub": "Looked for across the whole list: names that differ by one letter, or by one word more or less, once company words are left out; and names with the same P.O. box whose first words are the same or one letter apart. A group can hold names from the other two tabs. Look at each one: near names can be different offices, and one P.O. box can serve several companies."
+            "sub": "Looked for across the whole list. Names that differ by one letter, or by one word more or less, once company words are left out. Names with the same P.O. box or the same address whose first words are the same or one letter apart. And names with the same telephone or the same e-mail, whatever their wording. A group can hold names from the other two tabs. Look at each one: near names can be different offices, and one address, telephone or e-mail can serve several companies."
           }
         },
         "head": {
@@ -2817,7 +2817,12 @@
           "names": "Names as printed",
           "marks": "Marks"
         },
-        "same": "Same office: count together",
+        "same": {
+          "box": "same P.O. box",
+          "phone": "same telephone",
+          "email": "same e-mail",
+          "address": "same address"
+        },
         "apart": "Different: keep apart",
         "later": "Decide later",
         "decided": "already decided",
@@ -2841,8 +2846,7 @@
         "tick": "Part of the same office",
         "tickNote": "Every name in a group starts ticked. If one name in a group is another office, take its tick off, then choose \"Same office\": the ticked names are counted together and the other one is kept apart from them.",
         "seeMarks": "see its marks",
-        "box": "P.O. Box {n}",
-        "sameBox": "same P.O. box"
+        "box": "P.O. Box {n}"
       },
       "kinds": {
         "agents": "Agents",

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
 import { listFigureRegistries, listNameGroups, listNearNames } from "@/lib/ops";
+import type { NearSign } from "@/lib/agentNames";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 
@@ -32,8 +33,8 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
   const level: "spelling" | "wording" | "near" = asked === "near" || asked === "wording" || asked === "spelling" ? asked : spelling.length > 0 ? "spelling" : wording.length > 0 ? "wording" : "near";
   // the near names are worked out only when their tab is open: every name of the registry is compared
   const near = level === "near" ? await listNearNames(session, code) : [];
-  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, sameBox: c.sameBox, names: c.names.map((x) => ({ ...x, decided: false })) }))
-    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, sameBox: null as string | null, names: g.names.map((x) => ({ ...x, core: "", box: null as string | null })) }));
+  const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, shared: c.shared, names: c.names.map((x) => ({ ...x, decided: false })) }))
+    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, shared: [] as NearSign[], names: g.names.map((x) => ({ ...x, core: "", box: null as string | null })) }));
   const marksOf = (name: string) => `/${locale}/ops/figures/marks?registry=${code}&name=${encodeURIComponent(name)}`;
   const shown = groups.slice(0, PAGE);
   const back = `/${locale}/ops/figures?registry=${code}`;
@@ -78,7 +79,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                       <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}{x.box ? ` · ${t("ops.figures.names.box", { n: x.box })}` : ""} · <a href={marksOf(x.name)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span></span>
                     </div>
                   ))}</td>
-                  <td className="num"><b>{n(g.marks)}</b>{g.sameBox ? <div><span className="flag flag-green">{t("ops.figures.names.sameBox")}</span></div> : null}</td>
+                  <td className="num"><b>{n(g.marks)}</b>{g.shared.map((k) => <div key={k}><span className="flag flag-green">{t(`ops.figures.names.same.${k}`)}</span></div>)}</td>
                 </tr>
               ))}
             </Table>

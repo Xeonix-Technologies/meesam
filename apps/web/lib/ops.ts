@@ -496,17 +496,32 @@ export const decideNameGroups = async (s: Session, code: string, level: NameLeve
 
 /** The marks a registry printed under one agent name: by the key a Figures line is counted under, or by one printed name. The latest first. */
 export interface AgentNameMark { id: string; issue_id: string; code: string; issue_no: string; published_on: string | null; application_no: string | null; mark: string | null; applicant_name: string | null; agent_name: string; page: string | null }
-export const listAgentNameMarks = (code: string, key: string | null, name: string | null) => read<AgentNameMark>(sql`
-  SELECT m.id, m.issue_id, g.code::text, i.issue_no::text, m.publication_date::text AS published_on, m.application_no,
-         COALESCE(NULLIF(btrim(m.mark_text ->> 'ar'), ''), NULLIF(btrim(m.mark_text ->> 'en'), '')) AS mark, m.applicant_name, btrim(m.agent_name) AS agent_name,
-         CASE WHEN m.extraction ->> 'page' ~ '^[0-9]+$' THEN m.extraction ->> 'page' END AS page
-    FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
+const PAGE_OF_MARKS = 100;
+/** One page of them, with how many there are in all. `q` narrows to the marks of this name whose number, wording or applicant holds it. */
+export async function listAgentNameMarks(code: string, key: string | null, name: string | null, q: string, page: number): Promise<{ total: number; per: number; marks: AgentNameMark[] }> {
+  const like = q ? `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%` : null;
+  const from = sql`FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
     LEFT JOIN watch.agent_name_decision d1 ON d1.registry_id = m.registry_id AND d1.level = 'spelling' AND d1.agent_key = watch.fn_agent_key(m.agent_name)
     LEFT JOIN watch.agent_name_decision d2 ON d2.registry_id = m.registry_id AND d2.level = 'wording' AND d2.agent_key = COALESCE(d1.counts_as, watch.fn_agent_key(m.agent_name))
    WHERE g.code = ${code} AND ${DERIVE} AND watch.fn_agent_key(m.agent_name) IS NOT NULL
      AND CASE WHEN ${key}::text IS NOT NULL THEN COALESCE(d2.counts_as, d1.counts_as, watch.fn_agent_key(m.agent_name)) = ${key}::text
               ELSE watch.fn_agent_key(m.agent_name) = watch.fn_agent_key(${name}::text) END
-   ORDER BY m.publication_date DESC, m.application_no LIMIT 80`);
+     AND (${like}::text IS NULL OR m.application_no ILIKE ${like}::text OR m.mark_text ->> 'ar' ILIKE ${like}::text OR m.mark_text ->> 'en' ILIKE ${like}::text OR m.applicant_name ILIKE ${like}::text)`;
+  const [count, marks] = await Promise.all([
+    read<{ n: number }>(sql`SELECT count(*)::int AS n ${from}`),
+    read<AgentNameMark>(sql`SELECT m.id, m.issue_id, g.code::text, i.issue_no::text, m.publication_date::text AS published_on, m.application_no,
+         COALESCE(NULLIF(btrim(m.mark_text ->> 'ar'), ''), NULLIF(btrim(m.mark_text ->> 'en'), '')) AS mark, m.applicant_name, btrim(m.agent_name) AS agent_name,
+         CASE WHEN m.extraction ->> 'page' ~ '^[0-9]+$' THEN m.extraction ->> 'page' END AS page
+       ${from} ORDER BY m.publication_date DESC, m.application_no LIMIT ${PAGE_OF_MARKS} OFFSET ${Math.max(0, page - 1) * PAGE_OF_MARKS}`),
+  ]);
+  return { total: count[0]?.n ?? 0, per: PAGE_OF_MARKS, marks };
+}
+
+/** The contact details of a printed name (0141): what the bulletins print for a name that filed for itself, and what a person added. The lead and System Administrators only. */
+export interface AgentContact { key: string; printed: { marks: number; address: string | null; box: string | null; phone: string | null; email: string | null };
+  added: { address?: string | null; phone?: string | null; email?: string | null; website?: string | null; person?: string | null; note?: string | null; updated_at?: string | null } }
+export const getAgentContact = async (s: Session, code: string, name: string) => (await readAs<{ c: AgentContact }>(s, sql`SELECT watch.fn_agent_contact(${code}, ${name}) AS c`))[0]?.c ?? null;
+export const setAgentContact = (s: Session, code: string, name: string, data: Record<string, string>) => act(s, sql`SELECT watch.fn_agent_contact_set(${code}, ${name}, ${JSON.stringify(data)}::jsonb)`);
 
 /** The lead marks a name as an agent he knows, or takes the mark off (0140). */
 export const setAgentKnown = (s: Session, code: string, key: string, on: boolean) => act(s, sql`SELECT watch.fn_agent_known_set(${code}, ${key}, ${on})`);

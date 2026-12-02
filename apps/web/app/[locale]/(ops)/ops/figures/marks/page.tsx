@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { getMarkAux, listAgentNameMarks, requestMarkPages } from "@/lib/ops";
+import { getAgentContact, getMarkAux, listAgentNameMarks, requestMarkPages } from "@/lib/ops";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { AuxProvider, PageFrame } from "../../verify/[issue]/aux";
@@ -15,9 +15,9 @@ export const dynamic = "force-dynamic";
  * a person deciding whether two names are one office can see what was printed. Staff only; one exact name of one
  * registry, never a search (rule 13). The page shown is cut from the registry's own file, as on Verify marks.
  */
-export default async function OpsFigureMarksPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string; name?: string; key?: string; mark?: string }> }) {
+export default async function OpsFigureMarksPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ registry?: string; name?: string; key?: string; mark?: string; q?: string; page?: string; saved?: string; error?: string }> }) {
   const { locale } = await params;
-  const { registry, name, key, mark } = await searchParams;
+  const { registry, name, key, mark, q: asking, page: pageNo, saved, error } = await searchParams;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   const roles = session ? await staffRoles(session) : [];
@@ -27,8 +27,17 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
   const byKey = (key ?? "").slice(0, 600).trim();
   if (!code || (!asked && !byKey)) notFound();
   const t = translator(locale);
-  const marks = await listAgentNameMarks(code, byKey || null, asked || null);
-  const self = (m?: string) => `/${locale}/ops/figures/marks?registry=${code}&${byKey ? `key=${encodeURIComponent(byKey)}` : `name=${encodeURIComponent(asked)}`}${m ? `&mark=${m}` : ""}`;
+  const q = (asking ?? "").trim().slice(0, 80);
+  const page = Math.max(1, Math.min(10_000, Number(pageNo) || 1));
+  const found = await listAgentNameMarks(code, byKey || null, asked || null, q, page);
+  const marks = found.marks;
+  const pages = Math.max(1, Math.ceil(found.total / found.per));
+  const n = (v: number) => new Intl.NumberFormat(locale).format(v);
+  // contact details: the lead and System Administrators only (0141); a reviewer sees the marks alone
+  const decides = roles.includes("watch_lead") || roles.includes("system_admin");
+  const contact = decides ? await getAgentContact(session, code, byKey || asked).catch(() => null) : null;
+  const who = byKey ? `key=${encodeURIComponent(byKey)}` : `name=${encodeURIComponent(asked)}`;
+  const self = (m?: string, pg: number = page) => `/${locale}/ops/figures/marks?registry=${code}&${who}${q ? `&q=${encodeURIComponent(q)}` : ""}${pg > 1 ? `&page=${pg}` : ""}${m ? `&mark=${m}` : ""}`;
   const open = marks.find((m) => m.id === mark) ?? null;
   const aux = open ? await getMarkAux(open.issue_id, open.id, locale) : null;
   let pagePending = false;
@@ -39,7 +48,36 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
   return (
     <>
       <PageHead title={t("ops.figures.marksOf.title")} sub={t("ops.figures.marksOf.sub")} />
-      <p><bdi><b>{marks[0]?.agent_name ?? (asked || byKey)}</b></bdi> <span className="ms-cap">· {t("ops.figures.marksOf.count", { n: marks.length })}</span></p>
+      <p><bdi><b>{marks[0]?.agent_name ?? (asked || byKey)}</b></bdi> <span className="ms-cap">· {t(q ? "ops.figures.marksOf.countFound" : "ops.figures.marksOf.countAll", { n: n(found.total) })}</span></p>
+      {saved === "contact" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.contact.saved")}</div></div> : null}
+      {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(error === "email" ? "ops.figures.contact.badEmail" : "ops.figures.contact.notSaved")}</div></div> : null}
+      {contact ? (
+        <Panel title={t("ops.figures.contact.title")} sub={t("ops.figures.contact.sub")}>
+          <div className="fig-contact">
+            <div>
+              <p><b>{t("ops.figures.contact.printed")}</b></p>
+              {contact.printed.marks > 0 ? (
+                <dl className="fig-dl">
+                  <dt>{t("ops.figures.contact.address")}</dt><dd><bdi>{contact.printed.address ?? "·"}</bdi></dd>
+                  <dt>{t("ops.figures.contact.box")}</dt><dd>{contact.printed.box ?? "·"}</dd>
+                  <dt>{t("ops.figures.contact.phone")}</dt><dd dir="ltr">{contact.printed.phone ?? "·"}</dd>
+                  <dt>{t("ops.figures.contact.email")}</dt><dd dir="ltr">{contact.printed.email ?? "·"}</dd>
+                </dl>
+              ) : <p className="ms-sub">{t("ops.figures.contact.nonePrinted")}</p>}
+            </div>
+            <form method="post" action="/api/ops/figures/contact">
+              <p><b>{t("ops.figures.contact.added")}</b></p>
+              <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code} /><input type="hidden" name="who" value={contact.key} />
+              <input type="hidden" name="back" value={self(open?.id)} />
+              {(["address", "phone", "email", "website", "person", "note"] as const).map((k) => (
+                <label key={k} className="ms-field"><span className="ms-field__l">{t(`ops.figures.contact.${k}`)}</span>
+                  <input className="ms-input" name={k} id={`c-${k}`} defaultValue={contact.added[k] ?? ""} dir={k === "phone" || k === "email" || k === "website" ? "ltr" : "auto"} type={k === "email" ? "email" : "text"} /></label>
+              ))}
+              <button type="submit" className="ms-btn ms-btn--sm">{t("ops.figures.contact.save")}</button>
+            </form>
+          </div>
+        </Panel>
+      ) : null}
       {open && aux ? (
         <AuxProvider url={`/api/ops/aux?issue=${open.issue_id}&mark=${open.id}&lang=${locale}`} initial={{ t: aux.t, t_pending: false, has_page: aux.has_page, page_pending: pagePending || aux.page_pending }}>
           <Panel title={`${open.code} · ${open.issue_no} · ${open.application_no ?? ""}`}>
@@ -50,6 +88,14 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
         </AuxProvider>
       ) : null}
       <Panel title={t("ops.figures.marksOf.list")}>
+        {/* looks only among the marks of this one name: by number, wording or applicant */}
+        <form method="get" className="ms-row" style={{ gap: 8, alignItems: "end", marginBlockEnd: 10 }}>
+          <input type="hidden" name="registry" value={code} />{byKey ? <input type="hidden" name="key" value={byKey} /> : <input type="hidden" name="name" value={asked} />}
+          <label className="ms-field" style={{ maxInlineSize: 360, marginBlockEnd: 0 }}><span className="ms-field__l">{t("ops.figures.marksOf.search")}</span>
+            <input className="ms-input" type="search" name="q" id="marks-q" defaultValue={q} dir="auto" /></label>
+          <button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.marksOf.find")}</button>
+          {q ? <Link className="ms-btn ms-btn--sm ms-btn--quiet" href={`/${locale}/ops/figures/marks?registry=${code}&${who}`}>{t("ops.figures.marksOf.clear")}</Link> : null}
+        </form>
         {marks.length === 0 ? <p className="ms-sub">{t("ops.figures.marksOf.none")}</p> : (
           <Table head={[t("ops.figures.marksOf.head.issue"), t("ops.figures.marksOf.head.number"), t("ops.figures.marksOf.head.mark"), t("ops.figures.marksOf.head.applicant"), t("ops.figures.marksOf.head.agent"), ""]}>
             {marks.map((m) => (
@@ -64,6 +110,13 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
             ))}
           </Table>
         )}
+        {pages > 1 ? (
+          <div className="ms-row" style={{ gap: 8, alignItems: "center", marginBlockStart: 10 }}>
+            {page > 1 ? <Link className="ms-btn ms-btn--sm ms-btn--quiet" href={self(undefined, page - 1)}>{t("ops.figures.marksOf.prev")}</Link> : null}
+            <span className="ms-cap">{t("ops.figures.marksOf.pageOf", { n: n(page), of: n(pages) })}</span>
+            {page < pages ? <Link className="ms-btn ms-btn--sm ms-btn--quiet" href={self(undefined, page + 1)}>{t("ops.figures.marksOf.next")}</Link> : null}
+          </div>
+        ) : null}
       </Panel>
       <p className="ms-cap">{t("ops.figures.rule")}</p>
     </>

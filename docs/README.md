@@ -1986,3 +1986,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Founder: "some of the names I know that they are agents but not in the MoET list, give me an option to add it".
 - Built (migration 0140): on the Figures names table an empty star stands before each name without the ministry's star; pressing it marks the name as a known agent (a blue star; the ministry's is gold) and puts it in the Agents list; pressing the blue star takes it off. The lead or a System Administrator only. The ministry's list itself is not changed.
 
+### 2 Dec 2026: every mark of a name, a search among them, and contact details
+
+- Founder: "add all marks not only 80, add search option, and the agency or the owner contact details, fill what is available in the bulletin and I can add what's not"; and the star "clickable much easier".
+- Built (migration 0141): "Marks printed under one name" lists every mark in pages of 100, with a search among that name's marks (number, wording, applicant); a "Contact details" panel shows what the bulletins print for the name beside what the lead adds (address, telephone, e-mail, website, person, note). The star on the Figures table is a button of its own size.
+- This widens the ruling of the same morning (telephone and e-mail compared only, never shown): they are now shown to the lead and System Administrators on this one page. Still staff only; not shown to accounts; not sold; Meesam sends nothing.
+- `RULING NEEDED:` contact details of people and companies are personal data where the applicant is a person; how they may be kept and used for first contact is a question for the lawyer (rule 13 keeps "no first contact that cites the publication issue").
+- `RULING NEEDED:` the ruling of 1 Dec 2026 keeps the e-mail addresses of the ministry's list out of Meesam; typing one into "Added by you" would bring it in by hand.
+

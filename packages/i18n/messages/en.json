@@ -2874,8 +2874,7 @@
       },
       "marksOf": {
         "title": "Marks printed under one name",
-        "sub": "What the registry printed, with the page of the publication. For staff, to check a name before deciding; one exact name, never a search.",
-        "count": "{n} marks shown (the latest 80 at most)",
+        "sub": "What the registry printed under this name, with the page of the publication. For staff. One exact name of one registry: the search below looks only among its own marks.",
         "list": "Its marks, the latest first",
         "none": "No mark is held under this name.",
         "see": "See the page",
@@ -2886,13 +2885,39 @@
           "mark": "Mark",
           "applicant": "Applicant",
           "agent": "Agent as printed"
-        }
+        },
+        "countAll": "{n} marks",
+        "countFound": "{n} marks found",
+        "search": "Find among these marks (number, wording or applicant)",
+        "find": "Find",
+        "clear": "Show all",
+        "prev": "Previous",
+        "next": "Next",
+        "pageOf": "Page {n} of {of}"
       },
       "known": {
         "star": "An agent you added: not on the registry's list",
         "add": "Mark as an agent you know (not on the registry's list)",
         "remove": "Take your agent mark off this name",
         "saved": "Saved. Your mark on that name was changed."
+      },
+      "contact": {
+        "title": "Contact details",
+        "sub": "For Meesam's staff only. On the left, what the bulletins print for this name; on the right, what you add. Never shown to an account, and Meesam sends nothing to these details.",
+        "printed": "Printed in the bulletins",
+        "added": "Added by you",
+        "nonePrinted": "The bulletins print no address for this name. They print an address only for a name that filed its own marks; an agent's details are not printed.",
+        "address": "Address",
+        "box": "P.O. Box",
+        "phone": "Telephone",
+        "email": "E-mail",
+        "website": "Website",
+        "person": "Person to ask for",
+        "note": "Note",
+        "save": "Save the details",
+        "saved": "Saved.",
+        "notSaved": "Not saved. Press Save again; if it repeats, tell the developer.",
+        "badEmail": "Not saved: that is not an e-mail address."
       }
     },
     "failed": {

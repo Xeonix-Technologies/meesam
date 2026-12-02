@@ -1994,3 +1994,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` contact details of people and companies are personal data where the applicant is a person; how they may be kept and used for first contact is a question for the lawyer (rule 13 keeps "no first contact that cites the publication issue").
 - `RULING NEEDED:` the ruling of 1 Dec 2026 keeps the e-mail addresses of the ministry's list out of Meesam; typing one into "Added by you" would bring it in by hand.
 
+### 2 Dec 2026: a dash is not an agent (Founder: "'-' was mistaken as agency name")
+
+- On Figures the "name" "-" stood among the agents with 87 marks: the dash the ministry prints where a notice names no agent.
+- Fixed (migration 0142): a printed "name" with no letter or digit has no key; its marks count with those that name no agent. The stars were also taken off the names table the same morning, at the Founder's word: the Agents and Owners lists say what a name is.
+- `RULING NEEDED:` other stand-ins for "no agent" (a word such as "none") are not known yet; each is added when seen.
+

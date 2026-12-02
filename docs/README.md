@@ -1981,3 +1981,8 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` the ruling of 1 Dec 2026 keeps the e-mail addresses of the ministry's list of registered agents out of Meesam. Using that list's e-mails or telephones as a sign too would change that ruling.
 - `RULING NEEDED:` the address read from a notice of accepted marks is the applicant's; the agent's own address (the left column) and the renewals part's owner address are not read as addresses yet.
 
+### 2 Dec 2026: agents the Founder knows that are not on the ministry's list
+
+- Founder: "some of the names I know that they are agents but not in the MoET list, give me an option to add it".
+- Built (migration 0140): on the Figures names table an empty star stands before each name without the ministry's star; pressing it marks the name as a known agent (a blue star; the ministry's is gold) and puts it in the Agents list; pressing the blue star takes it off. The lead or a System Administrator only. The ministry's list itself is not changed.
+

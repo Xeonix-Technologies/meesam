@@ -412,6 +412,7 @@ export interface FigureAgent { key: string; name: string; marks: number; nationa
   /** how many printed spellings are counted on this line (0132) */ spellings: number;
   /** marks on which the applicant is this same name: an owner who filed for itself (0136) */ own: number;
   /** the list it is shown in, and whether a person placed it there (0136) */ kind: "agent" | "owner"; placed: boolean;
+  /** marked by hand as an agent the lead knows, although not on the registry's list (0140) */ known: boolean;
   /** marks per year of publication, e.g. { "2026": 41 } */ years: Record<string, number> }
 export interface RegisteredAgents { total: number; loaded_at: string | null; seen: number; unseen: string[] }
 export interface FigureCountry { country: string | null; marks: number }
@@ -434,11 +435,11 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
                      WHERE g.code = ${code} AND ${DERIVE}`;
   // the registry's own list of registered agents (0131): a printed name is on it when the two fold to the same key
   const listed = sql`SELECT a.name, a.name_key, a.loaded_at FROM watch.registered_agent a JOIN registry.registry g ON g.id = a.registry_id WHERE g.code = ${code}`;
-  const [months, agents, counts, countries, parts, perYear, reg, placed] = await Promise.all([
+  const [months, agents, counts, countries, parts, perYear, reg, placed, knownRows] = await Promise.all([
     read<FigureMonth>(sql`SELECT to_char(x.publication_date, 'YYYY-MM') AS month, count(DISTINCT x.issue_id)::int AS issues,
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international
       FROM (${marks}) x GROUP BY 1 ORDER BY 1`),
-    read<Omit<FigureAgent, "years" | "kind" | "placed">>(sql`SELECT x.agent_key AS key, mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
+    read<Omit<FigureAgent, "years" | "kind" | "placed" | "known">>(sql`SELECT x.agent_key AS key, mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
         COALESCE(bool_or(watch.fn_name_fold(x.raw_key) IN (SELECT l.name_key FROM (${listed}) l)), false) AS registered, count(DISTINCT x.raw_key)::int AS spellings,
         (count(*) FILTER (WHERE watch.fn_agent_compact(x.agent_name) = watch.fn_agent_compact(x.applicant_name)))::int AS own,
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international,
@@ -456,6 +457,7 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
              array_agg(l.name ORDER BY l.name) FILTER (WHERE l.name_key NOT IN (SELECT k.k FROM k WHERE k.k IS NOT NULL)) AS unseen
         FROM (${listed}) l`),
     read<{ key: string; kind: "agent" | "owner" }>(sql`SELECT k.agent_key AS key, k.kind FROM watch.agent_name_kind k JOIN registry.registry g ON g.id = k.registry_id WHERE g.code = ${code}`),
+    read<{ key: string }>(sql`SELECT k.agent_key AS key FROM watch.agent_known k JOIN registry.registry g ON g.id = k.registry_id WHERE g.code = ${code}`),
   ]);
   const years = new Map<string, Record<string, number>>();
   for (const r of perYear) { const o = years.get(r.key) ?? {}; o[r.y] = r.c; years.set(r.key, o); }
@@ -463,8 +465,10 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
   // agent or owner (0136): where a person placed the name; otherwise a registered agent, or a name that files for other applicants,
   // is an agent, and a name that is the applicant of most of its own marks is an owner who filed for itself
   const where = new Map(placed.map((p) => [p.key, p.kind]));
-  const kindOf = (a: { key: string; registered: boolean; own: number; marks: number }): "agent" | "owner" => where.get(a.key) ?? (a.registered ? "agent" : a.own * 2 > a.marks ? "owner" : "agent");
-  return { months, agents: agents.map((a) => ({ ...a, years: years.get(a.key) ?? {}, kind: kindOf(a), placed: where.has(a.key) })), unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts,
+  // a name the lead marked by hand as a known agent (0140) is an agent like a registered one, with its own star
+  const known = new Set(knownRows.map((k) => k.key));
+  const kindOf = (a: { key: string; registered: boolean; own: number; marks: number }): "agent" | "owner" => where.get(a.key) ?? (a.registered || known.has(a.key) ? "agent" : a.own * 2 > a.marks ? "owner" : "agent");
+  return { months, agents: agents.map((a) => ({ ...a, years: years.get(a.key) ?? {}, kind: kindOf(a), placed: where.has(a.key), known: known.has(a.key) })), unnamed: counts[0]?.unnamed ?? 0, agentNames: counts[0]?.names ?? 0, waiting: counts[0]?.waiting ?? 0, countries, parts,
            registered: { total, loaded_at: reg[0]?.loaded_at ?? null, seen: total - unseen.length, unseen } };
 }
 
@@ -503,6 +507,9 @@ export const listAgentNameMarks = (code: string, key: string | null, name: strin
      AND CASE WHEN ${key}::text IS NOT NULL THEN COALESCE(d2.counts_as, d1.counts_as, watch.fn_agent_key(m.agent_name)) = ${key}::text
               ELSE watch.fn_agent_key(m.agent_name) = watch.fn_agent_key(${name}::text) END
    ORDER BY m.publication_date DESC, m.application_no LIMIT 80`);
+
+/** The lead marks a name as an agent he knows, or takes the mark off (0140). */
+export const setAgentKnown = (s: Session, code: string, key: string, on: boolean) => act(s, sql`SELECT watch.fn_agent_known_set(${code}, ${key}, ${on})`);
 
 /** A person moves a name to the agents or to the owners of the Figures page (0136). */
 export const setAgentKind = (s: Session, code: string, key: string, kind: "agent" | "owner") => act(s, sql`SELECT watch.fn_agent_kind_set(${code}, ${key}, ${kind})`);

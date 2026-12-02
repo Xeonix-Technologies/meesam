@@ -2787,7 +2787,7 @@
         "save": "Save the list",
         "saved": "The list is saved.",
         "star": "Registered agent",
-        "only": "Registered agents only",
+        "only": "Agents with a star only",
         "errors": {
           "noNames": "Paste at least one name.",
           "generic": "The list could not be saved. Please try again."
@@ -2887,6 +2887,12 @@
           "applicant": "Applicant",
           "agent": "Agent as printed"
         }
+      },
+      "known": {
+        "star": "An agent you added: not on the registry's list",
+        "add": "Mark as an agent you know (not on the registry's list)",
+        "remove": "Take your agent mark off this name",
+        "saved": "Saved. Your mark on that name was changed."
       }
     },
     "failed": {

@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { loadRegisteredAgents, setAgentKind } from "@/lib/ops";
+import { loadRegisteredAgents, setAgentKind, setAgentKnown } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -22,6 +22,16 @@ export async function POST(req: Request) {
   if (!roles.includes("watch_lead") && !roles.includes("system_admin")) return new NextResponse(null, { status: 404 });
   const code = String(form.get("registry") ?? "").trim().toUpperCase().slice(0, 4);
   const back = `/${locale}/ops/figures`;
+  const star = String(form.get("star") ?? "").slice(0, 600), unstar = String(form.get("unstar") ?? "").slice(0, 600);
+  if (star || unstar) {
+    // the lead marks a name as an agent he knows although it is not on the registry's list, or takes the mark off (migration 0140)
+    const list = String(form.get("list") ?? "") === "owner" ? "owner" : "agent";
+    try { await setAgentKnown(session, code, star || unstar, !!star); return go(req, back, { registry: code, list: star ? "agent" : list, saved: "known" }, "agents"); }
+    catch (e) {
+      console.error(JSON.stringify({ level: "error", at: "ops.figures.known", message: ((e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "").slice(0, 200) }));
+      return go(req, back, { registry: code, list, error: "move" }, "agents");
+    }
+  }
   const move = String(form.get("move") ?? "").slice(0, 600);
   if (move) {
     // a name is moved to the agents or to the owners (migration 0136); the page comes back on the list the person was on

@@ -8,10 +8,11 @@ export interface AgentFigureRow { rank: number; name: string; marks: string; sha
   /** said under the name when more than one printed spelling is counted on the line */ spellings?: string;
   /** the key the name is counted under: what a move names */ id: string;
   /** the marks as a number, for the groups */ count: number;
-  /** agent or owner: sorted by Meesam, or placed by a person */ kind: "agent" | "owner"; placed: boolean }
+  /** agent or owner: sorted by Meesam, or placed by a person */ kind: "agent" | "owner"; placed: boolean;
+  /** marked by hand as a known agent, not on the registry's list */ known: boolean }
 export interface AgentFigureLabels { search: string; found: string; none: string; head: string[]; star: string; onlyStar: string;
   agents: string; owners: string; ownersNote: string; toOwners: string; toAgents: string; placed: string; show: string; hide: string;
-  /** one label for each band, in the order of BANDS */ bands: string[]; bandSum: string; allBands: string; seeMarks: string }
+  /** one label for each band, in the order of BANDS */ bands: string[]; bandSum: string; allBands: string; seeMarks: string; knownStar: string; addKnown: string; removeKnown: string }
 
 /** The groups by number of marks (Founder, 1 Dec 2026): 100 and more, 50 to 99, 10 to 49, 2 to 9, and 1. The lower bound of each. */
 const BANDS = [100, 50, 10, 2, 1];
@@ -37,8 +38,8 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
   const folded = useMemo(() => rows.map((r) => fold(r.name)), [rows]);
   const want = fold(q);
   const inTab = rows.filter((r) => r.kind === tab);
-  const shown = rows.filter((r, i) => r.kind === tab && (!want || folded[i]!.includes(want)) && (!only || r.registered));
-  const anyStar = inTab.some((r) => r.registered);
+  const shown = rows.filter((r, i) => r.kind === tab && (!want || folded[i]!.includes(want)) && (!only || r.registered || r.known));
+  const anyStar = inTab.some((r) => r.registered || r.known);
   const count = (k: "agent" | "owner") => rows.reduce((a, r) => a + (r.kind === k ? 1 : 0), 0);
   const groups = BANDS.map((_, b) => (band === null || band === b ? shown.filter((r) => bandOf(r.count) === b) : []));
   const inBand = groups.reduce((a, g) => a + g.length, 0);
@@ -85,7 +86,9 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
                     </button>
                   </th></tr>
                   {isOpen ? g.map((a) => (
-                    <tr key={a.id}><td className="num">{a.rank}</td><td className="fig-names__n">{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span> : null} <a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
+                    <tr key={a.id}><td className="num">{a.rank}</td><td className="fig-names__n">{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span>
+                      : a.known ? (canMove ? <button type="submit" name="unstar" value={a.id} className="fig-starb fig-starb--on" title={labels.removeKnown} aria-label={labels.removeKnown}>★</button> : <span className="fig-star fig-star--known" title={labels.knownStar} aria-label={labels.knownStar} role="img">★</span>)
+                      : canMove ? <button type="submit" name="star" value={a.id} className="fig-starb" title={labels.addKnown} aria-label={labels.addKnown}>☆</button> : null} <a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
                       {a.spellings || a.placed ? <div className="ms-cap">{[a.spellings, a.placed ? labels.placed : ""].filter(Boolean).join(" · ")}</div> : null}</td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
                       {a.years.map((y, k) => <td key={k} className="num">{y}</td>)}
                       <td className="ms-cap">{a.seen}</td>

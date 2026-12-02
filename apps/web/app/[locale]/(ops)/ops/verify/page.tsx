@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
  * Operations Console → Verify marks (plan item A2): the issues whose marks were read by the AI reader, with how many
  * still wait for a person. Only a verified mark is matched to trademarks and compared for alerts.
  */
-export default async function OpsVerify({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
+export default async function OpsVerify({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ error?: string; saved?: string; n?: string; left?: string }> }) {
   const { locale } = await params;
-  const { error, saved } = await searchParams;
+  const { error, saved, n: acceptedN, left: leftN } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const issues = await listVerifyIssues();
@@ -27,7 +27,9 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
     <>
       {busy ? <AutoRefresh seconds={8} /> : null}
       <PageHead title={t("ops.verify.title")} sub={t("ops.verify.sub")} />
-      {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`ops.saved.${saved}`)}</div></div> : null}
+      {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{saved === "acceptedWaiting" && acceptedN !== undefined
+        ? `${t("ops.verify.acceptedN", { n: Number(acceptedN) || 0 })}${Number(leftN) > 0 ? ` ${t("ops.verify.acceptedLeft", { n: Number(leftN) })}` : ""}`
+        : t(`ops.saved.${saved}`)}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.errors.${error}`)}</div></div> : null}
       <Panel title={`${t("ops.verify.issues")} · ${issues.length}`}>
         {issues.length === 0 ? <p className="ms-sub">{t("ops.verify.none")}</p> : (
@@ -46,8 +48,9 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
                 <td><div className="vq__rowacts">{i.waiting ? <Link className="ms-btn ms-btn--sm" href={`/${locale}/ops/verify/${i.issue_id}`}>{t("ops.verify.start")}</Link> : <span className="flag flag-green">{t("ops.verify.allDone")}</span>}
                   {/* the lead accepts an issue's waiting marks as read, in one step (0133): folded, so that it is never pressed by mistake */}
                   {lead && i.waiting > 0 ? (
-                    <details>
+                    <details style={{ maxInlineSize: 240 }}>
                       <summary className="ms-btn ms-btn--sm ms-btn--quiet" style={{ display: "inline-block", cursor: "pointer" }}>{t("ops.verify.acceptAll")}</summary>
+                      {/* kept as narrow as the buttons, so that opening it does not push the table's columns about */}
                       <form method="post" action="/api/ops/verify" style={{ marginBlockStart: 8 }}>
                         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="issue" value={i.issue_id} />
                         <p className="ms-cap">{t("ops.verify.acceptAllNote")}</p>

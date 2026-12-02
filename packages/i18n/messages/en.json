@@ -2583,11 +2583,12 @@
       "goodsLong": "A very long list ({n} characters): shown as read. It is kept as it is when you confirm; it cannot be edited here.",
       "pageComing": "The gazette page of this mark is being cut out of the issue. It appears here by itself, usually within a minute; for a large bulletin the first one takes a few minutes.",
       "correctedN": "{n} corrected",
-      "acceptedN": "{n} accepted by rules",
+      "acceptedN": "{n} waiting marks were accepted as read and are being compared; the counts update within a minute.",
       "file": "File inside the issue's archive: {name}",
       "acceptAll": "Accept all as read",
       "acceptAllNote": "Every waiting mark of this issue is accepted as the reader left it, without a person's check, and is compared for alerts. Each mark keeps a note saying so. A mark with no number stays waiting. This cannot be undone here.",
-      "acceptAllDo": "Accept the {n} waiting marks"
+      "acceptAllDo": "Accept {n} marks",
+      "acceptedLeft": "{n} marks stay waiting because the reader found no number for them: they can only be verified one by one."
     },
     "pictures": {
       "title": "Pictures",

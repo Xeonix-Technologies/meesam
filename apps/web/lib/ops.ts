@@ -283,7 +283,12 @@ export const getMarkAux = async (issueId: string, markId: string, lang: string) 
     FROM watch.published_mark m WHERE m.issue_id = ${issueId}::uuid AND m.id = ${markId}::uuid`))[0] ?? null;
 export const requestMarkPages = (s: Session, issueId: string, markId: string) => act(s, sql`SELECT watch.fn_mark_pages_request(${issueId}::uuid, ${markId}::uuid)`);
 /** The lead accepts every waiting mark of an issue as read, in one step (0133): not checked by a person, and each mark says so. */
-export const acceptIssueWaiting = (s: Session, issueId: string) => act(s, sql`SELECT watch.fn_issue_accept_waiting(${issueId}::uuid)`);
+export const acceptIssueWaiting = async (s: Session, issueId: string): Promise<{ accepted: number; left: number }> => {
+  const accepted = (await readAs<{ n: number }>(s, sql`SELECT watch.fn_issue_accept_waiting(${issueId}::uuid) AS n`))[0]?.n ?? 0;
+  // what still waits is a mark with no number: nothing can be matched to it, so it is never accepted this way
+  const left = (await read<{ n: number }>(sql`SELECT count(*)::int AS n FROM watch.published_mark m WHERE m.issue_id = ${issueId}::uuid AND m.verify_state = 'ai_extracted'`))[0]?.n ?? 0;
+  return { accepted, left };
+};
 export const compareIssueAgain = (s: Session, issueId: string) => act(s, sql`SELECT watch.fn_issue_compare_again(${issueId}::uuid)`);
 export const requestTranslation = (s: Session, issueId: string, markId: string, lang: string) => act(s, sql`SELECT watch.fn_translation_request(${issueId}::uuid, ${markId}::uuid, ${lang})`);
 export const rejectMark = (s: Session, issueId: string, markId: string, reason: string) => act(s, sql`SELECT watch.fn_mark_reject(${issueId}::uuid, ${markId}::uuid, ${reason})`);

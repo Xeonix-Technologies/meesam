@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const action = String(form.get("action") ?? "");
   if (action === "accept_waiting" && UUID.test(issue)) {
     // the lead accepts every waiting mark of an issue as read (migration 0133; Founder, 1 Dec 2026); the database checks the role
-    try { await acceptIssueWaiting(session, issue); return go(req, `/${locale}/ops/verify`, { saved: "acceptedWaiting" }); }
+    try { const r = await acceptIssueWaiting(session, issue); return go(req, `/${locale}/ops/verify`, { saved: "acceptedWaiting", n: String(r.accepted), left: String(r.left) }); }
     catch (e) {
       console.error(JSON.stringify({ level: "error", at: "ops.verify", action, message: (e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message }));
       return go(req, `/${locale}/ops/verify`, { error: "generic" });

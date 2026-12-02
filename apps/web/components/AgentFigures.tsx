@@ -30,7 +30,7 @@ const fold = (v: string) => v.toLowerCase().normalize("NFKD").replace(/[\u064B-\
 export function AgentFigures({ rows, labels, locale, registry, canMove, start }: { rows: AgentFigureRow[]; labels: AgentFigureLabels; locale: string; registry: string; canMove: boolean; start: "agent" | "owner" }) {
   const marksOf = (id: string) => `/${locale}/ops/figures/marks?registry=${registry}&key=${encodeURIComponent(id)}`;
   const [q, setQ] = useState("");
-  const [only, setOnly] = useState(false);
+  // no star is drawn in this table (Founder, 2 Dec 2026): since agents and owners stand in two lists, the list a name is in says it; a name is moved with its button
   const [tab, setTab] = useState<"agent" | "owner">(start);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   /** the group of marks shown: every group, or one of BANDS by its place */
@@ -38,8 +38,7 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
   const folded = useMemo(() => rows.map((r) => fold(r.name)), [rows]);
   const want = fold(q);
   const inTab = rows.filter((r) => r.kind === tab);
-  const shown = rows.filter((r, i) => r.kind === tab && (!want || folded[i]!.includes(want)) && (!only || r.registered || r.known));
-  const anyStar = inTab.some((r) => r.registered || r.known);
+  const shown = rows.filter((r, i) => r.kind === tab && (!want || folded[i]!.includes(want)));
   const count = (k: "agent" | "owner") => rows.reduce((a, r) => a + (r.kind === k ? 1 : 0), 0);
   const groups = BANDS.map((_, b) => (band === null || band === b ? shown.filter((r) => bandOf(r.count) === b) : []));
   const inBand = groups.reduce((a, g) => a + g.length, 0);
@@ -60,7 +59,6 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
         <span className="ms-field__l">{labels.search}</span>
         <input className="ms-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} dir="auto" />
       </label>
-      {anyStar ? <label className="ms-row" style={{ gap: 6, alignItems: "center" }}><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /><span><span className="fig-star" aria-hidden="true">★</span> {labels.onlyStar}</span></label> : null}
       <p className="ms-cap" role="status">{labels.found.replace("{n}", nf.format(inBand)).replace("{of}", nf.format(inTab.length))}</p>
       {/* one tab for each group by number of marks, right above the table (Founder, 1 Dec 2026) */}
       <div className="ms-row" role="tablist" style={{ marginBlockEnd: 8 }}>
@@ -86,9 +84,7 @@ export function AgentFigures({ rows, labels, locale, registry, canMove, start }:
                     </button>
                   </th></tr>
                   {isOpen ? g.map((a) => (
-                    <tr key={a.id}><td className="num">{a.rank}</td><td className="fig-names__n">{a.registered ? <span className="fig-star" title={labels.star} aria-label={labels.star} role="img">★</span>
-                      : a.known ? (canMove ? <button type="submit" name="unstar" value={a.id} className="fig-starb fig-starb--on" title={labels.removeKnown} aria-label={labels.removeKnown}>★</button> : <span className="fig-star fig-star--known" title={labels.knownStar} aria-label={labels.knownStar} role="img">★</span>)
-                      : canMove ? <button type="submit" name="star" value={a.id} className="fig-starb" title={labels.addKnown} aria-label={labels.addKnown}>☆</button> : null} <a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
+                    <tr key={a.id}><td className="num">{a.rank}</td><td className="fig-names__n"><a href={marksOf(a.id)} target="_blank" rel="noopener" title={labels.seeMarks}><bdi>{a.name}</bdi></a>
                       {a.spellings || a.placed ? <div className="ms-cap">{[a.spellings, a.placed ? labels.placed : ""].filter(Boolean).join(" · ")}</div> : null}</td><td className="num"><b>{a.marks}</b></td><td className="num">{a.share}</td>
                       {a.years.map((y, k) => <td key={k} className="num">{y}</td>)}
                       <td className="ms-cap">{a.seen}</td>

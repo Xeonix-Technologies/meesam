@@ -567,6 +567,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 
 /* Operations Console → Figures: two panels side by side where there is room, and a plain bar beside a count */
 .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.fig-year { max-inline-size: 160px; margin-block-end: 10px; }
 .fig-bar { display: block; inline-size: 100%; min-inline-size: 60px; block-size: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .fig-bar > span { display: block; block-size: 100%; background: var(--ink-muted); }
 

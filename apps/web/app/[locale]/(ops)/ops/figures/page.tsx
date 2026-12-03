@@ -6,6 +6,7 @@ import { getFigures, listFigureRegistries, listNameGroups, type NameGroup } from
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { AgentFigures } from "@/components/AgentFigures";
+import { MonthFigures } from "@/components/MonthFigures";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,6 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
     ? await Promise.all([listNameGroups(session, code, "spelling"), listNameGroups(session, code, "wording")]).catch(() => [none, none] as const) : [none, none] as const;
   const total = f ? f.months.reduce((a, m) => a + m.national + m.international, 0) : 0;
   const national = f ? f.months.reduce((a, m) => a + m.national, 0) : 0;
-  const peak = f ? Math.max(1, ...f.months.map((m) => m.national + m.international)) : 1;
   // a row for each year, growing as issues are loaded, older years included when they are added (Founder, 30 Nov 2026)
   const years = f ? [...f.months.reduce((a, m) => { const y = m.month.slice(0, 4); const r = a.get(y) ?? { year: y, issues: 0, national: 0, international: 0 }; r.issues += m.issues; r.national += m.national; r.international += m.international; return a.set(y, r); }, new Map<string, { year: string; issues: number; national: number; international: number }>()).values()].sort((a, b) => a.year.localeCompare(b.year)) : [];
   const peakYear = Math.max(1, ...years.map((y) => y.national + y.international));
@@ -71,12 +71,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
           </Panel>
           <div className="fig-grid">
             <Panel title={t("ops.figures.perMonth")} sub={t("ops.figures.perMonthSub")}>
-              <Table head={[t("ops.figures.month"), t("ops.figures.issues"), t("ops.figures.national"), t("ops.figures.international"), t("ops.figures.marks"), ""]}>
-                {f.months.map((m) => (
-                  <tr key={m.month}><td className="num">{m.month}</td><td className="num">{n(m.issues)}</td><td className="num">{n(m.national)}</td><td className="num">{n(m.international)}</td>
-                    <td className="num"><b>{n(m.national + m.international)}</b></td><td>{bar(m.national + m.international, peak)}</td></tr>
-                ))}
-              </Table>
+              <MonthFigures months={f.months} locale={locale} labels={{ year: t("ops.figures.year"), month: t("ops.figures.month"), issues: t("ops.figures.issues"), national: t("ops.figures.national"), international: t("ops.figures.international"), marks: t("ops.figures.marks") }} />
             </Panel>
             <Panel title={t("ops.figures.countries")} sub={t("ops.figures.countriesSub")}>
               <Table head={[t("ops.figures.country"), t("ops.figures.marks"), t("ops.figures.share")]}>

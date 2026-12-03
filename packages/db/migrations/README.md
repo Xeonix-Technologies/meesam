@@ -162,3 +162,4 @@ Database roles (`SET LOCAL ROLE` per transaction; see `withAccount` / `withRole`
 context exists yet.
 
 Open rulings carried as `-- RULING NEEDED` in the SQL: initial risk-band thresholds (0.85 / 0.70 / floor 0.55 as an engineering start).
+| `0143_picture_compare.sql` | Founder, 3 Dec 2026: pictures are compared for alerts. `core.record_image` gains `siglip_engine`, `dino_engine`, `failed`; `core.fn_record_images_pending`, `fn_record_image_set`, `fn_record_image_failed` (worker); a trigger on `core.record` queues `core.record_embed` when the mark's image is set. `watch.candidate.picture`; a new `watch.engine_config` version with `rules.picture` (the levels); `watch.fn_compare_pictures(issue, record)`; `fn_compare_issue` and `fn_compare_record` run it after the words; `fn_alerts_settle` leaves a picture's alert; `fn_alert_mails_take` names a picture match; `watch.fn_alert_pictures(alert)` for the alert's own account. Needs pgvector. |

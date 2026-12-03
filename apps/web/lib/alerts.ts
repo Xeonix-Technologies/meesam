@@ -18,6 +18,9 @@ export interface AlertRow {
   pub_text: I18nText | null; pub_no: string | null; pub_classes: number[]; /** the registry printed the class label and left it blank */ pub_classes_blank: boolean; applicant_name: string | null; applicant_country: string | null; agent_name: string | null;
   published_on: string; issue_no: string; /** found in an issue loaded as history (migration 0118): Very high only, never e-mailed */ past: boolean; score: number; goods: string | null;
   /** translation into the reader's language, beside the registry's own text (migration 0080) */
+  /** what the comparison of the two pictures found (migration 0143); null where the pictures were not matched */
+  picture: { band: "very_high" | "high" | "medium"; siglip?: number; dino?: number; same?: boolean } | null;
+  /** the registry printed a picture for the published mark, and it may be shown */ pub_image: boolean; /** the document that is the trademark's own image */ own_image: string | null;
   t: Partial<Record<"applicant_name" | "agent_name" | "goods", string>> | null; class_kind: "same" | "different" | "related" | "outside"; class_overlap: number[]; reasons: Reason[];
 }
 
@@ -34,7 +37,8 @@ export async function listAlerts(s: Session, view: AlertView, recordId?: string,
            r.mark_text, COALESCE(r.registration_no, r.application_no) AS number, COALESCE(c.explanation -> 'record_classes', '[]'::jsonb) AS record_classes,
            m.mark_text AS pub_text, m.application_no AS pub_no, m.classes::int[] AS pub_classes, COALESCE(m.extraction -> 'not_printed' ? 'classes', false) AS pub_classes_blank, m.applicant_name, m.applicant_country, m.agent_name,
            m.publication_date::text AS published_on, i.issue_no, i.past, c.score::float8 AS score, c.explanation ->> 'class' AS class_kind, c.class_overlap::int[] AS class_overlap,
-           COALESCE(c.explanation -> 'reasons', '[]'::jsonb) AS reasons, m.extraction ->> 'goods' AS goods, CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t
+           COALESCE(c.explanation -> 'reasons', '[]'::jsonb) AS reasons, c.picture, (m.extraction ? 'image_key') AS pub_image,
+           (SELECT d.id FROM core.document d WHERE d.id = r.mark_image_doc_id AND d.removed_at IS NULL AND d.content_type LIKE 'image/%') AS own_image, m.extraction ->> 'goods' AS goods, CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t
       FROM watch.alert a
       JOIN watch.candidate c ON c.id = a.candidate_id
       JOIN watch.published_mark m ON m.id = c.published_mark_id AND m.registry_id = a.registry_id
@@ -49,6 +53,12 @@ export async function listAlerts(s: Session, view: AlertView, recordId?: string,
      ORDER BY (a.status = 'new') DESC, (c.explanation ->> 'class' = 'same') DESC, a.risk_band, a.opposition_deadline NULLS LAST, a.created_at DESC
      LIMIT 300`));
   return r as unknown as AlertRow[];
+}
+
+/** The published picture behind one of the account's own alerts (migration 0143): the key of its file, or null. */
+export async function alertPublishedPicture(s: Session, alertId: string): Promise<string | null> {
+  const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT published_key FROM watch.fn_alert_pictures(${alertId}::uuid)`));
+  return (r as unknown as Array<{ published_key: string | null }>)[0]?.published_key ?? null;
 }
 
 export async function countNewAlerts(s: Session): Promise<number> {

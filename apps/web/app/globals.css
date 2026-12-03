@@ -506,6 +506,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .al-card__when { text-align: end; }
 .al-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
 .al-pair > section { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-inline-size: 0; overflow-wrap: anywhere; }
+.al-pic { display: block; max-inline-size: 100%; inline-size: auto; block-size: 96px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-block-end: 8px; }
 .al-why ul { margin: 4px 0; padding-inline-start: 18px; }
 .al-acts { display: flex; gap: 12px 24px; flex-wrap: wrap; align-items: flex-end; padding-block-start: 10px; border-block-start: 1px dashed var(--line); }
 .al-acts .ms-row { align-items: flex-end; gap: 8px; flex-wrap: wrap; }

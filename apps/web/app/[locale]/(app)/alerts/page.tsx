@@ -73,12 +73,16 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                 <div className="al-pair">
                   <section>
                     <div className="ms-cap">{t("alerts.yours")}</div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {a.own_image ? <img className="al-pic" src={`/api/documents/${a.own_image}?inline`} alt={t("alerts.pictureYours")} loading="lazy" /> : null}
                     <Link href={`/${locale}/records/${a.record_id}`}><MarkName size="sm" runs={[a.mark_text?.ar, a.mark_text?.en]} /></Link>
                     <div className="ms-cap num">{a.home_code ?? a.registry_code}{a.number ? ` · ${a.number}` : ""}{a.home_code && a.home_code !== a.registry_code ? <span> · {t("alerts.watchedIn", { registry: a.registry_code })}</span> : null}</div>
                     <div className="ms-cap">{t("alerts.classes", { classes: a.record_classes.join(", ") || "—" })}</div>
                   </section>
                   <section>
                     <div className="ms-cap">{t("alerts.published", { registry: a.registry_code, issue: a.issue_no, date: formatDate(a.published_on, locale) })}</div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {a.pub_image ? <img className="al-pic" src={`/api/alerts/picture?alert=${a.id}`} alt={t("alerts.picturePublished")} loading="lazy" /> : null}
                     <MarkName size="sm" runs={[a.pub_text?.ar, a.pub_text?.en]} />
                     <div className="ms-cap num" dir="ltr">{a.pub_no ?? "—"}</div>
                     <div className="ms-cap">{t("alerts.classes", { classes: a.pub_classes.join(", ") || (a.pub_classes_blank ? t("alerts.classesNotPrinted") : "—") })}</div>
@@ -95,8 +99,12 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                 </div>
                 <div className="al-why">
                   <div className="ms-cap">{t("alerts.why")}</div>
-                  <ul>{reasonText(a).map((x, k) => <li key={k}>{x}</li>)}</ul>
-                  <div className="ms-cap">{t("alerts.score", { pct: Math.round(a.score * 100) })}</div>
+                  <ul>
+                    {a.picture ? <li><b>{t(a.picture.same ? "alerts.reasons.same_picture" : "alerts.reasons.looks_alike", { band: t(`alerts.band.${a.picture.band}`) })}</b></li> : null}
+                    {reasonText(a).map((x, k) => <li key={k}>{x}</li>)}
+                  </ul>
+                  {a.reasons.length ? <div className="ms-cap">{t("alerts.score", { pct: Math.round(a.score * 100) })}</div> : null}
+                  {a.picture ? <div className="ms-cap">{t("alerts.pictureNote")}</div> : null}
                 </div>
                 {canAct ? (
                   <div className="al-acts">

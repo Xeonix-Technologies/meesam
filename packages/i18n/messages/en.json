@@ -429,7 +429,9 @@
       "sameClass": "same class",
       "otherClass": "different classes",
       "noWording": "a mark without wording",
-      "more": "and {n} more."
+      "more": "and {n} more.",
+      "itemPicture": "{mark} ({registry}): the pictures look alike, {band}, {cls}",
+      "pictureToo": "The pictures look alike too."
     },
     "agencyInvite": {
       "subject": "{owner} invites your office to Meesam",
@@ -2979,7 +2981,9 @@
       "sounds_alike": "The two sound alike in {script}.",
       "sounds_alike_cross": "The Arabic wording of one sounds like the Latin wording of the other.",
       "sounds_alike_weak": "The two sound somewhat alike in {script} ({pct}%).",
-      "sounds_alike_cross_weak": "The Arabic wording of one sounds somewhat like the Latin wording of the other."
+      "sounds_alike_cross_weak": "The Arabic wording of one sounds somewhat like the Latin wording of the other.",
+      "looks_alike": "The two pictures look alike ({band}).",
+      "same_picture": "The two pictures are the same image."
     },
     "enterDeadline": "Last day to oppose",
     "dismissWhy": "Reason for dismissing",
@@ -3024,7 +3028,10 @@
     "translationNote": "Translated by Meesam for your convenience. The registry's own text is the official one.",
     "watchedIn": "watched in {registry}",
     "past": "Past issue: published {date}",
-    "classesNotPrinted": "not printed by the registry"
+    "classesNotPrinted": "not printed by the registry",
+    "pictureYours": "Your trademark's picture",
+    "picturePublished": "The published mark's picture",
+    "pictureNote": "The pictures are compared by Meesam's picture models. They describe a likeness of shape and design; the decision is yours."
   },
   "pricing": {
     "title": "Pricing",

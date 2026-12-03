@@ -5,7 +5,8 @@ import { getObject, vaultConfig, withRole, type Db, type Job } from "@meesam/db"
  * The vectors of each published mark's picture (migrations 0090 and 0091; Founder, 25 Nov 2026: SigLIP 2, and
  * DINOv3 where the picture service has it). The picture cut out of the bulletin is sent to the embeddings service
  * inside the project's private network (EMBEDDINGS_URL), once for each model the service says it has, and each
- * vector is kept beside the mark with the engine that made it. Nothing is compared here.
+ * vector is kept beside the mark with the engine that made it. After the last round the issue's pictures are
+ * compared with the pictures of the watched trademarks (migration 0143).
  *
  * Without EMBEDDINGS_URL the job does nothing and says so once: an environment without the picture service
  * (production, until it is switched on there) is not an error. The job works through a few hundred marks and
@@ -67,5 +68,9 @@ export async function runMarkEmbed(conn: Db, job: Job, log: Log): Promise<void> 
   if (marks.length > BATCH) {
     const round = Number(payload.round ?? 0) + 1;
     await q(sql`SELECT platform.enqueue_job('watch.mark_embed', jsonb_build_object('issue_id', ${issueId}::uuid, 'round', ${round}::int), now(), ${`watch.mark_embed:${issueId}:${job.id}:${round}`})`);
+    return;
   }
+  // the last round: the issue's pictures against the pictures of the watched trademarks (migration 0143)
+  const n = await q<{ n: number }>(sql`SELECT watch.fn_compare_pictures(${issueId}::uuid, NULL) AS n`);
+  log("info", "mark_embed.compared", { issue: issueId, alerts: Number(n[0]?.n ?? 0) });
 }

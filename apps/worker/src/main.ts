@@ -12,6 +12,7 @@ import { runMarkPictures } from "./watch/mark-pictures.js";
 import { runMarkEmbed } from "./watch/mark-embed.js";
 import { runRecordEmbed } from "./watch/record-embed.js";
 import { runLogoRun } from "./watch/logo-words.js";
+import { runBenchImport, runBenchRun } from "./watch/bench.js";
 import { runTranslate } from "./watch/translate.js";
 
 /**
@@ -150,6 +151,9 @@ const longHandlers: Record<string, Handler> = {
   "core.record_embed": (conn, job) => runRecordEmbed(conn, job, log),
   // The words inside the published pictures, read by the AI reader on the lead's request and compared as words (migration 0144).
   "watch.logo_run": (conn, job) => runLogoRun(conn, job, log),
+  // The watch's test bench: a scoring of every pair, and the load of a public set of decided conflicts (migration 0146).
+  "watch.bench_run": (conn, job) => runBenchRun(conn, job, log),
+  "watch.bench_import": (conn, job) => runBenchImport(conn, job, log),
   // What a registry published, translated beside its own text for the reviewer or for the users of an alerted account (migration 0080).
   "watch.translate": (conn, job) => runTranslate(conn, job, log),
 };

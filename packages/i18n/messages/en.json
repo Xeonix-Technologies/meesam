@@ -2118,7 +2118,8 @@
       "reading": "Reading",
       "verify": "Verify marks",
       "pictures": "Pictures",
-      "figures": "Figures"
+      "figures": "Figures",
+      "bench": "Test bench"
     },
     "noUploadTitle": "Meesam downloads publications itself",
     "noUpload": "When a download fails it is retried automatically. A file is taken from a person only for a registry switched to \"collected by hand\", a temporary exception (ruling of 19 Nov 2026) for sites that refuse the downloader.",
@@ -2970,6 +2971,76 @@
       "title": "This page could not be shown",
       "body": "Nothing was lost or changed. Send a screenshot of this box to the developer: the line below says what failed.",
       "again": "Try again"
+    },
+    "bench": {
+      "title": "Test bench",
+      "sub": "Pairs of marks with the answer a person or an office gave, scored by the watch's own word engine with the settings in force. Each change of the levels is measured here before it reaches the alerts. Staff only; nothing here raises an alert.",
+      "result": "Last scoring",
+      "noPairs": "The bench has no pairs yet.",
+      "count": "{what}: {n}",
+      "lastRun": "Scored {date} with engine settings version {config}; {n} pairs.",
+      "caught": "Caught: {pct} ({n} reached Medium or stronger)",
+      "falseAlerts": "Would alert wrongly: {pct} ({n} reached Medium or stronger)",
+      "noRun": "Not scored yet.",
+      "run": "Score all pairs now",
+      "status": {
+        "queued": "Scoring waits for the worker…",
+        "running": "Scoring…",
+        "failed": "The last scoring failed"
+      },
+      "band": {
+        "very_high": "Very high",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low",
+        "none": "None"
+      },
+      "kind": {
+        "lead_alert": "Your pairs that should alert",
+        "lead_no_alert": "Your pairs that should not alert",
+        "cmad_alert": "Decided conflicts, Brazil (should alert)",
+        "cmad_no_alert": "Brazil (should not alert)"
+      },
+      "pairs": "Pairs",
+      "pairsHint": "Your own pairs (your agents' real cases, decisions you know), then the decided conflicts the last scoring missed, strongest first: these show what the engine does not see yet.",
+      "noLeadPairs": "No pairs to show.",
+      "expect": {
+        "alert": "Should alert",
+        "no_alert": "Should not alert"
+      },
+      "got": "scored {band} ({score})",
+      "notScored": "not scored yet",
+      "src": {
+        "cmad": "Brazil, CMAD"
+      },
+      "remove": "Remove",
+      "aEn": "Earlier mark (Latin)",
+      "aAr": "Earlier mark (Arabic)",
+      "bEn": "Later mark (Latin)",
+      "bAr": "Later mark (Arabic)",
+      "expected": "The right answer",
+      "note": "Where it comes from (case, office, agent)",
+      "add": "Add the pair",
+      "sets": "Public sets of decided conflicts",
+      "cmad": "Conflicting Marks Archive Dataset (CMAD): 18,355 pairs of marks refused by Brazil's office (INPI) for conflict with a registered mark. journal Data 9(2):33, 2024; Zenodo record 10608109; licence CC BY 4.0. Loaded as pairs that should alert; words only for now.",
+      "import": {
+        "done": "Loaded: {added} new pairs of {rows} rows",
+        "failed": "Not loaded"
+      },
+      "load": "Load the Brazilian set (CMAD)",
+      "saved": {
+        "bench_add": "The pair was added.",
+        "bench_remove": "The pair was removed.",
+        "bench_run": "The scoring has started. This page refreshes itself.",
+        "bench_import": "Loading has started on the worker; the result shows here in a few minutes."
+      },
+      "errors": {
+        "benchRole": "Only the watch operations lead works the bench.",
+        "benchInput": "Enter both marks (Latin or Arabic) and the right answer.",
+        "benchEmpty": "The bench has no pairs to score.",
+        "benchRunning": "A scoring is already running.",
+        "generic": "That did not work. Please try again."
+      }
     }
   },
   "alerts": {

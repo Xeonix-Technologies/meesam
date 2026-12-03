@@ -1,0 +1,106 @@
+import { notFound } from "next/navigation";
+import { formatDateTime, isLocale, translator } from "@meesam/i18n";
+import { PageHead, Panel } from "@/components/ms";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { getSession } from "@/lib/session";
+import { staffRoles } from "@/lib/staff";
+import { benchCounts, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
+
+export const dynamic = "force-dynamic";
+
+const BANDS = ["very_high", "high", "medium", "low", "none"] as const;
+
+/**
+ * Operations Console → Test bench (migration 0146). Pairs of marks with the answer a person or an office gave, scored by
+ * the watch's own word engine with its settings in force, so that each change of the levels is measured on real cases
+ * (Founder, 3 Dec 2026: "strict first, then loosen from the real cases seen"). Staff only; nothing here raises an alert.
+ */
+export default async function OpsBenchPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const { locale } = await params;
+  const { saved, error } = await searchParams;
+  if (!isLocale(locale)) notFound();
+  const t = translator(locale);
+  const session = await getSession();
+  const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
+  const [runs, counts, imports] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports()]);
+  const last = runs.find((r) => r.status === "done") ?? null;
+  const pairs = await listBenchPairs(last?.id ?? null);
+  const busy = runs.some((r) => r.status === "queued" || r.status === "running");
+  const num = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const pct = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "—");
+  const words = (x: { en?: string; ar?: string }) => [x.en, x.ar].filter(Boolean).join(" · ");
+  const SAVED = ["bench_add", "bench_remove", "bench_run", "bench_import"];
+  const ERRORS = ["benchRole", "benchInput", "benchEmpty", "benchRunning", "generic"];
+  return (
+    <>
+      {busy ? <AutoRefresh seconds={15} /> : null}
+      <PageHead title={t("ops.bench.title")} sub={t("ops.bench.sub")} />
+      {saved && SAVED.includes(saved) ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`ops.bench.saved.${saved}`)}</div></div> : null}
+      {error && ERRORS.includes(error) ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.bench.errors.${error}`)}</div></div> : null}
+
+      <Panel title={t("ops.bench.result")}>
+        <p className="ms-cap">{counts.length === 0 ? t("ops.bench.noPairs") : counts.map((c) => t("ops.bench.count", { what: t(`ops.bench.kind.${c.source}_${c.expected}`), n: num(c.n) })).join(" · ")}</p>
+        {last && last.summary ? (
+          <div className="ops-list">
+            <p className="ms-cap">{t("ops.bench.lastRun", { date: formatDateTime(last.finished_at ?? last.created_at, locale), config: last.config ?? "—", n: num(last.pairs) })}</p>
+            {Object.entries(last.summary).map(([k, v]) => {
+              const expected = k.endsWith(":alert") ? "alert" : "no_alert";
+              return (
+                <div key={k} className="ms-note" role="group">
+                  <div className="ms-note__t"><b>{t(`ops.bench.kind.${k.replace(":", "_")}`)}</b> · {num(v.pairs ?? 0)}</div>
+                  <div><b>{t(expected === "alert" ? "ops.bench.caught" : "ops.bench.falseAlerts", { pct: pct(v.alerted ?? 0, v.pairs ?? 0), n: num(v.alerted ?? 0) })}</b></div>
+                  <div className="ms-cap">{BANDS.map((b) => `${t(`ops.bench.band.${b}`)} ${num(v[b] ?? 0)}`).join(" · ")}</div>
+                </div>
+              );
+            })}
+          </div>
+        ) : <p className="ms-sub">{t("ops.bench.noRun")}</p>}
+        {runs.filter((r) => r.status !== "done").slice(0, 1).map((r) => <p key={r.id} className="ms-cap">{t(`ops.bench.status.${r.status}`)}{r.error ? ` · ${r.error}` : ""}</p>)}
+        {lead ? (
+          <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
+            <button type="submit" name="action" value="bench_run" className="ms-btn" disabled={busy || counts.length === 0}>{t("ops.bench.run")}</button></form>
+        ) : null}
+      </Panel>
+
+      <Panel title={t("ops.bench.pairs")}>
+        <p className="ms-cap">{t("ops.bench.pairsHint")}</p>
+        {pairs.length === 0 ? <p className="ms-sub">{t("ops.bench.noLeadPairs")}</p> : (
+          <div className="ops-list">
+            {pairs.map((p) => (
+              <div key={p.id} className="ms-note" role="group">
+                <div className="ms-note__t"><bdi>{words(p.a_text)}</bdi> ↔ <bdi>{words(p.b_text)}</bdi></div>
+                <div className="ms-cap">{t(`ops.bench.expect.${p.expected}`)} · {p.band ? t("ops.bench.got", { band: t(`ops.bench.band.${p.band}`), score: Math.round((p.score ?? 0) * 100) }) : t("ops.bench.notScored")}{p.source !== "lead" ? ` · ${t(`ops.bench.src.${p.source}`)}` : ""}{p.note ? ` · ${p.note}` : ""}</div>
+                {lead && p.source === "lead" ? (
+                  <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={p.id} />
+                    <button type="submit" name="action" value="bench_remove" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.remove")}</button></form>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )}
+        {lead ? (
+          <form method="post" action="/api/ops" className="ops-form">
+            <input type="hidden" name="locale" value={locale} />
+            <label className="ms-field"><span className="ms-field__l">{t("ops.bench.aEn")}</span><input className="ms-input" name="a_en" maxLength={200} dir="ltr" /></label>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.bench.aAr")}</span><input className="ms-input" name="a_ar" maxLength={200} dir="rtl" /></label>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.bench.bEn")}</span><input className="ms-input" name="b_en" maxLength={200} dir="ltr" /></label>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.bench.bAr")}</span><input className="ms-input" name="b_ar" maxLength={200} dir="rtl" /></label>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.bench.expected")}</span>
+              <select className="ms-input" name="expected" defaultValue="alert"><option value="alert">{t("ops.bench.expect.alert")}</option><option value="no_alert">{t("ops.bench.expect.no_alert")}</option></select></label>
+            <label className="ms-field ops-form__wide"><span className="ms-field__l">{t("ops.bench.note")}</span><input className="ms-input" name="note" maxLength={300} /></label>
+            <div><button type="submit" name="action" value="bench_add" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.add")}</button></div>
+          </form>
+        ) : null}
+      </Panel>
+
+      <Panel title={t("ops.bench.sets")}>
+        <p className="ms-cap">{t("ops.bench.cmad")}</p>
+        {imports.map((i, k) => <p key={k} className="ms-cap">{formatDateTime(i.created_at, locale)} · {t(`ops.bench.import.${i.status}`, { added: num(i.added), rows: num(i.rows_seen) })}{i.status === "failed" && i.detail ? ` · ${i.detail}` : ""}</p>)}
+        {lead ? (
+          <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
+            <button type="submit" name="action" value="bench_import" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.load")}</button></form>
+        ) : null}
+      </Panel>
+    </>
+  );
+}

@@ -2023,3 +2023,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` words in scripts other than Latin and Arabic are not kept (the comparison knows only those two today).
 - `RULING NEEDED:` a stylised logo can be misread; the alert says the words were read by the AI reader. Whether a person should check the words read before they raise an alert is open (today they do not wait for a person, like marks read by rules).
 
+### 3 Dec 2026 (evening): resources for the watch — weak words and the test bench
+
+- Weak words (migration 0145, EU common practice CP5, "impact of non-distinctive/weak components"): the mechanism is in the word engine and the list (`engine_config.rules.weak_words`) is empty. `RULING NEEDED:` which words are weak (a proposed first list is in the reply of 3 Dec 2026 to the Founder); a list is a new `engine_config` version.
+- Test bench (migration 0146; Operations Console → Test bench): the lead adds pairs with their right answer (his agents' real cases, decisions he knows); "Load the Brazilian set" makes the worker fetch the Conflicting Marks Archive Dataset (Zenodo record 10608109, CC BY 4.0: 18,355 pairs refused by INPI for conflict) and adds the pairs that have wording on both sides as "should alert". "Score all pairs now" scores every pair with the settings in force and shows, per source, how many were caught and, for pairs that should not alert, how many would alert wrongly; the misses are listed to learn from. Words only for now; the pictures of the CMAD pairs are the next step (picture bench).
+- The CMAD file's column headings are found by their names; if the load fails, the page shows the headings it saw, so the reader can be fitted.
+- Vienna Classification (VCL 10, in force 1 Jan 2026): not loaded. WIPO's download page lists its files only in a browser; Claude's workspace cannot reach wipo.int and the Founder's built-in browser blocks the site. The file is needed from the Founder (or the site allowed) before it is loaded.
+- US TTAB decisions: not loaded. The free XML gives proceedings, parties and status codes, not the board's finding on likelihood of confusion, so its pairs are noisy; to be weighed after the CMAD scoring.
+

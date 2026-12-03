@@ -712,3 +712,29 @@ export function logoPrice(model: string): { in: number; out: number } | null {
     return Number.isFinite(i) && Number.isFinite(o) && i >= 0 && o >= 0 ? { in: i, out: o } : null;
   } catch { return null; }
 }
+
+// ---- The watch's test bench (migration 0146): pairs with their expected answer, scored by the watch's own engine ----
+
+export interface OpsBenchRun { id: string; config: number | null; status: string; pairs: number; summary: Record<string, Record<string, number>> | null; error: string | null; created_at: string; finished_at: string | null }
+export interface OpsBenchPair { id: string; source: string; a_text: { en?: string; ar?: string }; b_text: { en?: string; ar?: string }; expected: string; note: string | null; band: string | null; score: number | null }
+export interface OpsBenchImport { source: string; status: string; added: number; rows_seen: number; detail: string | null; created_at: string }
+export const listBenchRuns = () => read<OpsBenchRun>(sql`
+  SELECT id, config, status, pairs, summary, error, created_at::text, finished_at::text FROM watch.bench_run ORDER BY created_at DESC LIMIT 5`);
+export const benchCounts = () => read<{ source: string; expected: string; n: number }>(sql`
+  SELECT source, expected, count(*)::int AS n FROM watch.bench_pair GROUP BY source, expected ORDER BY source, expected`);
+export const listBenchImports = () => read<OpsBenchImport>(sql`
+  SELECT source, status, added, rows_seen, detail, created_at::text FROM watch.bench_import ORDER BY created_at DESC LIMIT 3`);
+/** The lead's own pairs, and the pairs whose answer the last scoring missed (to learn from), with that scoring's band. */
+export const listBenchPairs = (runId: string | null) => read<OpsBenchPair>(sql`
+  WITH r AS (SELECT pair_id, band, score::float8 AS score FROM watch.bench_result WHERE run_id = ${runId}::uuid)
+  (SELECT p.id, p.source, p.a_text, p.b_text, p.expected, p.note, r.band, r.score FROM watch.bench_pair p LEFT JOIN r ON r.pair_id = p.id
+    WHERE p.source = 'lead' ORDER BY p.created_at DESC LIMIT 40)
+  UNION ALL
+  (SELECT p.id, p.source, p.a_text, p.b_text, p.expected, p.note, r.band, r.score FROM watch.bench_pair p JOIN r ON r.pair_id = p.id
+    WHERE p.source <> 'lead' AND ((p.expected = 'alert' AND r.band NOT IN ('very_high', 'high', 'medium')) OR (p.expected = 'no_alert' AND r.band IN ('very_high', 'high', 'medium')))
+    ORDER BY r.score DESC LIMIT 25)`);
+export const addBenchPair = (s: Session, a: { en: string; ar: string }, b: { en: string; ar: string }, expected: string, note: string) =>
+  act(s, sql`SELECT watch.fn_bench_add(${JSON.stringify(a)}::jsonb, ${JSON.stringify(b)}::jsonb, ${expected}, ${note})`);
+export const removeBenchPair = (s: Session, id: string) => act(s, sql`SELECT watch.fn_bench_remove(${id}::uuid)`);
+export const requestBenchRun = (s: Session) => act(s, sql`SELECT watch.fn_bench_run_request()`);
+export const requestBenchImport = (s: Session, set: string) => act(s, sql`SELECT watch.fn_bench_import_request(${set})`);

@@ -567,7 +567,15 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 
 /* Operations Console → Figures: two panels side by side where there is room, and a plain bar beside a count */
 .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
-.fig-year { max-inline-size: 160px; margin-block-end: 10px; }
+.fig-year { display: inline-flex; align-items: center; gap: 10px; margin-block-end: 10px; }
+.fig-year .ms-field__l { margin: 0; }
+.fig-year .ms-input { inline-size: auto; min-inline-size: 0; padding-block: 4px; }
+/* one year's twelve months: the month's name on one line, the figures centred under their headings, the bar takes the rest */
+.ms-table.fig-months { table-layout: auto; inline-size: 100%; }
+.ms-table.fig-months td:first-child, .ms-table.fig-months th { white-space: nowrap; overflow-wrap: normal; }
+.ms-table.fig-months th:nth-child(n+2):nth-child(-n+5), .ms-table.fig-months td:nth-child(n+2):nth-child(-n+5) { text-align: center; }
+.ms-table.fig-months th:last-child, .ms-table.fig-months td:last-child { inline-size: 35%; }
+@media (max-width: 760px) { .ms-table.fig-months td:nth-child(n+2):nth-child(-n+5) { text-align: start; } .ms-table.fig-months td:last-child { inline-size: 100%; } }
 .fig-bar { display: block; inline-size: 100%; min-inline-size: 60px; block-size: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .fig-bar > span { display: block; block-size: 100%; background: var(--ink-muted); }
 

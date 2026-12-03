@@ -69,10 +69,13 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
               <p><b>{t("ops.figures.contact.added")}</b></p>
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code} /><input type="hidden" name="who" value={contact.key} />
               <input type="hidden" name="back" value={self(open?.id)} />
+              {/* Founder, 3 Dec 2026: a field with nothing added yet starts with what the bulletins print, to be corrected
+                  and saved by the person; nothing is stored until Save is pressed (rule 13: printed details are stored nowhere new) */}
               {(["address", "phone", "email", "website", "person", "note"] as const).map((k) => (
                 <label key={k} className="ms-field"><span className="ms-field__l">{t(`ops.figures.contact.${k}`)}</span>
-                  <input className="ms-input" name={k} id={`c-${k}`} defaultValue={contact.added[k] ?? ""} dir={k === "phone" || k === "email" || k === "website" ? "ltr" : "auto"} type={k === "email" ? "email" : "text"} /></label>
+                  <input className="ms-input" name={k} id={`c-${k}`} defaultValue={contact.added[k] ?? (k === "address" || k === "phone" || k === "email" ? contact.printed[k] ?? "" : "")} dir={k === "phone" || k === "email" || k === "website" ? "ltr" : "auto"} type={k === "email" ? "email" : "text"} /></label>
               ))}
+              {(["address", "phone", "email"] as const).some((k) => !contact.added[k] && contact.printed[k]) ? <p className="ms-cap">{t("ops.figures.contact.prefilled")}</p> : null}
               <button type="submit" className="ms-btn ms-btn--sm">{t("ops.figures.contact.save")}</button>
             </form>
           </div>

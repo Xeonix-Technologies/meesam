@@ -17,7 +17,7 @@ export async function AuthShell({ locale, path, title, children, wide = false }:
   return (
     <main className="auth">
       <header className="auth-header">
-        <Link href={`/${locale}`} className="brand-link" aria-label={t("brand")}><Logo height={22} /></Link>
+        <Link href={`/${locale}`} className="brand-link brand-link--auth" aria-label={t("brand")}><Logo height={36} /></Link>
         <nav>
           {session ? (
             <><span className="muted">{session.userName}</span><Link href={`/${locale}/dashboard`}>{t("nav.backToApp")}</Link></>

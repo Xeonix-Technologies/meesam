@@ -56,6 +56,11 @@ footer { margin-top: 16px; display: flex; justify-content: space-between; gap: 1
 .auth-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: min(960px, 100%); margin: 0 auto; }
 .auth-header nav { display: flex; gap: 20px; align-items: center; font-size: 14px; }
 .brand-link { font-weight: 600; font-size: 19px; text-decoration: none; color: inherit; }
+/* the public site shows the wordmark larger than the app's top bar does (Founder, 3 Dec 2026); the height in the page
+   is only a hint to the browser, this is what sets it */
+.brand-link--site .ms-logo { height: 44px; }
+.brand-link--auth .ms-logo { height: 36px; }
+@media (max-width: 560px) { .brand-link--site .ms-logo { height: 34px; } .brand-link--auth .ms-logo { height: 30px; } }
 .auth .card { margin: 0 auto; }
 .card-wide { width: min(880px, 100%); }
 .auth-footer { text-align: center; font-size: 13px; color: var(--ink-muted); }

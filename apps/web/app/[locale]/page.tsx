@@ -37,7 +37,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <main className="home">
       {/* Block 1 — Header */}
       <header className="home-header">
-        <Link href={`/${current}`} className="brand-link" aria-label={t("brand")}><Logo height={24} /></Link>
+        <Link href={`/${current}`} className="brand-link brand-link--site" aria-label={t("brand")}><Logo height={44} /></Link>
         <nav aria-label={t("brand")}>
           <Link href={`/${other}`} hrefLang={other} lang={other}>{t("lang.switch")}</Link>
           {session ? <Link href={`/${current}/dashboard`}>{t("nav.backToApp")}</Link> : <Link href={`/${current}/login`}>{t("nav.login")}</Link>}
@@ -57,7 +57,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <figure className="home-card" role="img" aria-label={t("home.card.label")}>
           <div className="home-card__top">
-            <MarkName runs={["ميسم", "Meesam"]} as="div" />
+            {/* as on the wordmark: the Latin name on the left, the Arabic on the right, in both languages (Founder, 3 Dec 2026) */}
+            <div dir="ltr"><MarkName runs={["Meesam", "ميسم"]} as="div" /></div>
             <span className="home-badge"><span className="home-badge__dot" />{t("home.card.watch")}</span>
           </div>
           <div className="ms-cap">{t("home.card.stage", { n: CURRENT })} · {stages[CURRENT - 1]}</div>

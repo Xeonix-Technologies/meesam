@@ -3,6 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { setAgentContact } from "@/lib/ops";
+import { go } from "@/lib/guard";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,8 @@ export async function POST(req: Request) {
   const localeRaw = String(form.get("locale") ?? "");
   const locale = isLocale(localeRaw) ? localeRaw : "en";
   const session = await getSession();
-  const to = (path: string) => NextResponse.redirect(new URL(path, req.url), 303);
+  // back by the site's public address (behind Railway's proxy req.url is the container's own, which no browser can open)
+  const to = (path: string) => go(req, path);
   if (!session) return to(`/${locale}/login`);
   const roles = await staffRoles(session);
   if (!roles.includes("watch_lead") && !roles.includes("system_admin")) return new NextResponse(null, { status: 404 });

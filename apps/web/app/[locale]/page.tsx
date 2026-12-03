@@ -79,7 +79,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="home-sec" aria-labelledby="does">
         <h2 id="does">{t("home.does.title")}</h2>
         <div className="home-grid home-grid--3">
-          {[0, 1, 2, 3, 4].map((i) => <article key={i} className="home-tile"><h3>{t(`home.does.items.${i}.t`)}</h3><p>{t(`home.does.items.${i}.b`)}</p></article>)}
+          {/* six tiles, so that the rows are full; the record and the watch first (Founder, 3 Dec 2026) */}
+          {[0, 1, 2, 3, 4, 5].map((i) => <article key={i} className="home-tile"><h3>{t(`home.does.items.${i}.t`)}</h3><p>{t(`home.does.items.${i}.b`)}</p></article>)}
         </div>
       </section>
 

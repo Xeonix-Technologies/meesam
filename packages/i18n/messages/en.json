@@ -2034,8 +2034,16 @@
           "b": "Mark details, classes, certificate information and every document, applied for or registered, local or foreign."
         },
         {
+          "t": "Publication watch",
+          "b": "Within every opposition period, Meesam compares your marks — in words, in Arabic and Latin script, and in images — against newly published marks and alerts you."
+        },
+        {
           "t": "The whole lifecycle",
           "b": "Nine stages from pre-filing to enforcement, with the next date and deadline on each record."
+        },
+        {
+          "t": "A reminder before every date",
+          "b": "E-mail reminders ahead of each deadline, and a calendar feed you can add to your own calendar."
         },
         {
           "t": "AI reads your documents",
@@ -2044,10 +2052,6 @@
         {
           "t": "Owners and agencies, linked",
           "b": "An owner pass links a mark to its agency in seconds; owners see every update, and can add or revoke an agency per mark."
-        },
-        {
-          "t": "Publication watch",
-          "b": "Within every opposition period, Meesam compares your marks — in words, in Arabic and Latin script, and in images — against newly published marks and alerts you."
         }
       ]
     },

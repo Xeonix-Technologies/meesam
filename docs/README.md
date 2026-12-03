@@ -2000,3 +2000,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Fixed (migration 0142): a printed "name" with no letter or digit has no key; its marks count with those that name no agent. The stars were also taken off the names table the same morning, at the Founder's word: the Agents and Owners lists say what a name is.
 - `RULING NEEDED:` other stand-ins for "no agent" (a word such as "none") are not known yet; each is added when seen.
 
+### 3 Dec 2026: home page, "What Meesam does" (Founder: one more point so the page looks fuller; the record and the watch first; both languages)
+
+- Six tiles now, in this order: one record per mark; publication watch; the whole lifecycle; a reminder before every date (new); AI reads your documents; owners and agencies, linked. The wordmark is larger on the public pages and the example card reads "Meesam ميسم".
+- The Home Page Content document of record still lists five points in the old order: to be amended with the other home page changes.
+- `RULING NEEDED:` the watch tile says marks are compared "in images" too. Pictures are compared in the console's tools, but an alert is raised from the words only today.
+

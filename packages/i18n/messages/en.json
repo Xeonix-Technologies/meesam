@@ -431,7 +431,9 @@
       "noWording": "a mark without wording",
       "more": "and {n} more.",
       "itemPicture": "{mark} ({registry}): the pictures look alike, {band}, {cls}",
-      "pictureToo": "The pictures look alike too."
+      "pictureToo": "The pictures look alike too.",
+      "itemLogo": "{mark} ({registry}): the words inside its picture read “{words}”, alike, {band}, {cls}",
+      "logoToo": "The words inside its picture (“{words}”) are alike too."
     },
     "agencyInvite": {
       "subject": "{owner} invites your office to Meesam",
@@ -2598,7 +2600,7 @@
     },
     "pictures": {
       "title": "Pictures",
-      "sub": "A mark's picture and the pictures that the two models find nearest to it. A view for judging the fingerprints; nothing here raises an alert.",
+      "sub": "A mark's picture and the pictures that the two models find nearest to it, and the words read inside the pictures. Pictures and their words are compared for alerts by the watch.",
       "issues": "Issues with pictures",
       "none": "No issue has pictures yet. They are cut out after an issue is read by its printed labels.",
       "open": "Look-alikes",
@@ -2679,6 +2681,43 @@
         },
         "random": "A mark of this kind at random",
         "note": "The four kinds are the Founder's; each is linked to the standard kind of mark (WIPO ST.96). A mark whose bulletin entry has no description is not given a kind."
+      },
+      "logo": {
+        "title": "Words inside the pictures (AI reader)",
+        "sub": "The AI reader copies the wording printed inside each published picture, and Meesam compares it as words with the watched trademarks. A match raises an alert like a word match. Nothing runs by itself: a run is started here.",
+        "gateOne": "Founder's ruling of 3 Dec 2026: the reader runs on one issue first and its cost is reported; other issues stay closed until he gives his word.",
+        "gateOpen": "The Founder has opened reading for further issues.",
+        "pictures": "{n} pictures",
+        "onlyUnworded": "Only marks printed without wording",
+        "run": "Read the words in this issue's pictures",
+        "hint": "Accepted marks with a picture only. The pictures are sent a few at a time; the run stops itself at its size ceiling and can be stopped here.",
+        "noRuns": "No reading of pictures yet.",
+        "counts": "{read} of {total} pictures read, wording found in {words}, {skipped} not sent; {alerts} alerts raised",
+        "tokens": "{requests} requests, {in} tokens sent, {out} received, {s} s; about {per} tokens a picture",
+        "cost": "Cost: {cost} (about {per} a picture)",
+        "noPrice": "No money figure: the provider's prices are not entered (AI_PRICES_USD_PER_MTOK). The tokens above, with the Claude Console usage page, give the cost.",
+        "stop": "Stop",
+        "status": {
+          "queued": "Waiting",
+          "reading": "Reading",
+          "done": "Done",
+          "failed": "Failed",
+          "stopped": "Stopped"
+        },
+        "saved": {
+          "logoAsked": "The reading has started. This page refreshes itself while it runs.",
+          "logoStopped": "The reading was stopped. What was read is still compared."
+        },
+        "errors": {
+          "logoOneIssue": "Another issue was read first. Further issues open only after the Founder has seen its cost.",
+          "logoOff": "Reading the words inside pictures is switched off in the engine's settings.",
+          "readReuse": "The re-use register does not allow processing this registry's publications.",
+          "logoActive": "The pictures of this issue are already being read.",
+          "logoNone": "This issue has no accepted mark with a picture.",
+          "logoMany": "Too many pictures for one run (the engine's setting max_pictures).",
+          "readInput": "Choose a model from the list.",
+          "generic": "That did not work. Please try again."
+        }
       }
     },
     "mail": {
@@ -2983,7 +3022,8 @@
       "sounds_alike_weak": "The two sound somewhat alike in {script} ({pct}%).",
       "sounds_alike_cross_weak": "The Arabic wording of one sounds somewhat like the Latin wording of the other.",
       "looks_alike": "The two pictures look alike ({band}).",
-      "same_picture": "The two pictures are the same image."
+      "same_picture": "The two pictures are the same image.",
+      "logo_words": "The words inside the published picture read “{words}” and are alike ({band})."
     },
     "enterDeadline": "Last day to oppose",
     "dismissWhy": "Reason for dismissing",
@@ -3031,7 +3071,8 @@
     "classesNotPrinted": "not printed by the registry",
     "pictureYours": "Your trademark's picture",
     "picturePublished": "The published mark's picture",
-    "pictureNote": "The pictures are compared by Meesam's picture models. They describe a likeness of shape and design; the decision is yours."
+    "pictureNote": "The pictures are compared by Meesam's picture models. They describe a likeness of shape and design; the decision is yours.",
+    "logoNote": "The words inside the picture were read by Meesam's AI reader, which can misread a stylised logo. They are kept beside what the registry printed and never replace it; the decision is yours."
   },
   "pricing": {
     "title": "Pricing",

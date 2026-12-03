@@ -20,6 +20,8 @@ export interface AlertRow {
   /** translation into the reader's language, beside the registry's own text (migration 0080) */
   /** what the comparison of the two pictures found (migration 0143); null where the pictures were not matched */
   picture: { band: "very_high" | "high" | "medium"; siglip?: number; dino?: number; same?: boolean } | null;
+  /** what the words read inside the published picture matched (migration 0144); null where none were read or compared */
+  logo: { band: "very_high" | "high" | "medium" | "low"; score: number; words: { en?: string; ar?: string } } | null;
   /** the registry printed a picture for the published mark, and it may be shown */ pub_image: boolean; /** the document that is the trademark's own image */ own_image: string | null;
   t: Partial<Record<"applicant_name" | "agent_name" | "goods", string>> | null; class_kind: "same" | "different" | "related" | "outside"; class_overlap: number[]; reasons: Reason[];
 }
@@ -37,7 +39,7 @@ export async function listAlerts(s: Session, view: AlertView, recordId?: string,
            r.mark_text, COALESCE(r.registration_no, r.application_no) AS number, COALESCE(c.explanation -> 'record_classes', '[]'::jsonb) AS record_classes,
            m.mark_text AS pub_text, m.application_no AS pub_no, m.classes::int[] AS pub_classes, COALESCE(m.extraction -> 'not_printed' ? 'classes', false) AS pub_classes_blank, m.applicant_name, m.applicant_country, m.agent_name,
            m.publication_date::text AS published_on, i.issue_no, i.past, c.score::float8 AS score, c.explanation ->> 'class' AS class_kind, c.class_overlap::int[] AS class_overlap,
-           COALESCE(c.explanation -> 'reasons', '[]'::jsonb) AS reasons, c.picture, (m.extraction ? 'image_key') AS pub_image,
+           COALESCE(c.explanation -> 'reasons', '[]'::jsonb) AS reasons, c.picture, c.logo, (m.extraction ? 'image_key') AS pub_image,
            (SELECT d.id FROM core.document d WHERE d.id = r.mark_image_doc_id AND d.removed_at IS NULL AND d.content_type LIKE 'image/%') AS own_image, m.extraction ->> 'goods' AS goods, CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t
       FROM watch.alert a
       JOIN watch.candidate c ON c.id = a.candidate_id

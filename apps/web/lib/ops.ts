@@ -674,3 +674,41 @@ export const listIssueKinds = (issueId: string) => read<{ kind: string | null; m
 /** The level and spread of a picture against the marks of the kinds named only (migration 0098). */
 export const probeIssueLevelKind = (issueId: string, p: PictureProbe, kinds: string[]) => read<{ model: string; pictures: number; level: number; spread: number }>(sql`
   SELECT model, pictures, level, spread FROM watch.fn_issue_picture_probe_level_kind(${issueId}::uuid, ${p.siglip}, ${p.siglipEngine}, ${p.dino}, ${p.dinoEngine}, string_to_array(${kinds.join(",")}, ','))`);
+
+// ---- Pictures: the words inside them, read by the AI reader (migration 0144; Founder, 3 Dec 2026) ----
+
+export interface OpsLogoRun {
+  id: string; issue_id: string; code: string; issue_no: string; published_on: string | null; model: string; only_unworded: boolean; status: string;
+  pictures_total: number; pictures_read: number; words_found: number; skipped: number; requests: number; input_tokens: number; output_tokens: number;
+  alerts: number | null; error: string | null; started_at: string | null; finished_at: string | null; seconds: number | null; created_at: string;
+}
+export const listLogoRuns = () => read<OpsLogoRun>(sql`
+  SELECT r.id, r.issue_id, g.code, i.issue_no, i.published_on::text, r.model, r.only_unworded, r.status, r.pictures_total, r.pictures_read, r.words_found, r.skipped,
+         r.requests, r.input_tokens::float8 AS input_tokens, r.output_tokens::float8 AS output_tokens, r.alerts, r.error, r.started_at::text, r.finished_at::text,
+         CASE WHEN r.started_at IS NOT NULL THEN round(extract(epoch FROM COALESCE(r.finished_at, now()) - r.started_at))::int END AS seconds, r.created_at::text
+    FROM watch.logo_run r JOIN watch.publication_issue i ON i.id = r.issue_id JOIN watch.publication_source s ON s.id = i.source_id JOIN registry.registry g ON g.id = s.registry_id
+   ORDER BY r.created_at DESC LIMIT 12`);
+/** Whether runs on further issues are open (the Founder's word, a new engine setting), and the issue read first. */
+export async function logoGate(): Promise<{ on: boolean; wider: boolean; first_issue: string | null }> {
+  const r = await read<{ on: boolean; wider: boolean; first_issue: string | null }>(sql`
+    SELECT COALESCE(c.rules #>> '{logo_words,on}', 'false') = 'true' AS on, COALESCE(c.rules #>> '{logo_words,wider}', 'false') = 'true' AS wider,
+           (SELECT r.issue_id::text FROM watch.logo_run r WHERE r.status <> 'failed' OR r.pictures_read > 0 ORDER BY r.created_at LIMIT 1) AS first_issue
+      FROM watch.engine_config c WHERE c.effective_from <= current_date ORDER BY c.version DESC LIMIT 1`);
+  return r[0] ?? { on: false, wider: false, first_issue: null };
+}
+export const requestLogoRun = (s: Session, issueId: string, model: string, onlyUnworded: boolean) =>
+  act(s, sql`SELECT watch.fn_logo_run_request(${issueId}::uuid, ${model}, ${onlyUnworded})`);
+export const stopLogoRun = (s: Session, runId: string) => act(s, sql`SELECT watch.fn_logo_run_stop(${runId}::uuid)`);
+
+/**
+ * The provider's prices, as configuration (AI_PRICES_USD_PER_MTOK, e.g. {"claude-haiku-5-5": {"in": 1, "out": 5}}: US dollars per
+ * million input and output tokens, copied from the provider's price page). Without it a run shows its tokens and no money figure.
+ */
+export function logoPrice(model: string): { in: number; out: number } | null {
+  try {
+    const all = JSON.parse(process.env.AI_PRICES_USD_PER_MTOK ?? "{}") as Record<string, { in?: unknown; out?: unknown }>;
+    const p = all[model];
+    const i = Number(p?.in), o = Number(p?.out);
+    return Number.isFinite(i) && Number.isFinite(o) && i >= 0 && o >= 0 ? { in: i, out: o } : null;
+  } catch { return null; }
+}

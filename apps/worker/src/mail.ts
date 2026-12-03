@@ -116,7 +116,9 @@ export async function sendManualReminderMail(m: ManualReminder): Promise<void> {
 
 export interface AlertMail { email: string; name: string; locale: string; account_id: string; kind: "new" | "reminder"; alerts: number; high: number; nearest_deadline: string | Date | null; days_left: number | null;
   /** the marks the alerts are about (migration 0083): shown in the e-mail, strongest first */
-  items?: Array<{ mark: string | null; registry: string; score: number; band: string; same_class: boolean; classes: number[]; /** the band the two pictures reached, where they were matched (migration 0143) */ picture?: string | null; /** the wording matched too */ words?: boolean }> | null }
+  items?: Array<{ mark: string | null; registry: string; score: number; band: string; same_class: boolean; classes: number[]; /** the band the two pictures reached, where they were matched (migration 0143) */ picture?: string | null;
+    /** the band the words read inside the published picture reached, and those words (migration 0144) */ logo?: string | null; logo_words?: string | null;
+    /** the printed wording made the match */ words?: boolean }> | null }
 
 /**
  * Watch alerts (MSM-PRD-02 Section 8.2): new alerts for an account, or a reminder that alerts are still new while the
@@ -135,9 +137,15 @@ export async function sendAlertMail(m: AlertMail): Promise<void> {
   const deadline = !date ? `\n${t("mail.alert.noDeadline")}` : left < 0 ? `\n${t("mail.alert.deadlinePassed", { date })}` : `\n${t("mail.alert.deadline", { date, days: left })}`;
   // each mark by name: the published mark, its registry, the likeness and whether a class is shared (Founder ruling 22 Nov 2026)
   const items = Array.isArray(m.items) ? m.items : [];
-  // a match the pictures made says so; where only the pictures matched there is no likeness of wording to give
-  const lines = items.map((x) => `• ${t(x.picture && x.words === false ? "mail.alert.itemPicture" : "mail.alert.item", { mark: x.mark ?? t("mail.alert.noWording"), registry: x.registry, score: Number(x.score), band: t(`alerts.band.${x.band}`),
-    cls: x.same_class ? t("mail.alert.sameClass") : t("mail.alert.otherClass") })}${x.picture && x.words !== false ? ` ${t("mail.alert.pictureToo")}` : ""}`);
+  // a match the pictures or the words inside the published picture made says so; where the printed wording did not
+  // match there is no likeness of wording to give (migrations 0143 and 0144)
+  const lines = items.map((x) => {
+    const v = { mark: x.mark ?? t("mail.alert.noWording"), registry: x.registry, score: Number(x.score), band: t(`alerts.band.${x.band}`),
+      cls: x.same_class ? t("mail.alert.sameClass") : t("mail.alert.otherClass"), words: x.logo_words ?? "" };
+    const key = x.words !== false ? "mail.alert.item" : x.logo ? "mail.alert.itemLogo" : x.picture ? "mail.alert.itemPicture" : "mail.alert.item";
+    const also = [x.picture && key !== "mail.alert.itemPicture" ? t("mail.alert.pictureToo") : "", x.logo && key !== "mail.alert.itemLogo" ? t("mail.alert.logoToo", { words: x.logo_words ?? "" }) : ""].filter(Boolean).join(" ");
+    return `• ${t(key, v)}${also ? ` ${also}` : ""}`;
+  });
   if (n > items.length && items.length) lines.push(t("mail.alert.more", { n: n - items.length }));
   const list = lines.length ? `\n\n${lines.join("\n")}` : "";
   const main = t(m.kind === "reminder" ? "mail.alert.bodyReminder" : "mail.alert.body", { name: m.name, count, high: `${high}${deadline}${list}`, deadline: "", link });

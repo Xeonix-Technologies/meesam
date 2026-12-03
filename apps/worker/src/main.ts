@@ -11,6 +11,7 @@ import { runMarkPages, runReadRun } from "./watch/read-run.js";
 import { runMarkPictures } from "./watch/mark-pictures.js";
 import { runMarkEmbed } from "./watch/mark-embed.js";
 import { runRecordEmbed } from "./watch/record-embed.js";
+import { runLogoRun } from "./watch/logo-words.js";
 import { runTranslate } from "./watch/translate.js";
 
 /**
@@ -147,6 +148,8 @@ const longHandlers: Record<string, Handler> = {
   "watch.mark_embed": (conn, job) => runMarkEmbed(conn, job, log),
   // The vectors of a trademark's own picture, then its comparison with the published pictures (migration 0143).
   "core.record_embed": (conn, job) => runRecordEmbed(conn, job, log),
+  // The words inside the published pictures, read by the AI reader on the lead's request and compared as words (migration 0144).
+  "watch.logo_run": (conn, job) => runLogoRun(conn, job, log),
   // What a registry published, translated beside its own text for the reviewer or for the users of an alerted account (migration 0080).
   "watch.translate": (conn, job) => runTranslate(conn, job, log),
 };

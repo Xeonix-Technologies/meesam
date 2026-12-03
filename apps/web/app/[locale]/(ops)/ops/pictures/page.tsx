@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatDate, isLocale, translator } from "@meesam/i18n";
+import { formatDate, formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { listPictureIssues } from "@/lib/ops";
+import { listLogoRuns, listPictureIssues, logoGate, logoPrice, READ_MODELS } from "@/lib/ops";
+import { getSession } from "@/lib/session";
+import { staffRoles } from "@/lib/staff";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { FileDrop } from "@/components/FileDrop";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +14,19 @@ export const dynamic = "force-dynamic";
  * Operations Console → Pictures: the issues whose marks have a picture cut out of the bulletin, with how many carry
  * each model's fingerprint. A staff view for judging the fingerprints before any rule is made; nothing here is compared for alerts.
  */
-export default async function OpsPictures({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ error?: string; cmp?: string; s?: string; d?: string; same?: string }> }) {
+export default async function OpsPictures({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ error?: string; saved?: string; cmp?: string; s?: string; d?: string; same?: string }> }) {
   const { locale } = await params;
-  const { error, cmp, s, d, same } = await searchParams;
+  const { error, saved, cmp, s, d, same } = await searchParams;
   const fig = (v?: string) => (v && /^-?\d{1,3}\.\d$/.test(v) ? v : null);
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
-  const issues = await listPictureIssues();
+  const session = await getSession();
+  const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
+  const [issues, runs, gate] = await Promise.all([listPictureIssues(), listLogoRuns(), logoGate()]);
+  const LOGO_ERRORS = ["logoOneIssue", "logoOff", "readReuse", "logoActive", "logoNone", "logoMany", "readInput", "generic"];
+  // the issues the reader may be asked to read now: any, or only the first one until the Founder has seen its cost
+  const askable = issues.filter((i) => gate.wider || !gate.first_issue || i.issue_id === gate.first_issue);
+  const usd = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(n);
   return (
     <>
       <PageHead title={t("ops.pictures.title")} sub={t("ops.pictures.sub")} />
@@ -38,6 +47,52 @@ export default async function OpsPictures({ params, searchParams }: { params: Pr
           </Table></div>
         )}
         <p className="ms-cap">{t("ops.pictures.note")}</p>
+      </Panel>
+      {runs.some((r) => r.status === "queued" || r.status === "reading") ? <AutoRefresh seconds={15} /> : null}
+      <div id="logo" />
+      {/* the words inside the published pictures, read by the AI reader (Founder, 3 Dec 2026): one issue first, its cost reported */}
+      <Panel title={t("ops.pictures.logo.title")}>
+        <p className="ms-sub">{t("ops.pictures.logo.sub")}</p>
+        {saved && ["logoAsked", "logoStopped"].includes(saved) ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`ops.pictures.logo.saved.${saved}`)}</div></div> : null}
+        {error && LOGO_ERRORS.includes(error) ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.pictures.logo.errors.${error}`)}</div></div> : null}
+        <p className="ms-cap">{t(gate.wider ? "ops.pictures.logo.gateOpen" : "ops.pictures.logo.gateOne")}</p>
+        {lead && gate.on ? (askable.length === 0 ? <p className="ms-sub">{t("ops.pictures.none")}</p> : (
+          <form method="post" action="/api/ops" className="ops-form" style={{ borderBlockStart: 0, paddingBlockStart: 0, marginBlockStart: 0 }}>
+            <input type="hidden" name="locale" value={locale} />
+            <label className="ms-field ops-form__wide"><span className="ms-field__l">{t("ops.reading.issue")}</span>
+              <select className="ms-input" name="id" required>{askable.map((i) => <option key={i.issue_id} value={i.issue_id}>{`${i.code} · ${i.issue_no}${i.published_on ? ` · ${formatDate(i.published_on, locale)}` : ""} · ${t("ops.pictures.logo.pictures", { n: i.pictures })}`}</option>)}</select>
+            </label>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.reading.model")}</span>
+              <select className="ms-input" name="model" defaultValue="claude-haiku-5-5">{READ_MODELS.map((m) => <option key={m} value={m}>{t(`ops.reading.models.${m}`)}</option>)}</select>
+            </label>
+            <label className="check"><input type="checkbox" name="only_unworded" /> {t("ops.pictures.logo.onlyUnworded")}</label>
+            <div><button type="submit" name="action" value="logo_run" className="ms-btn ms-btn--sm">{t("ops.pictures.logo.run")}</button></div>
+            <p className="ms-cap ops-form__wide">{t("ops.pictures.logo.hint")}</p>
+          </form>
+        )) : null}
+        {runs.length === 0 ? <p className="ms-sub">{t("ops.pictures.logo.noRuns")}</p> : (
+          <div className="ops-list">
+            {runs.map((r) => {
+              const price = logoPrice(r.model);
+              const cost = price ? (r.input_tokens * price.in + r.output_tokens * price.out) / 1_000_000 : null;
+              const per = r.pictures_read > 0 ? Math.round((r.input_tokens + r.output_tokens) / r.pictures_read) : null;
+              return (
+                <div key={r.id} className="ms-note" role="group">
+                  <div className="ms-note__t"><span className="num">{r.code}</span> · {r.issue_no}{r.published_on ? ` · ${formatDate(r.published_on, locale)}` : ""} · <b>{t(`ops.pictures.logo.status.${r.status}`)}</b></div>
+                  <div className="ms-cap">{t(`ops.reading.models.${r.model}`)}{r.only_unworded ? ` · ${t("ops.pictures.logo.onlyUnworded")}` : ""}{r.started_at ? ` · ${formatDateTime(r.started_at, locale)}` : ""}</div>
+                  <div>{t("ops.pictures.logo.counts", { read: r.pictures_read, total: r.pictures_total, words: r.words_found, skipped: r.skipped, alerts: r.alerts ?? 0 })}</div>
+                  <div className="ms-cap">{t("ops.pictures.logo.tokens", { requests: r.requests, in: r.input_tokens, out: r.output_tokens, s: r.seconds ?? 0, per: per ?? 0 })}</div>
+                  <div><b>{cost !== null ? t("ops.pictures.logo.cost", { cost: usd(cost), per: r.pictures_read > 0 ? usd(cost / r.pictures_read) : "—" }) : t("ops.pictures.logo.noPrice")}</b></div>
+                  {r.error ? <div className="ms-cap">{r.error}</div> : null}
+                  {lead && (r.status === "queued" || r.status === "reading") ? (
+                    <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={r.id} />
+                      <button type="submit" name="action" value="logo_stop" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.pictures.logo.stop")}</button></form>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </Panel>
       <div id="compare" />
       <Panel title={t("ops.pictures.compare.title")}>

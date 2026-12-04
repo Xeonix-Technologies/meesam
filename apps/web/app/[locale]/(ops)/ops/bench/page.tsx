@@ -69,7 +69,7 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
         {runs.filter((r) => r.status !== "done").slice(0, 1).map((r) => <p key={r.id} className="ms-cap">{t(`ops.bench.status.${r.status}`)}{r.error ? ` · ${r.error}` : ""}</p>)}
         {lead ? (
           <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
-            <button type="submit" name="action" value="bench_run" className="ms-btn" disabled={busy || counts.length === 0}>{t("ops.bench.run")}</button></form>
+            <button type="submit" name="action" value="bench_run" className="ms-btn" disabled={runs.some((r) => r.status === "queued" || r.status === "running") || counts.length === 0}>{t("ops.bench.run")}</button></form>
         ) : null}
       </Panel>
 

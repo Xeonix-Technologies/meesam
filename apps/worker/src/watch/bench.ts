@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -109,6 +109,7 @@ const decode = (b: Buffer) => { const u = b.toString("utf8"); return (u.match(/�
 
 export async function runBenchImport(conn: Db, job: Job, log: Log): Promise<void> {
   const set = String((job.payload as { set?: string }).set ?? "");
+  if (set === "ttab") return runTtabStep(conn, job, log);
   if (set !== "cmad") return;
   const note = (status: "done" | "failed", added: number, seen: number, detail: string) =>
     withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT watch.fn_bench_import_log(${set}, ${status}, ${added}::int, ${seen}::int, ${detail})`));
@@ -149,4 +150,146 @@ export async function runBenchImport(conn: Db, job: Job, log: Log): Promise<void
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
+}
+
+// ---- The US Trademark Trial and Appeal Board's decisions (migration 0148; USPTO bulk data, public domain) ----
+
+/** The board's own words for a decision on the merits, read from the case's history (uppercase). */
+const TTAB_ALERT = /BOARD'?S DECISION:?\s*(SUSTAINED|GRANTED)/;
+const TTAB_NO_ALERT = /BOARD'?S DECISION:?\s*(DISMISSED|DENIED)/;
+/** Oppositions and cancellations: the two kinds of case that set one mark against another. */
+const TTAB_KINDS = new Set(["OPP", "CAN"]);
+
+const tag = (xml: string, name: string) => xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1]?.trim() ?? "";
+const tags = (xml: string, name: string) => [...xml.matchAll(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "g"))].map((m) => m[1]!.trim());
+const unxml = (x: string) => x.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/\s+/g, " ").trim();
+
+/**
+ * One board case as a bench pair, or null. The plaintiff's mark (role P…) is the earlier mark, the defendant's (role D…)
+ * the later one; the answer is the board's decision on the merits; a case with no such decision (default, withdrawal,
+ * settlement) gives no pair. `seen` collects the history lines that speak of a decision, to show what the file says.
+ */
+export function ttabPair(entry: string, seen?: Set<string>): Record<string, unknown> | null {
+  const head = entry.split("<party-information>")[0] ?? "";
+  const kind = tag(head, "type-code").toUpperCase();
+  const number = tag(head, "number");
+  if (!number || !TTAB_KINDS.has(kind)) return null;
+  const history = tags(entry, "history-text").map((h) => unxml(h).toUpperCase());
+  if (seen && seen.size < 15) for (const h of history) if (/DECISION/.test(h) && seen.size < 15) seen.add(h.slice(0, 80));
+  const won = history.some((h) => TTAB_ALERT.test(h)), lost = history.some((h) => TTAB_NO_ALERT.test(h));
+  if (won === lost) return null;
+  const mark = (role: string) => {
+    for (const p of tags(entry, "party")) {
+      if (!tag(p, "role-code").toUpperCase().startsWith(role)) continue;
+      const m = tags(p, "mark-text").map(unxml).find((x) => x.length > 0);
+      if (m) return m.slice(0, 200);
+    }
+    return "";
+  };
+  const a = mark("P"), b = mark("D");
+  if (!a || !b) return null;
+  return { ref: number.slice(0, 120), a: { en: a }, b: { en: b }, expected: won ? "alert" : "no_alert",
+    note: `US TTAB ${kind === "OPP" ? "opposition" : "cancellation"} ${number}, ${won ? "sustained" : "dismissed"}` };
+}
+
+const ODP = "https://api.uspto.gov/api/v1/datasets/products";
+/** Which product holds the board's data: configuration first, then the names USPTO has used. */
+const TTAB_PRODUCTS = () => (process.env.USPTO_TTAB_PRODUCT ? [process.env.USPTO_TTAB_PRODUCT] : ["TTABYR", "TRTYRAG", "TTABTDXF"]);
+
+interface TtabPayload { set: "ttab"; files?: Array<{ name: string; uri: string }>; total?: number; added?: number; pairs?: number }
+
+async function ttabFiles(key: string): Promise<{ product: string; files: Array<{ name: string; uri: string }> } | { error: string }> {
+  const tried: string[] = [];
+  for (const id of TTAB_PRODUCTS()) {
+    const res = await fetch(`${ODP}/${encodeURIComponent(id)}?includeFiles=true`, { headers: { ...UA, "x-api-key": key }, signal: AbortSignal.timeout(60_000) });
+    tried.push(`${id}: ${res.status}`);
+    if (res.status === 401 || res.status === 403) return { error: `USPTO refused the key (USPTO_API_KEY): ${res.status}` };
+    if (!res.ok) continue;
+    const body = (await res.json()) as { bulkDataProductBag?: Array<{ productFileBag?: { fileDataBag?: Array<{ fileName?: string; fileDownloadURI?: string; fileDataToDate?: string }> } }> };
+    const bag = body.bulkDataProductBag?.[0]?.productFileBag?.fileDataBag ?? [];
+    const files = bag.filter((f) => f.fileDownloadURI && /\.(zip|xml)$/i.test(f.fileName ?? f.fileDownloadURI))
+      .map((f) => ({ name: String(f.fileName ?? f.fileDownloadURI!.split("/").pop()), uri: f.fileDownloadURI! }));
+    if (files.length > 0) {
+      // a daily product has thousands of files: the newest ones only (configuration, USPTO_TTAB_MAX_FILES)
+      const max = Number(process.env.USPTO_TTAB_MAX_FILES ?? 60);
+      return { product: id, files: files.length > max ? files.slice(-max) : files };
+    }
+  }
+  return { error: `no TTAB product with files found (${tried.join(", ")})` };
+}
+
+async function runTtabStep(conn: Db, job: Job, log: Log): Promise<void> {
+  const p = job.payload as TtabPayload;
+  const note = (status: "done" | "failed", added: number, seen: number, detail: string) =>
+    withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT watch.fn_bench_import_log('ttab', ${status}, ${added}::int, ${seen}::int, ${detail})`));
+  const key = process.env.USPTO_API_KEY;
+  if (!key) { await note("failed", 0, 0, "USPTO_API_KEY is not set on the worker service"); return; }
+  let files = p.files;
+  if (!files) {
+    const r = await ttabFiles(key);
+    if ("error" in r) { await note("failed", 0, 0, r.error); return; }
+    files = r.files;
+    log("info", "bench_import.ttab.files", { product: r.product, files: files.length });
+  }
+  const [file, ...rest] = files;
+  let added = Number(p.added ?? 0), pairs = Number(p.pairs ?? 0);
+  if (file) {
+    const dir = await mkdtemp(join(tmpdir(), "ttab-"));
+    const seen = new Set<string>();
+    try {
+      const res = await fetch(file.uri, { headers: { ...UA, "x-api-key": key }, signal: AbortSignal.timeout(30 * 60 * 1000) });
+      if (!res.ok || !res.body) throw new Error(`USPTO file ${file.name}: ${res.status}`);
+      const local = join(dir, file.name.replace(/[^\w.-]/g, "_"));
+      await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(local));
+      const xmls: string[] = [];
+      if (/\.xml$/i.test(local)) xmls.push(local);
+      else {
+        await run("unar", ["-q", "-o", join(dir, "x"), local], dir);
+        const walk = async (d: string, depth: number): Promise<void> => {
+          for (const e of await readdir(d, { withFileTypes: true })) {
+            const q = join(d, e.name);
+            if (e.isFile() && /\.xml$/i.test(e.name)) xmls.push(q);
+            else if (e.isDirectory() && depth < 4) await walk(q, depth + 1);
+          }
+        };
+        await walk(join(dir, "x"), 0);
+      }
+      let batch: Array<Record<string, unknown>> = [];
+      const flush = async () => {
+        if (batch.length === 0) return;
+        const r = await withRole(conn, "meesam_worker", async (tx) => (await tx.execute(sql`SELECT watch.fn_bench_import_rows('ttab', ${JSON.stringify(batch)}::jsonb) AS n`)) as unknown as Array<{ n: number }>);
+        added += Number(r[0]?.n ?? 0);
+        batch = [];
+      };
+      for (const x of xmls) {
+        // read the file in pieces, case by case, so that a large year never sits in memory whole
+        let buf = "";
+        for await (const chunk of createReadStream(x, { encoding: "utf8", highWaterMark: 1 << 20 })) {
+          buf += chunk;
+          let end: number;
+          while ((end = buf.indexOf("</proceeding-entry>")) >= 0) {
+            const one = ttabPair(buf.slice(0, end), seen);
+            buf = buf.slice(end + 19);
+            if (one) { pairs += 1; batch.push(one); if (batch.length >= 1000) await flush(); }
+          }
+        }
+      }
+      await flush();
+      log("info", "bench_import.ttab.file", { file: file.name, pairs, added, decisions: [...seen].slice(0, 5) });
+      // the last file, and not one decided case read: say what the files call their decisions, so that the reader can be fitted
+      if (rest.length === 0 && pairs === 0) { await note("failed", 0, 0, `no decided case read; the history lines say, for example: ${[...seen].join(" | ") || "(none with DECISION)"}`.slice(0, 1000)); return; }
+    } catch (e) {
+      await note("failed", added, pairs, `${file.name}: ${(e as Error).message}`.slice(0, 900));
+      log("error", "bench_import.ttab.failed", { file: file.name, message: (e as Error).message.slice(0, 300) });
+      return;
+    } finally {
+      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  }
+  if (rest.length > 0) {
+    const next: TtabPayload = { set: "ttab", files: rest, total: p.total ?? files.length, added, pairs };
+    await withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT platform.enqueue_job('watch.bench_import', ${JSON.stringify(next)}::jsonb, now(), ${`watch.bench_import:ttab:${rest.length}:${Date.now()}`})`));
+    return;
+  }
+  await note("done", added, pairs, `US TTAB: ${p.total ?? files.length} files; ${pairs} decided cases read as pairs`);
 }

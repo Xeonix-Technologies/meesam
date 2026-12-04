@@ -2999,7 +2999,9 @@
         "lead_alert": "Your pairs that should alert",
         "lead_no_alert": "Your pairs that should not alert",
         "cmad_alert": "Decided conflicts, Brazil (should alert)",
-        "cmad_no_alert": "Brazil (should not alert)"
+        "cmad_no_alert": "Brazil (should not alert)",
+        "ttab_alert": "US board decisions, sustained (should alert)",
+        "ttab_no_alert": "US board decisions, dismissed (should not alert)"
       },
       "pairs": "Pairs",
       "pairsHint": "Your own pairs (your agents' real cases, decisions you know), then the decided conflicts the last scoring missed, strongest first: these show what the engine does not see yet.",
@@ -3011,7 +3013,8 @@
       "got": "scored {band} ({score})",
       "notScored": "not scored yet",
       "src": {
-        "cmad": "Brazil, CMAD"
+        "cmad": "Brazil, CMAD",
+        "ttab": "US TTAB"
       },
       "remove": "Remove",
       "aEn": "Earlier mark (Latin)",
@@ -3027,7 +3030,6 @@
         "done": "Loaded: {added} new pairs of {rows} rows",
         "failed": "Not loaded"
       },
-      "load": "Load the Brazilian set (CMAD)",
       "saved": {
         "bench_add": "The pair was added.",
         "bench_remove": "The pair was removed.",
@@ -3040,7 +3042,10 @@
         "benchEmpty": "The bench has no pairs to score.",
         "benchRunning": "A scoring is already running.",
         "generic": "That did not work. Please try again."
-      }
+      },
+      "load_cmad": "Load the Brazilian set (CMAD)",
+      "load_ttab": "Load the US board decisions (TTAB)",
+      "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain: each opposition or cancellation the board decided on its merits gives one pair, should alert where it was sustained and should not alert where it was dismissed. A weaker source: the board may decide on the goods or on other grounds than the likeness of the marks. Needs USPTO_API_KEY on the worker service."
     }
   },
   "alerts": {

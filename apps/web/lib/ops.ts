@@ -723,7 +723,7 @@ export const listBenchRuns = () => read<OpsBenchRun>(sql`
 export const benchCounts = () => read<{ source: string; expected: string; n: number }>(sql`
   SELECT source, expected, count(*)::int AS n FROM watch.bench_pair GROUP BY source, expected ORDER BY source, expected`);
 export const listBenchImports = () => read<OpsBenchImport>(sql`
-  SELECT source, status, added, rows_seen, detail, created_at::text FROM watch.bench_import ORDER BY created_at DESC LIMIT 3`);
+  SELECT source, status, added, rows_seen, detail, created_at::text FROM watch.bench_import ORDER BY created_at DESC LIMIT 6`);
 /** The lead's own pairs, and the pairs whose answer the last scoring missed (to learn from), with that scoring's band. */
 export const listBenchPairs = (runId: string | null) => read<OpsBenchPair>(sql`
   WITH r AS (SELECT pair_id, band, score::float8 AS score FROM watch.bench_result WHERE run_id = ${runId}::uuid)

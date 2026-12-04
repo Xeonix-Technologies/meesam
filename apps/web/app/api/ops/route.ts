@@ -99,7 +99,7 @@ export async function POST(req: Request) {
           await addBenchPair(session, { en: f("a_en"), ar: f("a_ar") }, { en: f("b_en"), ar: f("b_ar") }, f("expected"), f("note"));
         } else if (action === "bench_remove") await removeBenchPair(session, id);
         else if (action === "bench_run") await requestBenchRun(session);
-        else if (action === "bench_import") await requestBenchImport(session, "cmad");
+        else if (action === "bench_import") await requestBenchImport(session, form.get("set") === "ttab" ? "ttab" : "cmad");
         else return go(req, back, { error: "generic" });
       } catch (e) {
         const code = (e as { cause?: { code?: string } }).cause?.code;

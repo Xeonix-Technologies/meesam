@@ -94,12 +94,16 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
       </Panel>
 
       <Panel title={t("ops.bench.sets")}>
-        <p className="ms-cap">{t("ops.bench.cmad")}</p>
-        {imports.map((i, k) => <p key={k} className="ms-cap">{formatDateTime(i.created_at, locale)} · {t(`ops.bench.import.${i.status}`, { added: num(i.added), rows: num(i.rows_seen) })}{i.status === "failed" && i.detail ? ` · ${i.detail}` : ""}</p>)}
-        {lead ? (
-          <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
-            <button type="submit" name="action" value="bench_import" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.load")}</button></form>
-        ) : null}
+        {(["cmad", "ttab"] as const).map((set) => (
+          <div key={set} className="ms-note" role="group">
+            <p className="ms-cap">{t(`ops.bench.${set}`)}</p>
+            {imports.filter((i) => i.source === set).map((i, k) => <p key={k} className="ms-cap">{formatDateTime(i.created_at, locale)} · {t(`ops.bench.import.${i.status}`, { added: num(i.added), rows: num(i.rows_seen) })}{i.detail ? ` · ${i.detail}` : ""}</p>)}
+            {lead ? (
+              <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="set" value={set} />
+                <button type="submit" name="action" value="bench_import" className="ms-btn ms-btn--sm ms-btn--quiet">{t(`ops.bench.load_${set}`)}</button></form>
+            ) : null}
+          </div>
+        ))}
       </Panel>
     </>
   );

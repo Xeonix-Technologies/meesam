@@ -788,4 +788,4 @@ export const listWeakWordsChanges = () => read<WeakWordsChange>(sql`
          w.added_en, w.removed_en, w.added_ar, w.removed_ar, w.note
     FROM watch.weak_words_change w ORDER BY w.changed_at DESC LIMIT 20`);
 export const setWeakWords = (s: Session, en: string[], ar: string[], note: string) =>
-  act(s, sql`SELECT watch.fn_weak_words_set(${en}::text[], ${ar}::text[], ${note})`);
+  act(s, sql`SELECT watch.fn_weak_words_set(ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(en)}::jsonb)), ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(ar)}::jsonb)), ${note})`);

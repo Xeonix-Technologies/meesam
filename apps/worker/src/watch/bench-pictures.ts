@@ -188,7 +188,7 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
       await putObject(bucket, keyOf(proc, file), await readFile(file), TYPES[extname(file).toLowerCase()] ?? "application/octet-stream");
       keys.push(keyOf(proc, file));
     }
-    await q(sql`SELECT watch.fn_bench_image_add(${keys}::text[])`);
+    await q(sql`SELECT watch.fn_bench_image_add(ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(keys)}::jsonb)))`);
     if (from + UPLOAD_SLICE < procs.length) { await next({ step: "upload", offset: from + UPLOAD_SLICE }); return; }
     // every picture stored: the pairs take their pictures (and the pairs with pictures only come in)
     let changed = 0;

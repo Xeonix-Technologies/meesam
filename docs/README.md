@@ -2072,3 +2072,4 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Issues compared before the change keep their alerts until compared again from the console.
 - The Brazilian picture load stopped with "unar exited 1 … Attempted to read more data than was available" on many files: the archive most likely arrived cut short. The worker now checks each downloaded file against the size and md5 Zenodo publishes, downloads again up to three times, and if unar still cannot open every picture tries bsdtar (libarchive-tools, added to the worker image) and keeps the fuller result; a partial unpack is noted on the page instead of stopping the load.
 
+- Fix (same day): the list of picture keys and the weak-words lists were passed to the database as a spread of separate values ("$1, $2, …"), which the database refused at the storing step; they now go as one JSON value.

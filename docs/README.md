@@ -2043,3 +2043,19 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - The Founder downloaded USPTO's annual TTAB file (no key needed for the website's files). Of 67,653 oppositions and cancellations, 875 were sustained after a real trial; they are in the Test bench as "should alert" (migration 0150). Dismissed cases are left out: many are identical marks that lost on priority or the goods, so they would teach the watch the wrong answer.
 - First measure (local copy, settings in force on 4 Dec): 585 of 875 caught (67%): Very high 200, High 272, Medium 113; Low 164, none 126. The misses show two patterns: a mark inside a longer word (CLOUD / CLOUDPOWER, CAT / BRUSHCAT, TIVO / TIVOTAPE, CIPHER / INFOCIPHER) and words alike at the start (POLIDENT / POWER-DENT, NUTRO / NUTRIX, ANADROL / ANDROL), many scored 59, one below Medium. `RULING NEEDED:` an "embedded word" rule and the start-of-word likeness, measured on the bench before any change.
 
+### 4 Dec 2026: two likenesses switched on after measuring (Founder agreed)
+
+- Migration 0151. Measured on the 875 US board decisions (should alert) and on 19,990 random pairs of unrelated real marks from the same file (should not):
+
+| Settings | Caught of 875 | False alerts of 19,990 |
+|---|---|---|
+| Before (4 Dec) | 585 (67%) | 18 |
+| + mark inside a longer word (0.65, 4+ letters) | 637 (73%) | 19 |
+| + same opening letters (0.62) — **switched on** | 667 (76%) | 22 |
+| + spelling minimum 65% instead of 70% (not switched on: his 22 Nov ruling) | 675 (77%) | 22 |
+| + sound minimum 75% instead of 80% (not switched on) | 672 | 30 |
+
+- Newly caught, for example: EBAY / AFREBAY, APPLE / APPLECORE, NAPA / NAPASAKE, SHOPIFY / SHOPPI, CALVIN KLEIN / CALVINS, TOYMAX / TOYMASTERS. New false alerts: CROSSFIT / ROSS, CLOROX / CLOROTEC, MISTIC / MISTER LEONARD, PRIME AMERICAN… / PRIMERA.
+- `RULING NEEDED:` the spelling minimum (65% would add 8 catches and no false alert in this measure).
+- The worker's US loader now keeps the same cases as the file load (sustained after a trial only; dismissed and procedural cases left out); the page's note says the cases are already loaded and the key is only for newer ones.
+

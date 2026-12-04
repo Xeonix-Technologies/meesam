@@ -1,9 +1,11 @@
-import { createWriteStream, existsSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, extname, basename } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { stat } from "node:fs/promises";
 import { sql } from "drizzle-orm";
 import { getObject, putObject, vaultConfig, withRole, type Db, type Job } from "@meesam/db";
 import { parseCsv } from "./bench.js";
@@ -27,7 +29,7 @@ const UPLOAD_SLICE = 1500;
 const EMBED_SLICE = 100;
 const TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".bmp": "image/bmp", ".webp": "image/webp", ".tif": "image/tiff", ".tiff": "image/tiff" };
 
-interface Manifest { pairs: Array<{ ref: string; a: { en?: string }; b: { en?: string }; a_proc: string; b_proc: string }>; images: Record<string, string>; files: number }
+interface Manifest { pairs: Array<{ ref: string; a: { en?: string }; b: { en?: string }; a_proc: string; b_proc: string }>; images: Record<string, string>; files: number; note?: string }
 
 function run(cmd: string, args: string[], cwd: string): Promise<void> {
   return new Promise((ok, fail) => {
@@ -75,6 +77,21 @@ export function cmadAllPairs(rows: string[][]): { pairs: Manifest["pairs"]; deta
 
 const keyOf = (proc: string, file: string) => `bench/cmad/${proc}${extname(file).toLowerCase() || ".png"}`;
 
+/** A file's md5, read as a stream (the archive is about 240 MB). */
+async function md5Of(file: string): Promise<string> {
+  const h = createHash("md5");
+  await pipeline(createReadStream(file), h);
+  return h.digest("hex");
+}
+
+/** How many pictures a folder holds once unpacked. */
+async function countPictures(dir: string): Promise<number> {
+  if (!existsSync(dir)) return 0;
+  const all: string[] = [];
+  await walk(dir, all);
+  return all.filter((f) => TYPES[extname(f).toLowerCase()]).length;
+}
+
 export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<void> {
   const p = job.payload as unknown as { set?: string; step?: string; offset?: number };
   if (p.set !== "cmad") return;
@@ -92,15 +109,42 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
     try {
       const rec = await fetch(RECORD, { headers: UA, signal: AbortSignal.timeout(60_000) });
       if (!rec.ok) throw new Error(`Zenodo record: ${rec.status}`);
-      const files = ((await rec.json()) as { files?: Array<{ key?: string; links?: { self?: string; content?: string } }> }).files ?? [];
+      const files = ((await rec.json()) as { files?: Array<{ key?: string; size?: number; checksum?: string; links?: { self?: string; content?: string } }> }).files ?? [];
       const csv = files.find((f) => /\.csv$/i.test(f.key ?? "")), arc = files.find((f) => /\.(rar|zip|7z|tar|tgz|gz)$/i.test(f.key ?? ""));
       if (!csv || !arc) throw new Error(`the record's files are not a CSV and an archive: ${files.map((f) => f.key).join(", ").slice(0, 200)}`);
+      // each file is checked against the size and md5 Zenodo gives for it, and downloaded again (up to three times) when it
+      // arrived short or altered: an archive cut off in transit is what makes the unpacker fail on file after file
       for (const f of [csv, arc]) {
-        const res = await fetch(String(f.links?.content ?? f.links?.self), { headers: UA, signal: AbortSignal.timeout(45 * 60 * 1000) });
-        if (!res.ok || !res.body) throw new Error(`Zenodo file ${f.key}: ${res.status}`);
-        await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(join(DIR, String(f.key).replace(/[^\w.-]/g, "_"))));
+        const dest = join(DIR, String(f.key).replace(/[^\w.-]/g, "_"));
+        const want = /^md5:([0-9a-f]{32})$/i.exec(f.checksum ?? "")?.[1]?.toLowerCase();
+        let why = "";
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const res = await fetch(String(f.links?.content ?? f.links?.self), { headers: UA, signal: AbortSignal.timeout(45 * 60 * 1000) });
+          if (!res.ok || !res.body) throw new Error(`Zenodo file ${f.key}: ${res.status}`);
+          await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(dest));
+          const size = (await stat(dest)).size;
+          why = typeof f.size === "number" && size !== f.size ? `${f.key} arrived with ${size} of ${f.size} bytes`
+            : want && (await md5Of(dest)) !== want ? `${f.key} arrived altered (its checksum does not match Zenodo's)` : "";
+          if (!why) break;
+          log("warn", "bench_pictures.download_retry", { file: f.key, attempt, why });
+        }
+        if (why) throw new Error(`${why}, three times; Zenodo may be slow today, press the button again later`);
       }
-      await run("unar", ["-q", "-o", join(DIR, "x"), join(DIR, String(arc.key).replace(/[^\w.-]/g, "_"))], DIR);
+      // unar first; if it cannot open every picture, bsdtar (libarchive) is tried too, and the fuller result is kept
+      const arcPath = join(DIR, String(arc.key).replace(/[^\w.-]/g, "_"));
+      let unpackNote = "";
+      try { await run("unar", ["-q", "-o", join(DIR, "x"), arcPath], DIR); }
+      catch (e) {
+        const first = (e as Error).message.slice(0, 160);
+        await mkdir(join(DIR, "y"), { recursive: true });
+        try { await run("bsdtar", ["-xf", arcPath, "-C", join(DIR, "y")], DIR); } catch (e2) { log("warn", "bench_pictures.bsdtar_failed", { message: (e2 as Error).message.slice(0, 200) }); }
+        const [nx, ny] = [await countPictures(join(DIR, "x")), await countPictures(join(DIR, "y"))];
+        if (ny > nx) { await rm(join(DIR, "x"), { recursive: true, force: true }); await run("mv", [join(DIR, "y"), join(DIR, "x")], DIR); }
+        const kept = Math.max(nx, ny);
+        if (kept === 0) throw new Error(`neither unpacker could open the archive (${first})`);
+        unpackNote = `; some pictures could not be unpacked (${first})`;
+        log("warn", "bench_pictures.unpack_partial", { unar: nx, bsdtar: ny });
+      }
       const all: string[] = [];
       await walk(join(DIR, "x"), all);
       const images: Record<string, string> = {};
@@ -115,12 +159,12 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
       const withPics = pairs.filter((x) => images[x.a_proc] && images[x.b_proc]);
       if (withPics.length === 0) {
         const sample = all.slice(0, 5).map((f) => basename(f)).join(", ");
-        await note("failed", 0, pairs.length, `no pair's two pictures found (${Object.keys(images).length} pictures by number; ${detail}; files such as ${sample})`);
+        await note("failed", 0, pairs.length, `no pair's two pictures found (${Object.keys(images).length} pictures by number; ${detail}; files such as ${sample})${unpackNote}`);
         return;
       }
       const used: Record<string, string> = {};
       for (const x of withPics) { used[x.a_proc] = images[x.a_proc]!; used[x.b_proc] = images[x.b_proc]!; }
-      await writeFile(manifestPath, JSON.stringify({ pairs: withPics, images: used, files: all.length } satisfies Manifest));
+      await writeFile(manifestPath, JSON.stringify({ pairs: withPics, images: used, files: all.length, note: unpackNote } satisfies Manifest));
       log("info", "bench_pictures.loaded", { pairs: withPics.length, pictures: Object.keys(used).length, files: all.length });
       await next({ step: "upload", offset: 0 });
     } catch (e) {
@@ -154,7 +198,7 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
       const r = await q<{ n: number }>(sql`SELECT watch.fn_bench_import_rows('cmad', ${JSON.stringify(rows)}::jsonb) AS n`);
       changed += Number(r[0]?.n ?? 0);
     }
-    await note("done", changed, m.pairs.length, `${procs.length} pictures stored for ${m.pairs.length} pairs; their vectors follow`);
+    await note("done", changed, m.pairs.length, `${procs.length} pictures stored for ${m.pairs.length} pairs; their vectors follow${m.note ?? ""}`);
     await rm(DIR, { recursive: true, force: true }).catch(() => undefined);
     await next({ step: "embed" });
     return;

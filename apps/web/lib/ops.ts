@@ -772,3 +772,20 @@ export const stopMeaningRun = (s: Session, runId: string) => act(s, sql`SELECT w
 // ---- The picture test bench (migration 0153) ----
 export const benchImagesState = async () => (await read<{ held: number; ready: number; failed: number; working: boolean; step: string | null; last_error: string | null }>(sql`SELECT * FROM watch.fn_bench_images_state()`))[0] ?? { held: 0, ready: 0, failed: 0, working: false, step: null, last_error: null };
 export const requestBenchPictures = (s: Session) => act(s, sql`SELECT watch.fn_bench_pictures_request('cmad')`);
+
+/* ── Weak words (migration 0155; list approved by the Founder 4 Dec 2026): a setting changed only as a new engine version ── */
+export async function weakWords(): Promise<{ version: number; en: string[]; ar: string[] }> {
+  const r = await read<{ version: number; en: string[] | null; ar: string[] | null }>(sql`
+    SELECT c.version, ARRAY(SELECT jsonb_array_elements_text(COALESCE(c.rules #> '{weak_words,en}', '[]'))) AS en,
+           ARRAY(SELECT jsonb_array_elements_text(COALESCE(c.rules #> '{weak_words,ar}', '[]'))) AS ar
+      FROM watch.engine_config c WHERE c.effective_from <= current_date ORDER BY c.version DESC LIMIT 1`);
+  const x = r[0];
+  return { version: x?.version ?? 0, en: x?.en ?? [], ar: x?.ar ?? [] };
+}
+export interface WeakWordsChange { version: number; changed_at: string; by_name: string | null; added_en: string[]; removed_en: string[]; added_ar: string[]; removed_ar: string[]; note: string | null }
+export const listWeakWordsChanges = () => read<WeakWordsChange>(sql`
+  SELECT w.version, w.changed_at::text, (SELECT u.name FROM core.app_user u WHERE u.id = w.changed_by) AS by_name,
+         w.added_en, w.removed_en, w.added_ar, w.removed_ar, w.note
+    FROM watch.weak_words_change w ORDER BY w.changed_at DESC LIMIT 20`);
+export const setWeakWords = (s: Session, en: string[], ar: string[], note: string) =>
+  act(s, sql`SELECT watch.fn_weak_words_set(${en}::text[], ${ar}::text[], ${note})`);

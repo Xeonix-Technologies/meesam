@@ -2122,7 +2122,8 @@
       "pictures": "Pictures",
       "figures": "Figures",
       "bench": "Test bench",
-      "meanings": "Meanings"
+      "meanings": "Meanings",
+      "weak": "Weak words"
     },
     "noUploadTitle": "Meesam downloads publications itself",
     "noUpload": "When a download fails it is retried automatically. A file is taken from a person only for a registry switched to \"collected by hand\", a temporary exception (ruling of 19 Nov 2026) for sites that refuse the downloader.",
@@ -3099,6 +3100,28 @@
         "many": "Too many wordings for one run (the engine's setting max_items).",
         "readInput": "Choose a model from the list.",
         "generic": "That did not work. Please try again."
+      }
+    },
+    "weak": {
+      "title": "Weak words",
+      "sub": "Words seen in many unrelated marks (Gulf, Dubai, Group…). A weak word the two marks share does not, by itself, make them alike: it gives no shared-word or “one inside the other” credit, and a shared start made only of it does not count (EU common practice CP5). The rest of the two wordings is still compared, so GULF STAR still alerts GULF STARR.",
+      "list": "The list in force (engine version {version})",
+      "en": "Latin script",
+      "ar": "Arabic script",
+      "note": "Why (shown in the history)",
+      "hint": "One word or phrase per line (commas also separate). A phrase of several words makes each of its words weak. Arabic is read as the watch reads it: “ال” and small words are dropped. Saving makes a new engine version; new comparisons use it at once; issues already compared keep their alerts until they are compared again. At most 300 entries per script.",
+      "save": "Save the list",
+      "saved": "Saved: a new engine version is in force.",
+      "none": "None",
+      "changes": "History of changes",
+      "noChanges": "No changes yet.",
+      "version": "version {version}",
+      "byRuling": "by the Founder's ruling",
+      "added": "Added",
+      "removed": "Taken out",
+      "errors": {
+        "many": "At most 300 entries per script.",
+        "generic": "The list could not be saved. Try again, and if it fails again tell the System Administrator."
       }
     }
   },

@@ -2065,3 +2065,10 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - "Score all pairs now" then shows, per set, the picture figures (pairs with two pictures that reach Medium or stronger by the watch's own picture levels) and "words or pictures" together.
 - If the pictures' file names do not carry the process numbers, the load stops and the page shows some file names, so the matching can be fitted.
 
+### 4 Dec 2026: weak words in force and editable; the picture archive checked and unpacked twice
+
+- Migration 0155. The Founder approved the proposed weak-words list (Latin: Gulf, Emirates, UAE, Dubai, Arabia, Middle East, International, Global, Group, Trading, General, Holding, Company, Premium; Arabic: الخليج، الإمارات، دبي، العربية، الشرق الأوسط، الدولية، العالمية، مجموعة، للتجارة، العامة، القابضة) and asked for a way to change it. Operations Console → Weak words: the watch operations lead or a System Administrator edits the two lists and saves with a reason; each save is a new `engine_config` version, logged (who, when, added, taken out, why). Other staff see the list read-only.
+- An entry of several words makes each of its words weak ("Middle East" → "Middle" and "East"). The same-start rule (0151) no longer counts a shared start that is only a weak word.
+- Issues compared before the change keep their alerts until compared again from the console.
+- The Brazilian picture load stopped with "unar exited 1 … Attempted to read more data than was available" on many files: the archive most likely arrived cut short. The worker now checks each downloaded file against the size and md5 Zenodo publishes, downloads again up to three times, and if unar still cannot open every picture tries bsdtar (libarchive-tools, added to the worker image) and keeps the fuller result; a partial unpack is noted on the page instead of stopping the load.
+

@@ -14,6 +14,7 @@ import { runRecordEmbed } from "./watch/record-embed.js";
 import { runLogoRun } from "./watch/logo-words.js";
 import { runBenchImport, runBenchRun } from "./watch/bench.js";
 import { runMeaningRun } from "./watch/meaning.js";
+import { runBenchPictures } from "./watch/bench-pictures.js";
 import { runTranslate } from "./watch/translate.js";
 
 /**
@@ -157,6 +158,8 @@ const longHandlers: Record<string, Handler> = {
   "watch.bench_import": (conn, job) => runBenchImport(conn, job, log),
   // Likeness of meaning, read by the AI reader on the lead's request and compared (migration 0149).
   "watch.meaning_run": (conn, job) => runMeaningRun(conn, job, log),
+  // The picture test bench: the Brazilian set's pictures stored and given their vectors, in slices (migration 0153).
+  "watch.bench_pictures": (conn, job) => runBenchPictures(conn, job, log),
   // What a registry published, translated beside its own text for the reviewer or for the users of an alerted account (migration 0080).
   "watch.translate": (conn, job) => runTranslate(conn, job, log),
 };

@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { closeIncident, confirmReuse, pauseSource, pollSourceNow, READ_LANGS, READ_MODELS, addBenchPair, removeBenchPair, requestBenchImport, requestBenchRun, requestLogoRun, requestMeaningRun, requestReadRun, stopMeaningRun, requestReadTest, setIssueHidden, stopLogoRun, setManual, setReuse, setShown, setVia, stopReadRun } from "@/lib/ops";
+import { closeIncident, confirmReuse, pauseSource, pollSourceNow, READ_LANGS, READ_MODELS, addBenchPair, removeBenchPair, requestBenchImport, requestBenchPictures, requestBenchRun, requestLogoRun, requestMeaningRun, requestReadRun, stopMeaningRun, requestReadTest, setIssueHidden, stopLogoRun, setManual, setReuse, setShown, setVia, stopReadRun } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -100,6 +100,7 @@ export async function POST(req: Request) {
         } else if (action === "bench_remove") await removeBenchPair(session, id);
         else if (action === "bench_run") await requestBenchRun(session);
         else if (action === "bench_import") await requestBenchImport(session, form.get("set") === "ttab" ? "ttab" : "cmad");
+        else if (action === "bench_pictures") await requestBenchPictures(session);
         else return go(req, back, { error: "generic" });
       } catch (e) {
         const code = (e as { cause?: { code?: string } }).cause?.code;

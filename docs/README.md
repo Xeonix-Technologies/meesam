@@ -2059,3 +2059,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `RULING NEEDED:` the spelling minimum (65% would add 8 catches and no false alert in this measure).
 - The worker's US loader now keeps the same cases as the file load (sustained after a trial only; dismissed and procedural cases left out); the page's note says the cases are already loaded and the key is only for newer ones.
 
+### 4 Dec 2026: the picture test bench (point 2 of the resources list)
+
+- Migration 0153. Test bench → "Load the Brazilian pictures (CMAD)": the worker fetches imgs.rar and data.csv from Zenodo (CC BY 4.0), matches the pictures to the pairs by their process numbers, stores them in the publications bucket under bench/cmad/, and Meesam's own picture service gives each its vectors, in background slices (never holding up alerts). Pairs refused on the picture alone (no wording on one side) come in as pictures-only pairs.
+- "Score all pairs now" then shows, per set, the picture figures (pairs with two pictures that reach Medium or stronger by the watch's own picture levels) and "words or pictures" together.
+- If the pictures' file names do not carry the process numbers, the load stops and the page shows some file names, so the matching can be fitted.
+

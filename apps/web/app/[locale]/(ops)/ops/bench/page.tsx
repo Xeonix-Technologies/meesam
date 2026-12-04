@@ -4,7 +4,7 @@ import { PageHead, Panel } from "@/components/ms";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { benchCounts, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
+import { benchCounts, benchImagesState, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -22,14 +22,14 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
-  const [runs, counts, imports] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports()]);
+  const [runs, counts, imports, pics] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState()]);
   const last = runs.find((r) => r.status === "done") ?? null;
   const pairs = await listBenchPairs(last?.id ?? null);
-  const busy = runs.some((r) => r.status === "queued" || r.status === "running");
+  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || (pics.held > 0 && pics.ready + pics.failed < pics.held);
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const pct = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "—");
   const words = (x: { en?: string; ar?: string }) => [x.en, x.ar].filter(Boolean).join(" · ");
-  const SAVED = ["bench_add", "bench_remove", "bench_run", "bench_import"];
+  const SAVED = ["bench_add", "bench_remove", "bench_run", "bench_import", "bench_pictures"];
   const ERRORS = ["benchRole", "benchInput", "benchEmpty", "benchRunning", "generic"];
   return (
     <>
@@ -50,6 +50,12 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
                   <div className="ms-note__t"><b>{t(`ops.bench.kind.${k.replace(":", "_")}`)}</b> · {num(v.pairs ?? 0)}</div>
                   <div><b>{t(expected === "alert" ? "ops.bench.caught" : "ops.bench.falseAlerts", { pct: pct(v.alerted ?? 0, v.pairs ?? 0), n: num(v.alerted ?? 0) })}</b></div>
                   <div className="ms-cap">{BANDS.map((b) => `${t(`ops.bench.band.${b}`)} ${num(v[b] ?? 0)}`).join(" · ")}</div>
+                  {/* the pictures of the pairs that have two (migration 0153), and words or pictures together */}
+                  {(v.pic_pairs ?? 0) > 0 ? <>
+                    <div><b>{t(expected === "alert" ? "ops.bench.picCaught" : "ops.bench.picFalse", { pct: pct(v.pic_alerted ?? 0, v.pic_pairs ?? 0), n: num(v.pic_alerted ?? 0), of: num(v.pic_pairs ?? 0) })}</b></div>
+                    <div className="ms-cap">{(["very_high", "high", "medium", "none"] as const).map((b) => `${t(`ops.bench.band.${b}`)} ${num(v[`pic_${b}`] ?? 0)}`).join(" · ")}</div>
+                    <div><b>{t("ops.bench.either", { pct: pct(v.either_alerted ?? 0, v.all_pairs ?? 0), n: num(v.either_alerted ?? 0), of: num(v.all_pairs ?? 0) })}</b></div>
+                  </> : null}
                 </div>
               );
             })}
@@ -102,6 +108,11 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
             {lead ? (
               <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="set" value={set} />
                 <button type="submit" name="action" value="bench_import" className="ms-btn ms-btn--sm ms-btn--quiet">{t(`ops.bench.load_${set}`)}</button></form>
+            ) : null}
+            {set === "cmad" ? <p className="ms-cap">{t("ops.bench.pictures", { held: num(pics.held), ready: num(pics.ready), failed: num(pics.failed) })}</p> : null}
+            {set === "cmad" && lead ? (
+              <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
+                <button type="submit" name="action" value="bench_pictures" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.load_pictures")}</button></form>
             ) : null}
           </div>
         ))}

@@ -768,3 +768,7 @@ export const listWordedIssues = () => read<{ issue_id: string; code: string; iss
    GROUP BY i.id, g.code, i.issue_no, i.published_on ORDER BY i.published_on DESC NULLS LAST LIMIT 60`);
 export const requestMeaningRun = (s: Session, issueId: string, model: string) => act(s, sql`SELECT watch.fn_meaning_run_request(${issueId}::uuid, ${model})`);
 export const stopMeaningRun = (s: Session, runId: string) => act(s, sql`SELECT watch.fn_meaning_run_stop(${runId}::uuid)`);
+
+// ---- The picture test bench (migration 0153) ----
+export const benchImagesState = async () => (await read<{ held: number; ready: number; failed: number }>(sql`SELECT * FROM watch.fn_bench_images_state()`))[0] ?? { held: 0, ready: 0, failed: 0 };
+export const requestBenchPictures = (s: Session) => act(s, sql`SELECT watch.fn_bench_pictures_request('cmad')`);

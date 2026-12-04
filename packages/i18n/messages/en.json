@@ -3028,7 +3028,7 @@
       "note": "Where it comes from (case, office, agent)",
       "add": "Add the pair",
       "sets": "Public sets of decided conflicts",
-      "cmad": "Conflicting Marks Archive Dataset (CMAD): 18,355 pairs of marks refused by Brazil's office (INPI) for conflict with a registered mark. journal Data 9(2):33, 2024; Zenodo record 10608109; licence CC BY 4.0. Loaded as pairs that should alert; words only for now.",
+      "cmad": "Conflicting Marks Archive Dataset (CMAD): 18,355 pairs of marks refused by Brazil's office (INPI) for conflict with a registered mark. journal Data 9(2):33, 2024; Zenodo record 10608109; licence CC BY 4.0. Loaded as pairs that should alert, with their pictures where both are in the set.",
       "import": {
         "done": "Loaded: {added} new pairs of {rows} rows",
         "failed": "Not loaded"
@@ -3037,7 +3037,8 @@
         "bench_add": "The pair was added.",
         "bench_remove": "The pair was removed.",
         "bench_run": "The scoring has started. This page refreshes itself.",
-        "bench_import": "Loading has started on the worker; the result shows here in a few minutes."
+        "bench_import": "Loading has started on the worker; the result shows here in a few minutes.",
+        "bench_pictures": "The pictures are being fetched and stored on the worker; their vectors follow in the background. This page refreshes itself."
       },
       "errors": {
         "benchRole": "Only the watch operations lead works the bench.",
@@ -3048,7 +3049,12 @@
       },
       "load_cmad": "Load the Brazilian set (CMAD)",
       "load_ttab": "Add newer US board decisions (TTAB; needs USPTO_API_KEY)",
-      "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain. Already loaded: the oppositions and cancellations the board sustained after a trial, from USPTO's annual file (1951 to 2025), as pairs that should alert. Dismissed cases are not used: many are identical marks lost on priority or the goods, not on the likeness of the marks. The button only adds newer decisions from USPTO's portal and needs USPTO_API_KEY on the worker service; it is not needed otherwise."
+      "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain. Already loaded: the oppositions and cancellations the board sustained after a trial, from USPTO's annual file (1951 to 2025), as pairs that should alert. Dismissed cases are not used: many are identical marks lost on priority or the goods, not on the likeness of the marks. The button only adds newer decisions from USPTO's portal and needs USPTO_API_KEY on the worker service; it is not needed otherwise.",
+      "picCaught": "Pictures: caught {pct} ({n} of {of} pairs with two pictures reached Medium or stronger)",
+      "picFalse": "Pictures: would alert wrongly {pct} ({n} of {of})",
+      "either": "Words or pictures: caught {pct} ({n} of {of})",
+      "pictures": "Pictures: {held} stored, {ready} with their vectors, {failed} could not be opened.",
+      "load_pictures": "Load the Brazilian pictures (CMAD)"
     },
     "meanings": {
       "title": "Meanings (AI reader)",

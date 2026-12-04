@@ -5,6 +5,8 @@ SELECT set_config('t146.lead', platform.fn_staff_invite('lead@x146.test', 'Lead 
 SELECT set_config('t146.rev', platform.fn_staff_invite('rev@x146.test', 'Rev 146', 'publication_reviewer')::text, false);
 UPDATE core.app_user SET status = 'active' WHERE email IN ('lead@x146.test', 'rev@x146.test');
 DELETE FROM platform.job WHERE kind IN ('watch.bench_run', 'watch.bench_import');
+-- the bench starts empty in this test (later migrations ship pairs; all of it is rolled back at the end)
+DELETE FROM watch.bench_pair;
 
 SET LOCAL ROLE meesam_staff;
 SELECT set_config('meesam.user_id', current_setting('t146.rev'), true);

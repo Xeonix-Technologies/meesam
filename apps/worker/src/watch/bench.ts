@@ -219,7 +219,7 @@ async function ttabFiles(key: string): Promise<{ product: string; files: Array<{
 }
 
 async function runTtabStep(conn: Db, job: Job, log: Log): Promise<void> {
-  const p = job.payload as TtabPayload;
+  const p = job.payload as unknown as TtabPayload;
   const note = (status: "done" | "failed", added: number, seen: number, detail: string) =>
     withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT watch.fn_bench_import_log('ttab', ${status}, ${added}::int, ${seen}::int, ${detail})`));
   const key = process.env.USPTO_API_KEY;

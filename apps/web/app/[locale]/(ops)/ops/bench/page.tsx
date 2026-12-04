@@ -4,7 +4,7 @@ import { PageHead, Panel } from "@/components/ms";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { benchCounts, benchImagesState, lastBenchMeaning, lastBenchNames, logoPrice, READ_MODELS, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
+import { benchCounts, benchImagesState, benchNamesCuts, benchNamesMissed, lastBenchMeaning, lastBenchNames, logoPrice, READ_MODELS, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,7 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
   const [runs, counts, imports, pics, names, meaning] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState(), lastBenchNames(), lastBenchMeaning()]);
   const last = runs.find((r) => r.status === "done") ?? null;
   const pairs = await listBenchPairs(last?.id ?? null);
+  const [cuts, missed] = names?.status === "done" ? await Promise.all([benchNamesCuts(names.id), benchNamesMissed(names.id)]) : [[], []];
   const busy = runs.some((r) => r.status === "queued" || r.status === "running") || pics.working || names?.status === "queued" || names?.status === "running" || meaning?.status === "queued" || meaning?.status === "reading";
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const pct = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "—");
@@ -172,6 +173,25 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
               </>);
             })() : null}
             {names.error ? <p className="ms-cap">{names.error}</p> : null}
+            {cuts.length > 0 ? (
+              <div className="ms-table-wrap"><table className="ms-table">
+                <thead><tr><th>{t("ops.bench.names.cutWho")}</th><th>{t("ops.bench.names.cut")}</th><th>{t("ops.bench.names.cutCaught")}</th><th>{t("ops.bench.names.cutWrong")}</th></tr></thead>
+                <tbody>{cuts.map((c) => (
+                  <tr key={`${c.who}${c.cut}`}><td>{t(`ops.bench.names.who.${c.who}`)}</td><td className="num">{c.who === "ours" ? `${Math.round(c.cut * 100)}%` : num(c.cut)}</td>
+                    <td className="num">{pct(c.caught, c.should)}</td><td className="num">{pct(c.wrong, c.should_not)}</td></tr>
+                ))}</tbody>
+              </table></div>
+            ) : null}
+            {missed.length > 0 ? (<>
+              <p className="ms-cap"><b>{t("ops.bench.names.missed")}</b></p>
+              <div className="ms-table-wrap"><table className="ms-table">
+                <thead><tr><th>{t("ops.bench.names.latin")}</th><th>{t("ops.bench.names.arabic")}</th><th>{t("ops.bench.names.guess")}</th><th>{t("ops.bench.names.scores")}</th></tr></thead>
+                <tbody>{missed.map((m, k) => (
+                  <tr key={k}><td dir="ltr"><bdi>{m.latin}</bdi></td><td dir="rtl" lang="ar"><bdi>{m.arabic}</bdi></td><td dir="rtl" lang="ar"><bdi>{m.guess ?? "–"}</bdi></td>
+                    <td className="num">{`${Math.round(m.ours * 100)}% · ${m.theirs === null ? "–" : num(Math.round(m.theirs))}`}</td></tr>
+                ))}</tbody>
+              </table></div>
+            </>) : null}
           </div>
         ) : null}
         {lead ? (

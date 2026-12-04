@@ -803,3 +803,16 @@ export interface BenchMeaningRun { id: string; status: string; model: string; pa
 export const lastBenchMeaning = async () => (await read<BenchMeaningRun>(sql`
   SELECT id, status, model, pairs, items_total, items_read, requests, input_tokens::float8 AS input_tokens, output_tokens::float8 AS output_tokens, error, created_at::text, finished_at::text
     FROM watch.bench_meaning_run ORDER BY created_at DESC LIMIT 1`))[0] ?? null;
+
+/** The Arabic–Latin test at several cut-offs (the watch 0–1, arabnamer 0–100), and marks both missed, for the Founder's ruling. */
+export const benchNamesCuts = (runId: string) => read<{ who: string; cut: number; caught: number; wrong: number; should: number; should_not: number }>(sql`
+  WITH c(who, cut) AS (VALUES ('ours', 0.4), ('ours', 0.5), ('ours', 0.6), ('ours', 0.7), ('ours', 0.8), ('theirs', 60), ('theirs', 70), ('theirs', 80), ('theirs', 85), ('theirs', 90))
+  SELECT c.who, c.cut::float8 AS cut,
+         count(*) FILTER (WHERE r.expected = 'alert' AND (CASE c.who WHEN 'ours' THEN r.ours ELSE r.theirs END) >= c.cut)::int AS caught,
+         count(*) FILTER (WHERE r.expected = 'no_alert' AND (CASE c.who WHEN 'ours' THEN r.ours ELSE r.theirs END) >= c.cut)::int AS wrong,
+         count(*) FILTER (WHERE r.expected = 'alert')::int AS should, count(*) FILTER (WHERE r.expected = 'no_alert')::int AS should_not
+    FROM c CROSS JOIN watch.bench_names_result r WHERE r.run_id = ${runId}::uuid GROUP BY c.who, c.cut ORDER BY c.who, c.cut`);
+export const benchNamesMissed = (runId: string) => read<{ latin: string; arabic: string; guess: string | null; ours: number; theirs: number | null }>(sql`
+  SELECT latin, arabic, guess, ours::float8 AS ours, theirs::float8 AS theirs FROM watch.bench_names_result
+   WHERE run_id = ${runId}::uuid AND expected = 'alert' AND ours < 0.6 AND COALESCE(theirs, 0) < 85
+   ORDER BY md5(latin || arabic) LIMIT 20`);

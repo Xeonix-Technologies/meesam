@@ -3003,7 +3003,7 @@
         "lead_alert": "Your pairs that should alert",
         "lead_no_alert": "Your pairs that should not alert",
         "cmad_alert": "Decided conflicts, Brazil (should alert)",
-        "cmad_no_alert": "Brazil (should not alert)",
+        "cmad_no_alert": "Brazil crossed: two unrelated marks (should not alert)",
         "ttab_alert": "US board decisions, sustained after trial (should alert)",
         "ttab_no_alert": "US board decisions, dismissed (should not alert)",
         "ustr_alert": "US translations (same meaning, should alert)",
@@ -3081,7 +3081,20 @@
           "running": "running",
           "done": "done",
           "failed": "stopped"
-        }
+        },
+        "cutWho": "Method",
+        "cut": "Counts from",
+        "cutCaught": "Matched its own",
+        "cutWrong": "Matched another (wrong)",
+        "who": {
+          "ours": "The watch",
+          "theirs": "arabnamer"
+        },
+        "missed": "20 marks both missed (Latin, Arabic as printed, arabnamer's Arabic for the Latin, scores: the watch · arabnamer)",
+        "latin": "Latin",
+        "arabic": "Arabic",
+        "guess": "arabnamer wrote",
+        "scores": "Scores"
       },
       "meanCaught": "Meaning: caught {pct} ({n} of {of} pairs whose meanings are read)",
       "meanFalse": "Meaning: would alert wrongly {pct} ({n} of {of})",

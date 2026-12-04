@@ -3047,7 +3047,7 @@
         "generic": "That did not work. Please try again."
       },
       "load_cmad": "Load the Brazilian set (CMAD)",
-      "load_ttab": "Add newer US board decisions (TTAB)",
+      "load_ttab": "Add newer US board decisions (TTAB; needs USPTO_API_KEY)",
       "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain. Already loaded: the oppositions and cancellations the board sustained after a trial, from USPTO's annual file (1951 to 2025), as pairs that should alert. Dismissed cases are not used: many are identical marks lost on priority or the goods, not on the likeness of the marks. The button only adds newer decisions from USPTO's portal and needs USPTO_API_KEY on the worker service; it is not needed otherwise."
     },
     "meanings": {

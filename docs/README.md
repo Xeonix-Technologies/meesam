@@ -2038,3 +2038,8 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Cost: the run card shows requests, tokens, time and alerts; a money figure where `AI_PRICES_USD_PER_MTOK` is set. One issue only until the Founder's word (`rules.meaning.wider`).
 - A trademark's own wording is sent to the AI provider to read its meaning (as certificates are). `RULING NEEDED:` whether that needs a line in the Privacy Policy.
 
+### 4 Dec 2026 (morning): the US board's decisions loaded without the key
+
+- The Founder downloaded USPTO's annual TTAB file (no key needed for the website's files). Of 67,653 oppositions and cancellations, 875 were sustained after a real trial; they are in the Test bench as "should alert" (migration 0150). Dismissed cases are left out: many are identical marks that lost on priority or the goods, so they would teach the watch the wrong answer.
+- First measure (local copy, settings in force on 4 Dec): 585 of 875 caught (67%): Very high 200, High 272, Medium 113; Low 164, none 126. The misses show two patterns: a mark inside a longer word (CLOUD / CLOUDPOWER, CAT / BRUSHCAT, TIVO / TIVOTAPE, CIPHER / INFOCIPHER) and words alike at the start (POLIDENT / POWER-DENT, NUTRO / NUTRIX, ANADROL / ANDROL), many scored 59, one below Medium. `RULING NEEDED:` an "embedded word" rule and the start-of-word likeness, measured on the bench before any change.
+

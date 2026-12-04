@@ -25,7 +25,7 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
   const [runs, counts, imports, pics] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState()]);
   const last = runs.find((r) => r.status === "done") ?? null;
   const pairs = await listBenchPairs(last?.id ?? null);
-  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || (pics.held > 0 && pics.ready + pics.failed < pics.held);
+  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || pics.working;
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const pct = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "—");
   const words = (x: { en?: string; ar?: string }) => [x.en, x.ar].filter(Boolean).join(" · ");
@@ -110,6 +110,8 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
                 <button type="submit" name="action" value="bench_import" className="ms-btn ms-btn--sm ms-btn--quiet">{t(`ops.bench.load_${set}`)}</button></form>
             ) : null}
             {set === "cmad" ? <p className="ms-cap">{t("ops.bench.pictures", { held: num(pics.held), ready: num(pics.ready), failed: num(pics.failed) })}</p> : null}
+            {set === "cmad" && pics.working ? <p className="ms-cap" role="status">{t(`ops.bench.picStep.${pics.step === "upload" || pics.step === "embed" ? pics.step : "load"}`)}</p> : null}
+            {set === "cmad" && pics.last_error ? <p className="ms-cap">{t("ops.bench.picError", { error: pics.last_error })}</p> : null}
             {set === "cmad" && lead ? (
               <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
                 <button type="submit" name="action" value="bench_pictures" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.load_pictures")}</button></form>

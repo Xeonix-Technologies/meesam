@@ -3054,7 +3054,13 @@
       "picFalse": "Pictures: would alert wrongly {pct} ({n} of {of})",
       "either": "Words or pictures: caught {pct} ({n} of {of})",
       "pictures": "Pictures: {held} stored, {ready} with their vectors, {failed} could not be opened.",
-      "load_pictures": "Load the Brazilian pictures (CMAD)"
+      "load_pictures": "Load the Brazilian pictures (CMAD)",
+      "picStep": {
+        "load": "Working: downloading the pictures' archive (about 240 MB) and unpacking it. This takes several minutes; the page refreshes by itself.",
+        "upload": "Working: storing the pictures.",
+        "embed": "Working: the picture service is making each picture's vectors."
+      },
+      "picError": "The last attempt stopped with: {error}. The worker tries again by itself."
     },
     "meanings": {
       "title": "Meanings (AI reader)",

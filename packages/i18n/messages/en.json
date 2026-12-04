@@ -3003,7 +3003,7 @@
         "lead_no_alert": "Your pairs that should not alert",
         "cmad_alert": "Decided conflicts, Brazil (should alert)",
         "cmad_no_alert": "Brazil (should not alert)",
-        "ttab_alert": "US board decisions, sustained (should alert)",
+        "ttab_alert": "US board decisions, sustained after trial (should alert)",
         "ttab_no_alert": "US board decisions, dismissed (should not alert)"
       },
       "pairs": "Pairs",
@@ -3047,8 +3047,8 @@
         "generic": "That did not work. Please try again."
       },
       "load_cmad": "Load the Brazilian set (CMAD)",
-      "load_ttab": "Load the US board decisions (TTAB)",
-      "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain: each opposition or cancellation the board decided on its merits gives one pair, should alert where it was sustained and should not alert where it was dismissed. A weaker source: the board may decide on the goods or on other grounds than the likeness of the marks. Needs USPTO_API_KEY on the worker service."
+      "load_ttab": "Add newer US board decisions (TTAB)",
+      "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain. Already loaded: the oppositions and cancellations the board sustained after a trial, from USPTO's annual file (1951 to 2025), as pairs that should alert. Dismissed cases are not used: many are identical marks lost on priority or the goods, not on the likeness of the marks. The button only adds newer decisions from USPTO's portal and needs USPTO_API_KEY on the worker service; it is not needed otherwise."
     },
     "meanings": {
       "title": "Meanings (AI reader)",

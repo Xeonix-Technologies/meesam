@@ -154,9 +154,16 @@ export async function runBenchImport(conn: Db, job: Job, log: Log): Promise<void
 
 // ---- The US Trademark Trial and Appeal Board's decisions (migration 0148; USPTO bulk data, public domain) ----
 
-/** The board's own words for a decision on the merits, read from the case's history (uppercase). */
-const TTAB_ALERT = /BOARD'?S DECISION:?\s*(SUSTAINED|GRANTED)/;
-const TTAB_NO_ALERT = /BOARD'?S DECISION:?\s*(DISMISSED|DENIED)/;
+/**
+ * Which cases count (Founder, 4 Dec 2026, from USPTO's annual file): oppositions and cancellations the board sustained (or
+ * granted) after a trial, that is with the defendant's own evidence or briefs, an oral hearing or a submission for final
+ * decision in the history, and no default, withdrawal, settlement or abandonment. Dismissed cases are not used: many set
+ * identical marks against each other and were lost on priority or the goods. The file's own wordings, read 4 Dec 2026:
+ * "BOARD'S DECISION: SUSTAINED", "BD DECISION: OPP SUSTAINED", "BD DECISION: CAN GRANTED", "BOARD'S DECISION: GRANTED".
+ */
+const TTAB_ALERT = /DECISION:.*(SUSTAINED|GRANTED)/;
+const TTAB_MERITS = /SUBMITTED (FOR (FINAL )?DECISION|ON BRIEF)|FINAL DECISION|MAIN BRIEF|ORAL HEARING|\bD TESTIMONY|TESTIMONY FOR DEFENDANT|\bD NOTICE OF RELIANCE|DEFENDANT'?S NOTICE OF RELIANCE|D'?S? (TRIAL )?BRIEF|BRIEF FOR (DEFENDANT|APPLICANT|RESPONDENT)|SUMMARY JUDGMENT/;
+const TTAB_PROCEDURAL = /W\/ ?O PREJ|WITHOUT PREJ|FAILURE TO|MOOT|WITHDRAW|SETTLE|ABANDON|DEFAULT|SURRENDER|NO ANSWER/;
 /** Oppositions and cancellations: the two kinds of case that set one mark against another. */
 const TTAB_KINDS = new Set(["OPP", "CAN"]);
 
@@ -176,8 +183,10 @@ export function ttabPair(entry: string, seen?: Set<string>): Record<string, unkn
   if (!number || !TTAB_KINDS.has(kind)) return null;
   const history = tags(entry, "history-text").map((h) => unxml(h).toUpperCase());
   if (seen && seen.size < 15) for (const h of history) if (/DECISION/.test(h) && seen.size < 15) seen.add(h.slice(0, 80));
-  const won = history.some((h) => TTAB_ALERT.test(h)), lost = history.some((h) => TTAB_NO_ALERT.test(h));
-  if (won === lost) return null;
+  const decisions = history.filter((h) => /DECISION:/.test(h) && /(SUSTAINED|GRANTED|DISMISSED|DENIED)/.test(h));
+  const won = decisions.some((h) => TTAB_ALERT.test(h));
+  // sustained after a trial only (see above); a default anywhere in the case, or a procedural decision, is left out
+  if (!won || decisions.some((h) => /(DISMISSED|DENIED)/.test(h)) || TTAB_PROCEDURAL.test(decisions.join(" | ")) || /DEFAULT/.test(history.join(" | ")) || !TTAB_MERITS.test(history.join(" | "))) return null;
   const mark = (role: string) => {
     for (const p of tags(entry, "party")) {
       if (!tag(p, "role-code").toUpperCase().startsWith(role)) continue;
@@ -188,8 +197,9 @@ export function ttabPair(entry: string, seen?: Set<string>): Record<string, unkn
   };
   const a = mark("P"), b = mark("D");
   if (!a || !b) return null;
-  return { ref: number.slice(0, 120), a: { en: a }, b: { en: b }, expected: won ? "alert" : "no_alert",
-    note: `US TTAB ${kind === "OPP" ? "opposition" : "cancellation"} ${number}, ${won ? "sustained" : "dismissed"}` };
+  const year = tag(head, "filing-date").slice(0, 4);
+  return { ref: number.slice(0, 120), a: { en: a }, b: { en: b }, expected: "alert",
+    note: `US TTAB ${kind === "OPP" ? "opposition" : "cancellation"} ${number}${year ? ` (${year})` : ""}, sustained after trial` };
 }
 
 const ODP = "https://api.uspto.gov/api/v1/datasets/products";

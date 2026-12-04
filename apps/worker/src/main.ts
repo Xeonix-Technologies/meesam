@@ -303,7 +303,8 @@ async function loop(): Promise<void> {
 
 function cause(err: unknown): string {
   const e = err as Error & { cause?: Error };
-  return [e.message, e.cause?.message].filter(Boolean).join(" — ");
+  // the database's own reason first: a failed query's message carries the whole query and its values, which would hide it
+  return [e.cause?.message, e.cause ? e.message.slice(0, 300) : e.message].filter(Boolean).join(" — ");
 }
 
 /**

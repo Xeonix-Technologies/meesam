@@ -120,6 +120,7 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
         let why = "";
         for (let attempt = 1; attempt <= 3; attempt++) {
           const res = await fetch(String(f.links?.content ?? f.links?.self), { headers: UA, signal: AbortSignal.timeout(45 * 60 * 1000) });
+          if (res.status >= 500 && attempt < 3) { why = `Zenodo answered ${res.status} for ${f.key}`; await new Promise((r) => setTimeout(r, 30_000 * attempt)); continue; }   // Zenodo busy: wait and ask again
           if (!res.ok || !res.body) throw new Error(`Zenodo file ${f.key}: ${res.status}`);
           await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(dest));
           const size = (await stat(dest)).size;

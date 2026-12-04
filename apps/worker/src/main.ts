@@ -16,6 +16,7 @@ import { runBenchImport, runBenchRun } from "./watch/bench.js";
 import { runMeaningRun } from "./watch/meaning.js";
 import { runBenchPictures } from "./watch/bench-pictures.js";
 import { runBenchNames } from "./watch/bench-names.js";
+import { runBenchMeaning } from "./watch/bench-meaning.js";
 import { runTranslate } from "./watch/translate.js";
 
 /**
@@ -162,6 +163,7 @@ const longHandlers: Record<string, Handler> = {
   // The picture test bench: the Brazilian set's pictures stored and given their vectors, in slices (migration 0153).
   "watch.bench_pictures": (conn, job) => runBenchPictures(conn, job, log),
   "watch.bench_names": (conn, job) => runBenchNames(conn, job, log),
+  "watch.bench_meaning": (conn, job) => runBenchMeaning(conn, job, log),
   // What a registry published, translated beside its own text for the reviewer or for the users of an alerted account (migration 0080).
   "watch.translate": (conn, job) => runTranslate(conn, job, log),
 };

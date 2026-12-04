@@ -3005,7 +3005,9 @@
         "cmad_alert": "Decided conflicts, Brazil (should alert)",
         "cmad_no_alert": "Brazil (should not alert)",
         "ttab_alert": "US board decisions, sustained after trial (should alert)",
-        "ttab_no_alert": "US board decisions, dismissed (should not alert)"
+        "ttab_no_alert": "US board decisions, dismissed (should not alert)",
+        "ustr_alert": "US translations (same meaning, should alert)",
+        "ustr_no_alert": "US translations crossed (should not alert)"
       },
       "pairs": "Pairs",
       "pairsHint": "Your own pairs (your agents' real cases, decisions you know), then the decided conflicts the last scoring missed, strongest first: these show what the engine does not see yet.",
@@ -3018,7 +3020,8 @@
       "notScored": "not scored yet",
       "src": {
         "cmad": "Brazil, CMAD",
-        "ttab": "US TTAB"
+        "ttab": "US TTAB",
+        "ustr": "US translations"
       },
       "remove": "Remove",
       "aEn": "Earlier mark (Latin)",
@@ -3040,7 +3043,9 @@
         "bench_run": "The scoring has started. This page refreshes itself.",
         "bench_import": "Loading has started on the worker; the result shows here in a few minutes.",
         "bench_pictures": "The pictures are being fetched and stored on the worker; their vectors follow in the background. This page refreshes itself.",
-        "bench_names": "The test is asked; the result appears here in a few minutes."
+        "bench_names": "The test is asked; the result appears here in a few minutes.",
+        "bench_meaning": "The reading is asked; it appears here and updates by itself.",
+        "bench_meaning_stop": "The reading is stopped."
       },
       "errors": {
         "benchRole": "Only the watch operations lead works the bench.",
@@ -3076,6 +3081,27 @@
           "running": "running",
           "done": "done",
           "failed": "stopped"
+        }
+      },
+      "meanCaught": "Meaning: caught {pct} ({n} of {of} pairs whose meanings are read)",
+      "meanFalse": "Meaning: would alert wrongly {pct} ({n} of {of})",
+      "meanWords": "On the same pairs, words alone: {words}; words or meaning: {either}",
+      "meaning": {
+        "title": "Meanings on the test bench (AI reader)",
+        "sub": "2,000 US marks whose whole wording is a foreign word or phrase, each against its English translation as stated in the application (for example TERRAZZA and “terrace”): they should alert by meaning. 2,000 crossed pairs (a mark against another mark's meaning) should not. The AI reader gives the meanings of the pairs you choose; then press “Score all pairs now”.",
+        "pairs": "Pairs to read",
+        "start": "Read the meanings",
+        "stop": "Stop",
+        "hint": "The AI reader is asked the same question as the watch's own meaning reader. Its cost is counted below; start small. Nothing is read twice.",
+        "progress": "Wordings read: {read} of {of} (for {pairs} pairs) · requests {requests} · tokens in {tin}, out {tout}",
+        "cost": "Cost so far: {usd}",
+        "credit": "Source: USPTO Trademark Case Files Dataset (2023), public domain (US government work).",
+        "status": {
+          "queued": "waiting",
+          "reading": "reading",
+          "done": "done",
+          "failed": "stopped with an error",
+          "stopped": "stopped"
         }
       }
     },

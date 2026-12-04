@@ -795,3 +795,11 @@ export const requestBenchNames = (s: Session) => act(s, sql`SELECT watch.fn_benc
 export interface BenchNamesRun { id: string; status: string; engine: string | null; pairs: number; summary: Record<string, number> | null; error: string | null; created_at: string; finished_at: string | null }
 export const lastBenchNames = async () => (await read<BenchNamesRun>(sql`
   SELECT id, status, engine, pairs, summary, error, created_at::text, finished_at::text FROM watch.bench_names_run ORDER BY created_at DESC LIMIT 1`))[0] ?? null;
+
+/* ── The meaning test (migration 0158): the AI reader gives the bench's wordings their meanings, started by the lead ── */
+export const requestBenchMeaning = (s: Session, model: string, pairs: number) => act(s, sql`SELECT watch.fn_bench_meaning_request(${model}, ${pairs}::int)`);
+export const stopBenchMeaning = (s: Session, id: string) => act(s, sql`SELECT watch.fn_bench_meaning_stop(${id}::uuid)`);
+export interface BenchMeaningRun { id: string; status: string; model: string; pairs: number; items_total: number; items_read: number; requests: number; input_tokens: number; output_tokens: number; error: string | null; created_at: string; finished_at: string | null }
+export const lastBenchMeaning = async () => (await read<BenchMeaningRun>(sql`
+  SELECT id, status, model, pairs, items_total, items_read, requests, input_tokens::float8 AS input_tokens, output_tokens::float8 AS output_tokens, error, created_at::text, finished_at::text
+    FROM watch.bench_meaning_run ORDER BY created_at DESC LIMIT 1`))[0] ?? null;

@@ -24,9 +24,9 @@ Return one JSON object and nothing else:
 
 ${items.map((w, k) => `${k + 1}. ${w}`).join("\n")}`;
 
-interface Ask { text: string; inputTokens: number; outputTokens: number }
+export interface Ask { text: string; inputTokens: number; outputTokens: number }
 
-async function ask(key: string, model: string, items: string[]): Promise<Ask> {
+export async function ask(key: string, model: string, items: string[]): Promise<Ask> {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },

@@ -4,7 +4,7 @@ import { PageHead, Panel } from "@/components/ms";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { benchCounts, benchImagesState, lastBenchNames, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
+import { benchCounts, benchImagesState, lastBenchMeaning, lastBenchNames, logoPrice, READ_MODELS, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -22,14 +22,14 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
-  const [runs, counts, imports, pics, names] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState(), lastBenchNames()]);
+  const [runs, counts, imports, pics, names, meaning] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState(), lastBenchNames(), lastBenchMeaning()]);
   const last = runs.find((r) => r.status === "done") ?? null;
   const pairs = await listBenchPairs(last?.id ?? null);
-  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || pics.working || names?.status === "queued" || names?.status === "running";
+  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || pics.working || names?.status === "queued" || names?.status === "running" || meaning?.status === "queued" || meaning?.status === "reading";
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const pct = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "—");
   const words = (x: { en?: string; ar?: string }) => [x.en, x.ar].filter(Boolean).join(" · ");
-  const SAVED = ["bench_names", "bench_add", "bench_remove", "bench_run", "bench_import", "bench_pictures"];
+  const SAVED = ["bench_meaning", "bench_meaning_stop", "bench_names", "bench_add", "bench_remove", "bench_run", "bench_import", "bench_pictures"];
   const ERRORS = ["benchRole", "benchInput", "benchEmpty", "benchRunning", "generic"];
   return (
     <>
@@ -55,6 +55,11 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
                     <div><b>{t(expected === "alert" ? "ops.bench.picCaught" : "ops.bench.picFalse", { pct: pct(v.pic_alerted ?? 0, v.pic_pairs ?? 0), n: num(v.pic_alerted ?? 0), of: num(v.pic_pairs ?? 0) })}</b></div>
                     <div className="ms-cap">{(["very_high", "high", "medium", "none"] as const).map((b) => `${t(`ops.bench.band.${b}`)} ${num(v[`pic_${b}`] ?? 0)}`).join(" · ")}</div>
                     <div><b>{t("ops.bench.either", { pct: pct(v.either_alerted ?? 0, v.all_pairs ?? 0), n: num(v.either_alerted ?? 0), of: num(v.all_pairs ?? 0) })}</b></div>
+                  </> : null}
+                  {/* likeness of meaning, where the AI reader has given both wordings' meanings (migration 0158) */}
+                  {(v.mean_pairs ?? 0) > 0 ? <>
+                    <div><b>{t(expected === "alert" ? "ops.bench.meanCaught" : "ops.bench.meanFalse", { pct: pct(v.mean_alerted ?? 0, v.mean_pairs ?? 0), n: num(v.mean_alerted ?? 0), of: num(v.mean_pairs ?? 0) })}</b></div>
+                    <div className="ms-cap">{t("ops.bench.meanWords", { words: pct(v.mean_words_alerted ?? 0, v.mean_pairs ?? 0), either: pct(v.mean_either ?? 0, v.mean_pairs ?? 0) })}</div>
                   </> : null}
                 </div>
               );
@@ -118,6 +123,38 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
             ) : null}
           </div>
         ))}
+      </Panel>
+
+      <Panel title={t("ops.bench.meaning.title")}>
+        <p className="ms-cap">{t("ops.bench.meaning.sub")}</p>
+        {meaning ? (() => {
+          const price = logoPrice(meaning.model);
+          const cost = price ? (meaning.input_tokens * price.in + meaning.output_tokens * price.out) / 1_000_000 : null;
+          return (
+            <div className="ms-note" role="group">
+              <div className="ms-note__t">{formatDateTime(meaning.created_at, locale)} · {t(`ops.bench.meaning.status.${meaning.status}`)} · {t(`ops.reading.models.${meaning.model}`)}</div>
+              <p className="ms-cap">{t("ops.bench.meaning.progress", { read: num(meaning.items_read), of: num(meaning.items_total), pairs: num(meaning.pairs), requests: num(meaning.requests), tin: num(meaning.input_tokens), tout: num(meaning.output_tokens) })}</p>
+              {cost !== null ? <p className="ms-cap">{t("ops.bench.meaning.cost", { usd: new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(cost) })}</p> : null}
+              {meaning.error ? <p className="ms-cap">{meaning.error}</p> : null}
+              {lead && (meaning.status === "queued" || meaning.status === "reading") ? (
+                <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={meaning.id} />
+                  <button type="submit" name="action" value="bench_meaning_stop" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.meaning.stop")}</button></form>
+              ) : null}
+            </div>
+          );
+        })() : null}
+        {lead && !(meaning?.status === "queued" || meaning?.status === "reading") ? (
+          <form method="post" action="/api/ops" className="ops-form" style={{ borderBlockStart: 0, paddingBlockStart: 0, marginBlockStart: 0 }}>
+            <input type="hidden" name="locale" value={locale} />
+            <label className="ms-field"><span className="ms-field__l">{t("ops.bench.meaning.pairs")}</span>
+              <select className="ms-input" name="pairs" defaultValue="200">{[200, 500, 1000, 2000, 4000].map((n) => <option key={n} value={n}>{num(n)}</option>)}</select></label>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.reading.model")}</span>
+              <select className="ms-input" name="model" defaultValue="claude-haiku-5-5">{READ_MODELS.map((m) => <option key={m} value={m}>{t(`ops.reading.models.${m}`)}</option>)}</select></label>
+            <div><button type="submit" name="action" value="bench_meaning" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.bench.meaning.start")}</button></div>
+            <p className="ms-cap ops-form__wide">{t("ops.bench.meaning.hint")}</p>
+          </form>
+        ) : null}
+        <p className="ms-cap">{t("ops.bench.meaning.credit")}</p>
       </Panel>
 
       <Panel title={t("ops.bench.names.title")}>

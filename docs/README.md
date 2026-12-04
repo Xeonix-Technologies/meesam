@@ -2074,3 +2074,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 
 - Fix (same day): the list of picture keys and the weak-words lists were passed to the database as a spread of separate values ("$1, $2, …"), which the database refused at the storing step; they now go as one JSON value.
 - Fix (same day, migration 0156): the CMAD file repeats some pairs; a batch proposing the same pair twice was refused, which stopped the picture load after 16,223 pictures were stored. A pair is now taken once per batch. The worker also records the database's own reason first in a job's error, so the console shows it.
+
+### 4 Dec 2026 (afternoon): Vienna 27/28 ruled; the Arabic–Latin test of arabnamer; METU reviewed
+
+- Founder rulings and requests of 4 Dec 2026: Vienna categories 27/28 = "picture with words" (ruled); measure arabnamer and report; review the METU licence; then the suggested order (US translation statements, METU, arabnamer, L3D and EUIPO decisions later).
+- Migration 0157. Where a bulletin prints a mark's Vienna codes ((531), read by codes, kept as `extraction.figure_codes`), a picture classed in 27 or 28 is taken by the words-inside-pictures reading when "only marks printed without wording" is chosen. The categories are configuration.
+- Arabic–Latin test (Test bench, "Run the Arabic–Latin test"): up to 1,500 UAE marks printed in both scripts; each mark's Latin wording against its own Arabic wording (should match) and against another mark's (should not); the watch's own matching (from Medium) beside arabnamer (code MIT, model CC BY 4.0, Sayed Yousef; from its default 85), and either. arabnamer runs only inside Meesam's picture service (`/names`), installed without its declared libraries (CPU-only XGBoost); the watch does not use it. `RULING NEEDED:` adoption, if the figures justify it (it was trained on people's names, not brand names).
+- METU trademark dataset: no licence file; the authors keep all rights and give it on request to university researchers only. Not usable by Meesam without the authors' written permission.
+

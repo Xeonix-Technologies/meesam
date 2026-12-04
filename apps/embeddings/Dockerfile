@@ -20,7 +20,8 @@ FROM python:3.12-slim AS runner
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000 PIP_NO_CACHE_DIR=1 HF_HOME=/app/models
 WORKDIR /app
 COPY apps/embeddings/requirements.txt ./
-RUN pip install --upgrade pip && pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+RUN pip install --upgrade pip && pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt \
+ && pip install --no-deps arabnamer==0.1.3
 ARG SIGLIP_MODEL=google/siglip2-base-patch16-224
 ARG DINO_MODEL=facebook/dinov3-vitb16-pretrain-lvd1689m
 ENV SIGLIP_MODEL=${SIGLIP_MODEL} DINO_MODEL=${DINO_MODEL} HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1

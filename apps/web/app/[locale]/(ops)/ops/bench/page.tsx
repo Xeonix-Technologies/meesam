@@ -4,7 +4,7 @@ import { PageHead, Panel } from "@/components/ms";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { benchCounts, benchImagesState, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
+import { benchCounts, benchImagesState, lastBenchNames, listBenchImports, listBenchPairs, listBenchRuns } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -22,14 +22,14 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
-  const [runs, counts, imports, pics] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState()]);
+  const [runs, counts, imports, pics, names] = await Promise.all([listBenchRuns(), benchCounts(), listBenchImports(), benchImagesState(), lastBenchNames()]);
   const last = runs.find((r) => r.status === "done") ?? null;
   const pairs = await listBenchPairs(last?.id ?? null);
-  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || pics.working;
+  const busy = runs.some((r) => r.status === "queued" || r.status === "running") || pics.working || names?.status === "queued" || names?.status === "running";
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const pct = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "—");
   const words = (x: { en?: string; ar?: string }) => [x.en, x.ar].filter(Boolean).join(" · ");
-  const SAVED = ["bench_add", "bench_remove", "bench_run", "bench_import", "bench_pictures"];
+  const SAVED = ["bench_names", "bench_add", "bench_remove", "bench_run", "bench_import", "bench_pictures"];
   const ERRORS = ["benchRole", "benchInput", "benchEmpty", "benchRunning", "generic"];
   return (
     <>
@@ -118,6 +118,30 @@ export default async function OpsBenchPage({ params, searchParams }: { params: P
             ) : null}
           </div>
         ))}
+      </Panel>
+
+      <Panel title={t("ops.bench.names.title")}>
+        <p className="ms-cap">{t("ops.bench.names.sub")}</p>
+        {names ? (
+          <div className="ms-note" role="group">
+            <div className="ms-note__t">{formatDateTime(names.created_at, locale)} · {t(`ops.bench.names.status.${names.status}`)}{names.engine ? ` · ${names.engine}` : ""}</div>
+            {names.summary ? (() => {
+              const s = names.summary;
+              const pc = (a: number, b: number) => (b > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(a / b) : "–");
+              return (<>
+                <p className="ms-cap">{t("ops.bench.names.ours", { caught: pc(s.ours_caught ?? 0, s.should ?? 0), wrong: pc(s.ours_wrong ?? 0, s.should_not ?? 0), n: num(s.should ?? 0) })}</p>
+                <p className="ms-cap">{t("ops.bench.names.theirs", { caught: pc(s.theirs_caught ?? 0, s.should ?? 0), wrong: pc(s.theirs_wrong ?? 0, s.should_not ?? 0) })}</p>
+                <p className="ms-cap">{t("ops.bench.names.either", { caught: pc(s.either_caught ?? 0, s.should ?? 0), wrong: pc(s.either_wrong ?? 0, s.should_not ?? 0) })}</p>
+              </>);
+            })() : null}
+            {names.error ? <p className="ms-cap">{names.error}</p> : null}
+          </div>
+        ) : null}
+        {lead ? (
+          <form method="post" action="/api/ops"><input type="hidden" name="locale" value={locale} />
+            <button type="submit" name="action" value="bench_names" className="ms-btn ms-btn--sm ms-btn--quiet" disabled={names?.status === "queued" || names?.status === "running"}>{t("ops.bench.names.run")}</button></form>
+        ) : null}
+        <p className="ms-cap">{t("ops.bench.names.credit")}</p>
       </Panel>
     </>
   );

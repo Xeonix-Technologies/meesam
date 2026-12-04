@@ -2693,7 +2693,7 @@
         "gateOne": "Founder's ruling of 3 Dec 2026: the reader runs on one issue first and its cost is reported; other issues stay closed until he gives his word.",
         "gateOpen": "The Founder has opened reading for further issues.",
         "pictures": "{n} pictures",
-        "onlyUnworded": "Only marks printed without wording",
+        "onlyUnworded": "Only marks printed without wording, or whose picture the registry classed as words (Vienna 27, 28)",
         "run": "Read the words in this issue's pictures",
         "hint": "Accepted marks with a picture only. The pictures are sent a few at a time; the run stops itself at its size ceiling and can be stopped here.",
         "noRuns": "No reading of pictures yet.",
@@ -3039,7 +3039,8 @@
         "bench_remove": "The pair was removed.",
         "bench_run": "The scoring has started. This page refreshes itself.",
         "bench_import": "Loading has started on the worker; the result shows here in a few minutes.",
-        "bench_pictures": "The pictures are being fetched and stored on the worker; their vectors follow in the background. This page refreshes itself."
+        "bench_pictures": "The pictures are being fetched and stored on the worker; their vectors follow in the background. This page refreshes itself.",
+        "bench_names": "The test is asked; the result appears here in a few minutes."
       },
       "errors": {
         "benchRole": "Only the watch operations lead works the bench.",
@@ -3061,7 +3062,22 @@
         "upload": "Working: storing the pictures.",
         "embed": "Working: the picture service is making each picture's vectors."
       },
-      "picError": "The last attempt stopped with: {error}. The worker tries again by itself."
+      "picError": "The last attempt stopped with: {error}. The worker tries again by itself.",
+      "names": {
+        "title": "Arabic–Latin test (arabnamer, a trial)",
+        "sub": "UAE marks printed in both scripts: each mark's Latin wording against its own Arabic wording (should match) and against another mark's Arabic wording (should not). The watch's own matching counts from Medium (60%); arabnamer from its own default of 85 of 100. Staff only; it raises no alert and costs no AI.",
+        "ours": "The watch: matched {caught} of {n} marks; matched wrongly {wrong}",
+        "theirs": "arabnamer: matched {caught}; matched wrongly {wrong}",
+        "either": "Either of the two: matched {caught}; matched wrongly {wrong}",
+        "run": "Run the Arabic–Latin test",
+        "credit": "arabnamer by Sayed Yousef: code MIT; model and data CC BY 4.0.",
+        "status": {
+          "queued": "waiting",
+          "running": "running",
+          "done": "done",
+          "failed": "stopped"
+        }
+      }
     },
     "meanings": {
       "title": "Meanings (AI reader)",

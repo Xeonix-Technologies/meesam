@@ -789,3 +789,9 @@ export const listWeakWordsChanges = () => read<WeakWordsChange>(sql`
     FROM watch.weak_words_change w ORDER BY w.changed_at DESC LIMIT 20`);
 export const setWeakWords = (s: Session, en: string[], ar: string[], note: string) =>
   act(s, sql`SELECT watch.fn_weak_words_set(ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(en)}::jsonb)), ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(ar)}::jsonb)), ${note})`);
+
+/* ── The Arabic–Latin test (migration 0157; trial of arabnamer beside the watch's own matching) ── */
+export const requestBenchNames = (s: Session) => act(s, sql`SELECT watch.fn_bench_names_request()`);
+export interface BenchNamesRun { id: string; status: string; engine: string | null; pairs: number; summary: Record<string, number> | null; error: string | null; created_at: string; finished_at: string | null }
+export const lastBenchNames = async () => (await read<BenchNamesRun>(sql`
+  SELECT id, status, engine, pairs, summary, error, created_at::text, finished_at::text FROM watch.bench_names_run ORDER BY created_at DESC LIMIT 1`))[0] ?? null;

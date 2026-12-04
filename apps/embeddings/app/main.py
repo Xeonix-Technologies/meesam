@@ -178,3 +178,50 @@ def embed(req: EmbedRequest) -> EmbedResponse:
     with torch.inference_mode():
         vector = unit(model.get_image_features(**inputs))
     return EmbedResponse(model="siglip2", engine=engine(), dim=len(vector), vector=vector, phash=phash(img))
+
+
+# ── Arabic–Latin names (trial, Founder 4 Dec 2026: "measure and let me know") ─────────────────────────────────────
+# arabnamer (code MIT; model and data CC BY 4.0, by Sayed Yousef) writes a Latin name in Arabic letters and scores it
+# against an Arabic wording. It is here only to be measured on the Test bench beside the watch's own Arabic–Latin
+# matching; the watch does not use it. Loaded on first use, so the pictures never wait for it or fail with it.
+names_state: dict = {"mod": None, "error": None}
+
+
+def names_module():
+    if names_state["mod"] is None and names_state["error"] is None:
+        try:
+            import arabnamer  # noqa: PLC0415
+            names_state["mod"] = arabnamer
+        except Exception as e:
+            names_state["error"] = f"{type(e).__name__}: {e}"[:200]
+    return names_state["mod"]
+
+
+class NamePair(BaseModel):
+    latin: str = Field(min_length=1, max_length=200)
+    arabic: str = Field(min_length=1, max_length=200)
+
+
+class NamesRequest(BaseModel):
+    pairs: list[NamePair] = Field(min_length=1, max_length=500)
+
+
+class NameScore(BaseModel):
+    arabic_guess: str | None
+    score: float | None        # 0–100: how close the guess is to the Arabic wording (arabnamer's own reference score)
+    error: str | None = None
+
+
+@app.post("/names")
+def names(req: NamesRequest) -> dict:
+    mod = names_module()
+    if mod is None:
+        raise HTTPException(status_code=501, detail=f"arabnamer is not installed in this service ({names_state['error']})")
+    out: list[NameScore] = []
+    for p in req.pairs:
+        try:
+            r = mod.translit(p.latin.strip(), reference=p.arabic.strip())
+            out.append(NameScore(arabic_guess=getattr(r, "arabic", None), score=float(getattr(r, "score", 0) or 0)))
+        except Exception as e:
+            out.append(NameScore(arabic_guess=None, score=None, error=f"{type(e).__name__}"[:60]))
+    return {"engine": f"arabnamer@{getattr(mod, '__version__', 'unknown')}", "scores": [s.model_dump() for s in out]}

@@ -82,3 +82,12 @@ def test_service_with_model():
             assert h["models"] == ["siglip2"] and emb(png(rings()), model="dinov3").status_code == 501
         assert emb("bm90IGEgcGljdHVyZQ==").status_code == 422
         assert emb("not base64 !!").status_code == 422
+
+
+def test_names_scores_a_transliteration_above_an_unrelated_name():
+    client = TestClient(app)
+    r = client.post("/names", json={"pairs": [{"latin": "Mohammed Ali", "arabic": "محمد علي"}, {"latin": "Mohammed Ali", "arabic": "سمير حداد"}]})
+    assert r.status_code == 200, r.text
+    s = r.json()["scores"]
+    assert s[0]["score"] is not None and s[1]["score"] is not None
+    assert s[0]["score"] > s[1]["score"], s

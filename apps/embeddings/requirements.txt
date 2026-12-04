@@ -11,3 +11,7 @@ sentencepiece==0.2.0
 protobuf==5.29.4
 pillow==11.1.0
 numpy==2.2.4
+# arabnamer's own libraries (a trial on the Test bench; arabnamer itself is installed without its declared libraries,
+# so that the CPU-only XGBoost is used and no graphics-card build is pulled in)
+xgboost-cpu==3.4.1
+rapidfuzz>=3.9,<4

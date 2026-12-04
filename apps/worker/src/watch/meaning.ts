@@ -30,7 +30,7 @@ export async function ask(key: string, model: string, items: string[]): Promise<
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, max_tokens: 4000, system: SYSTEM, messages: [{ role: "user", content: question(items) }] }),
+    body: JSON.stringify({ model, max_tokens: 8000, system: SYSTEM, messages: [{ role: "user", content: question(items) }] }),
     signal: AbortSignal.timeout(5 * 60 * 1000),
   });
   if (!res.ok) {
@@ -52,13 +52,17 @@ export async function ask(key: string, model: string, items: string[]): Promise<
 /** The reader's answer, item by item (1-based); an item the answer does not name gets nothing (read again next slice). */
 export function parseMeanings(text: string, n: number): Array<{ en: string | null; ar: string | null } | undefined> {
   const out: Array<{ en: string | null; ar: string | null } | undefined> = Array.from({ length: n }, () => undefined);
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return out;
-  let data: unknown;
-  try { data = JSON.parse(m[0]); } catch { return out; }
-  const list = (data as { items?: unknown }).items;
-  if (!Array.isArray(list)) return out;
   const clean = (v: unknown) => (typeof v === "string" && v.trim() && !/^(null|none|n\/a)$/i.test(v.trim()) ? v.trim().slice(0, 200) : null);
+  const m = text.match(/\{[\s\S]*\}/);
+  let list: unknown = null;
+  if (m) { try { list = (JSON.parse(m[0]) as { items?: unknown }).items; } catch { list = null; } }
+  if (!Array.isArray(list)) {
+    // an answer cut off at its length limit is not whole JSON: keep each item that arrived complete
+    list = [];
+    for (const one of text.matchAll(/\{\s*"n"\s*:\s*\d+[^{}]*\}/g)) {
+      try { (list as unknown[]).push(JSON.parse(one[0])); } catch { /* a broken item is asked again */ }
+    }
+  }
   for (const e of list as Array<Record<string, unknown>>) {
     const k = Number(e?.n);
     if (!Number.isInteger(k) || k < 1 || k > n) continue;

@@ -29,7 +29,7 @@ export async function runBenchMeaning(conn: Db, job: Job, log: Log): Promise<voi
   let unanswered = 0;
   try {
     while (Date.now() - started < SLICE_MS) {
-      const next = await q<{ wording: string }>(sql`SELECT * FROM watch.fn_bench_meaning_next(${id}::uuid, 40::int)`);
+      const next = await q<{ wording: string }>(sql`SELECT * FROM watch.fn_bench_meaning_next(${id}::uuid, 25::int)`);
       if (next.length === 0) {
         const st = (await q<{ status: string }>(sql`SELECT status FROM watch.bench_meaning_run WHERE id = ${id}::uuid`))[0]?.status;
         return end(st === "stopped" ? "stopped" : "done", null);

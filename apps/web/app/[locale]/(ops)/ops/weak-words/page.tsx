@@ -3,7 +3,7 @@ import { formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { listWeakWordsChanges, weakWords } from "@/lib/ops";
+import { frequentWords, listWeakWordsChanges, weakWords } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function OpsWeakWordsPage({ params, searchParams }: { param
   const session = await getSession();
   const roles = session ? await staffRoles(session) : [];
   const may = roles.includes("watch_lead") || roles.includes("system_admin");
-  const [list, changes] = await Promise.all([weakWords(), listWeakWordsChanges()]);
+  const [list, changes, frequent] = await Promise.all([weakWords(), listWeakWordsChanges(), frequentWords("AE").catch(() => [])]);
   const words = (xs: string[]) => xs.join(locale === "ar" ? "، " : ", ");
   return (
     <>
@@ -46,6 +46,15 @@ export default async function OpsWeakWordsPage({ params, searchParams }: { param
             <p className="ms-sub"><b>{t("ops.weak.ar")}:</b> <span lang="ar" dir="rtl">{list.ar.length ? words(list.ar) : t("ops.weak.none")}</span></p>
           </>
         )}
+      </Panel>
+      <Panel title={t("ops.weak.frequent")}>
+        <p className="ms-cap">{t("ops.weak.frequentSub")}</p>
+        {frequent.length === 0 ? <p className="ms-sub">{t("ops.weak.noFrequent")}</p> : (["en", "ar"] as const).map((sc) => (
+          <p key={sc} className="ms-cap" dir={sc === "ar" ? "rtl" : "ltr"} lang={sc}>
+            <b>{t(sc === "en" ? "ops.weak.en" : "ops.weak.ar")}:</b>{" "}
+            {frequent.filter((f) => f.script === sc).map((f) => `${f.word} (${new Intl.NumberFormat(locale).format(f.marks)})${(sc === "en" ? list.en : list.ar).some((w) => w.toLowerCase().includes(f.word)) ? " ✓" : ""}`).join(sc === "ar" ? "، " : ", ")}
+          </p>
+        ))}
       </Panel>
       <Panel title={t("ops.weak.changes")}>
         {changes.length === 0 ? <p className="ms-sub">{t("ops.weak.noChanges")}</p> : (

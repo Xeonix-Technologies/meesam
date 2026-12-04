@@ -816,3 +816,30 @@ export const benchNamesMissed = (runId: string) => read<{ latin: string; arabic:
   SELECT latin, arabic, guess, ours::float8 AS ours, theirs::float8 AS theirs FROM watch.bench_names_result
    WHERE run_id = ${runId}::uuid AND expected = 'alert' AND ours < 0.6 AND COALESCE(theirs, 0) < 85
    ORDER BY md5(latin || arabic) LIMIT 20`);
+
+/* ── UAE pairs judged by the watch team (migration 0160) ── */
+export const LABEL_KINDS = ["words", "picture", "meaning", "bilingual"] as const;
+export type LabelKind = (typeof LABEL_KINDS)[number];
+export const labelCounts = (registry: string) => read<{ kind: string; answer: string | null; n: number }>(sql`
+  SELECT l.kind, l.answer, count(*)::int AS n FROM watch.label_pair l JOIN registry.registry g ON g.id = l.registry_id
+   WHERE g.code = ${registry} GROUP BY l.kind, l.answer`);
+export interface LabelPair { id: string; kind: string; a_text: { en?: string; ar?: string }; b_text: { en?: string; ar?: string }; engine: Record<string, unknown>;
+  a_mark_id: string; b_mark_id: string; a_issue: string | null; b_issue: string | null; a_no: string | null; b_no: string | null; a_pic: boolean; b_pic: boolean; a_classes: number[] | null; b_classes: number[] | null }
+export const nextLabelPair = async (registry: string, kind: string) => (await read<LabelPair>(sql`
+  SELECT l.id, l.kind, l.a_text, l.b_text, l.engine, l.a_mark_id, l.b_mark_id, a.issue_id::text AS a_issue, b.issue_id::text AS b_issue,
+         a.application_no AS a_no, b.application_no AS b_no, (a.extraction ? 'image_key') AS a_pic, (b.extraction ? 'image_key') AS b_pic,
+         a.classes::int[] AS a_classes, b.classes::int[] AS b_classes
+    FROM watch.label_pair l JOIN registry.registry g ON g.id = l.registry_id
+    LEFT JOIN watch.published_mark a ON a.id = l.a_mark_id LEFT JOIN watch.published_mark b ON b.id = l.b_mark_id
+   WHERE g.code = ${registry} AND l.kind = ${kind} AND l.answer IS NULL ORDER BY l.created_at, l.id LIMIT 1`))[0] ?? null;
+export const listWordEquiv = (registry: string) => read<{ latin: string; arabic: string; marks: number; decided: string | null }>(sql`
+  SELECT e.latin, e.arabic, e.marks, e.decided FROM watch.word_equiv e JOIN registry.registry g ON g.id = e.registry_id
+   WHERE g.code = ${registry} AND e.decided IS NULL ORDER BY e.marks DESC, e.latin LIMIT 25`);
+export const wordEquivCounts = (registry: string) => read<{ decided: string | null; n: number }>(sql`
+  SELECT e.decided, count(*)::int AS n FROM watch.word_equiv e JOIN registry.registry g ON g.id = e.registry_id WHERE g.code = ${registry} GROUP BY e.decided`);
+export const frequentWords = (registry: string) => read<{ script: string; word: string; marks: number }>(sql`SELECT * FROM watch.fn_frequent_words(${registry}, 60)`);
+export const drawLabels = (s: Session, registry: string, kind: string) => act(s, sql`SELECT watch.fn_label_draw(${registry}, ${kind}, 50)`);
+export const answerLabel = (s: Session, id: string, answer: string) => act(s, sql`SELECT watch.fn_label_answer(${id}::uuid, ${answer})`);
+export const harvestWordEquiv = (s: Session, registry: string) => act(s, sql`SELECT watch.fn_word_equiv_harvest(${registry})`);
+export const decideWordEquiv = (s: Session, registry: string, latin: string, arabic: string, decided: string) =>
+  act(s, sql`SELECT watch.fn_word_equiv_decide(${registry}, ${latin}, ${arabic}, ${decided})`);

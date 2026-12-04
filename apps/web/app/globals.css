@@ -644,3 +644,9 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .ms-table.fig-names .fig-names__n { white-space: normal; overflow-wrap: anywhere; inline-size: 99%; min-inline-size: 220px; }
 .ms-table.fig-names .fig-band > th { white-space: normal; }
 @media (max-width: 900px) { .ms-table.fig-names th, .ms-table.fig-names td { white-space: normal; } }
+
+/* Operations Console → UAE pairs (migration 0160): two marks side by side, wrapping on a narrow screen, never sideways */
+.lbl-pair { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.lbl-side { flex: 1 1 220px; min-width: 0; }
+.lbl-img { display: block; max-width: 100%; max-height: 220px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-block-end: 6px; }
+.lbl-answers { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }

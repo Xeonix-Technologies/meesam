@@ -2123,7 +2123,8 @@
       "figures": "Figures",
       "bench": "Test bench",
       "meanings": "Meanings",
-      "weak": "Weak words"
+      "weak": "Weak words",
+      "labels": "UAE pairs"
     },
     "noUploadTitle": "Meesam downloads publications itself",
     "noUpload": "When a download fails it is retried automatically. A file is taken from a person only for a registry switched to \"collected by hand\", a temporary exception (ruling of 19 Nov 2026) for sites that refuse the downloader.",
@@ -3007,7 +3008,9 @@
         "ttab_alert": "US board decisions, sustained after trial (should alert)",
         "ttab_no_alert": "US board decisions, dismissed (should not alert)",
         "ustr_alert": "US translations (same meaning, should alert)",
-        "ustr_no_alert": "US translations crossed (should not alert)"
+        "ustr_no_alert": "US translations crossed (should not alert)",
+        "uae_alert": "UAE, judged by the watch team (should alert)",
+        "uae_no_alert": "UAE, judged by the watch team (should not alert)"
       },
       "pairs": "Pairs",
       "pairsHint": "Your own pairs (your agents' real cases, decisions you know), then the decided conflicts the last scoring missed, strongest first: these show what the engine does not see yet.",
@@ -3021,7 +3024,8 @@
       "src": {
         "cmad": "Brazil, CMAD",
         "ttab": "US TTAB",
-        "ustr": "US translations"
+        "ustr": "US translations",
+        "uae": "UAE, judged"
       },
       "remove": "Remove",
       "aEn": "Earlier mark (Latin)",
@@ -3177,6 +3181,61 @@
       "errors": {
         "many": "At most 300 entries per script.",
         "generic": "The list could not be saved. Try again, and if it fails again tell the System Administrator."
+      },
+      "frequent": "Words printed in most UAE marks",
+      "frequentSub": "From the accepted marks of the UAE bulletins, with the number of marks each word appears in; ✓ marks a word already on the list. A word seen in many unrelated marks is a candidate for the list above.",
+      "noFrequent": "No UAE marks to count."
+    },
+    "labels": {
+      "title": "UAE pairs to judge",
+      "sub": "Meesam's own UAE test set, judged by the watch team from what the registry published. Alike or not alike becomes a Test bench pair; each mark's two scripts and the word pairs teach the Arabic–Latin matching; frequent words feed the weak-words list. The watch's own score is hidden so it does not sway the answer.",
+      "kind": {
+        "words": "Words",
+        "picture": "Pictures",
+        "meaning": "Meaning",
+        "bilingual": "Two scripts",
+        "wordpairs": "Word pairs"
+      },
+      "how": {
+        "words": "Would an ordinary buyer take these two marks, as worded, for the same brand or a related one? Judge the words only.",
+        "picture": "Would an ordinary buyer take these two pictures for the same brand or a related one? Judge the pictures only.",
+        "meaning": "Do these two marks mean the same thing (in either language), enough for a buyer to link them?",
+        "bilingual": "The same mark printed in Latin and Arabic. Is the Arabic a sound-alike of the Latin (transliteration), its translation, or unrelated?",
+        "wordpairs": "Words in the same place of marks printed in both scripts, with how many marks show the pair. Decide: sound-alike (Kareem / كريم), translation (Star / نجمة), or neither. Kept as data; using it in the comparison is a later ruling."
+      },
+      "answer": {
+        "alike": "Alike",
+        "not_alike": "Not alike",
+        "unsure": "Can't tell",
+        "sound": "Sound-alike",
+        "translation": "Translation",
+        "unrelated": "Unrelated"
+      },
+      "decided": {
+        "sound": "Sound-alike",
+        "translation": "Translation",
+        "neither": "Neither"
+      },
+      "noWords": "(no wording)",
+      "picture": "Published picture",
+      "markLine": "No. {no} · classes {classes}",
+      "meanings": "Meanings given by the AI reader: {a} · {b}",
+      "hidden": "The watch's own score is not shown here.",
+      "none": "No pair waiting. Draw 50 more.",
+      "draw": "Draw 50 more pairs",
+      "harvest": "Find word pairs again",
+      "noEquiv": "No word pair waiting. Press “Find word pairs again”.",
+      "equivCounts": "Waiting {open} · sound-alike {sound} · translation {translation} · neither {neither}",
+      "latin": "Latin",
+      "arabic": "Arabic",
+      "marks": "Marks",
+      "saved": {
+        "draw": "New pairs drawn.",
+        "harvest": "Word pairs found again from the marks printed in both scripts."
+      },
+      "errors": {
+        "reuse": "The re-use register does not allow deriving from this registry's publications. Switch it on in the Operations Console first.",
+        "generic": "That could not be done. Try again."
       }
     }
   },

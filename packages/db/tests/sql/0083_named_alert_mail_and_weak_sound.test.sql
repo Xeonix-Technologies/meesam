@@ -1,8 +1,9 @@
 -- Tests for migration 0083: a weak likeness of sound alone is Low; a match always has its reason; the alert e-mail names the marks.
+-- The spelling minimum is 70% (22 Nov 2026) or 65% since the Founder's ruling of 4 Dec 2026 (migration 0152).
 BEGIN;
 SET client_min_messages = warning;
 DO $$ DECLARE t record; w jsonb := (SELECT rules FROM watch.engine_config ORDER BY version DESC LIMIT 1); BEGIN
-  ASSERT (w ->> 'sound_alert_min')::numeric = 0.8 AND (w ->> 'spelling_alert_min')::numeric = 0.7 AND (w ->> 'weak_cap')::numeric = 0.59 AND w ? 'weights' AND w ? 'backfill_days', 'the figures are settings, added to the settings in force';
+  ASSERT (w ->> 'sound_alert_min')::numeric = 0.8 AND (w ->> 'spelling_alert_min')::numeric IN (0.7, 0.65) AND (w ->> 'weak_cap')::numeric = 0.59 AND w ? 'weights' AND w ? 'backfill_days', 'the figures are settings, added to the settings in force';
   SELECT * INTO t FROM watch.fn_text_match('{"en":"oro selekt"}', '{"en":"er pelet"}', w);
   ASSERT t.best = 0.59 AND jsonb_array_length(t.reasons) = 1 AND t.reasons -> 0 ->> 'code' = 'similar_text' AND (t.reasons -> 0 ->> 'score')::numeric = 0.6,
     'the Founder''s case: a weak likeness of spelling alone is Low, and says what it rests on: ' || t.best || ' ' || t.reasons;

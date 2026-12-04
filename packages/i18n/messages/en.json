@@ -433,7 +433,9 @@
       "itemPicture": "{mark} ({registry}): the pictures look alike, {band}, {cls}",
       "pictureToo": "The pictures look alike too.",
       "itemLogo": "{mark} ({registry}): the words inside its picture read “{words}”, alike, {band}, {cls}",
-      "logoToo": "The words inside its picture (“{words}”) are alike too."
+      "logoToo": "The words inside its picture (“{words}”) are alike too.",
+      "itemMeaning": "{mark} ({registry}): means the same as your trademark (“{meaning}”), {band}, {cls}",
+      "meaningToo": "It also means the same (“{meaning}”)."
     },
     "agencyInvite": {
       "subject": "{owner} invites your office to Meesam",
@@ -2119,7 +2121,8 @@
       "verify": "Verify marks",
       "pictures": "Pictures",
       "figures": "Figures",
-      "bench": "Test bench"
+      "bench": "Test bench",
+      "meanings": "Meanings"
     },
     "noUploadTitle": "Meesam downloads publications itself",
     "noUpload": "When a download fails it is retried automatically. A file is taken from a person only for a registry switched to \"collected by hand\", a temporary exception (ruling of 19 Nov 2026) for sites that refuse the downloader.",
@@ -3046,6 +3049,45 @@
       "load_cmad": "Load the Brazilian set (CMAD)",
       "load_ttab": "Load the US board decisions (TTAB)",
       "ttab": "US Trademark Trial and Appeal Board (TTAB) decisions, USPTO bulk data, public domain: each opposition or cancellation the board decided on its merits gives one pair, should alert where it was sustained and should not alert where it was dismissed. A weaker source: the board may decide on the goods or on other grounds than the likeness of the marks. Needs USPTO_API_KEY on the worker service."
+    },
+    "meanings": {
+      "title": "Meanings (AI reader)",
+      "sub": "The AI reader gives the dictionary meaning of each wording, in English and Arabic, and Meesam alerts marks that mean the same (SURYA and BHASKAR, both “sun”; SUN and شمس). Strict to begin with: a likeness of meaning counts at {weight} of a likeness of wording, so an identical meaning reaches Medium.",
+      "run": "Read the meanings of one issue",
+      "gateOne": "Founder's ruling: the reader runs on one issue first and its cost is reported; other issues stay closed until he gives his word.",
+      "gateOpen": "The Founder has opened reading for further issues.",
+      "noIssues": "No issue with accepted worded marks.",
+      "marks": "{n} worded marks",
+      "start": "Read the meanings",
+      "hint": "The issue's accepted marks with wording, and the watched trademarks of its registry whose meaning is not read yet. Each run stops itself at its size ceiling and can be stopped here.",
+      "runs": "Readings",
+      "noRuns": "No reading of meanings yet.",
+      "counts": "{read} of {total} read, a meaning in {meanings}; {alerts} alerts raised",
+      "tokens": "{requests} requests, {in} tokens sent, {out} received, {s} s; about {per} tokens a wording",
+      "cost": "Cost: {cost} (about {per} a wording)",
+      "noPrice": "No money figure: the provider's prices are not entered (AI_PRICES_USD_PER_MTOK). The tokens above, with the Claude Console usage page, give the cost.",
+      "stop": "Stop",
+      "status": {
+        "queued": "Waiting",
+        "reading": "Reading",
+        "done": "Done",
+        "failed": "Failed",
+        "stopped": "Stopped"
+      },
+      "saved": {
+        "asked": "The reading has started. This page refreshes itself while it runs.",
+        "stopped": "The reading was stopped. What was read is still compared."
+      },
+      "errors": {
+        "oneIssue": "Another issue was read first. Further issues open only after the Founder has seen its cost.",
+        "off": "Reading meanings is switched off in the engine's settings.",
+        "readReuse": "The re-use register does not allow processing this registry's publications.",
+        "active": "This issue is already being read.",
+        "none": "Nothing to read in this issue.",
+        "many": "Too many wordings for one run (the engine's setting max_items).",
+        "readInput": "Choose a model from the list.",
+        "generic": "That did not work. Please try again."
+      }
     }
   },
   "alerts": {
@@ -3100,7 +3142,8 @@
       "sounds_alike_cross_weak": "The Arabic wording of one sounds somewhat like the Latin wording of the other.",
       "looks_alike": "The two pictures look alike ({band}).",
       "same_picture": "The two pictures are the same image.",
-      "logo_words": "The words inside the published picture read “{words}” and are alike ({band})."
+      "logo_words": "The words inside the published picture read “{words}” and are alike ({band}).",
+      "meaning": "The two marks mean the same: “{meaning}” ({band})."
     },
     "enterDeadline": "Last day to oppose",
     "dismissWhy": "Reason for dismissing",
@@ -3149,7 +3192,8 @@
     "pictureYours": "Your trademark's picture",
     "picturePublished": "The published mark's picture",
     "pictureNote": "The pictures are compared by Meesam's picture models. They describe a likeness of shape and design; the decision is yours.",
-    "logoNote": "The words inside the picture were read by Meesam's AI reader, which can misread a stylised logo. They are kept beside what the registry printed and never replace it; the decision is yours."
+    "logoNote": "The words inside the picture were read by Meesam's AI reader, which can misread a stylised logo. They are kept beside what the registry printed and never replace it; the decision is yours.",
+    "meaningNote": "The meanings were given by Meesam's AI reader and can be wrong. A likeness of meaning is weighed lower than a likeness of look or sound; the decision is yours."
   },
   "pricing": {
     "title": "Pricing",

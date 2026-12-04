@@ -118,6 +118,7 @@ export interface AlertMail { email: string; name: string; locale: string; accoun
   /** the marks the alerts are about (migration 0083): shown in the e-mail, strongest first */
   items?: Array<{ mark: string | null; registry: string; score: number; band: string; same_class: boolean; classes: number[]; /** the band the two pictures reached, where they were matched (migration 0143) */ picture?: string | null;
     /** the band the words read inside the published picture reached, and those words (migration 0144) */ logo?: string | null; logo_words?: string | null;
+    /** the band a likeness of meaning reached, and the meaning (migration 0149) */ meaning?: string | null; meaning_text?: string | null;
     /** the printed wording made the match */ words?: boolean }> | null }
 
 /**
@@ -141,9 +142,10 @@ export async function sendAlertMail(m: AlertMail): Promise<void> {
   // match there is no likeness of wording to give (migrations 0143 and 0144)
   const lines = items.map((x) => {
     const v = { mark: x.mark ?? t("mail.alert.noWording"), registry: x.registry, score: Number(x.score), band: t(`alerts.band.${x.band}`),
-      cls: x.same_class ? t("mail.alert.sameClass") : t("mail.alert.otherClass"), words: x.logo_words ?? "" };
-    const key = x.words !== false ? "mail.alert.item" : x.logo ? "mail.alert.itemLogo" : x.picture ? "mail.alert.itemPicture" : "mail.alert.item";
-    const also = [x.picture && key !== "mail.alert.itemPicture" ? t("mail.alert.pictureToo") : "", x.logo && key !== "mail.alert.itemLogo" ? t("mail.alert.logoToo", { words: x.logo_words ?? "" }) : ""].filter(Boolean).join(" ");
+      cls: x.same_class ? t("mail.alert.sameClass") : t("mail.alert.otherClass"), words: x.logo_words ?? "", meaning: x.meaning_text ?? "" };
+    const key = x.words !== false ? "mail.alert.item" : x.logo ? "mail.alert.itemLogo" : x.picture ? "mail.alert.itemPicture" : x.meaning ? "mail.alert.itemMeaning" : "mail.alert.item";
+    const also = [x.picture && key !== "mail.alert.itemPicture" ? t("mail.alert.pictureToo") : "", x.logo && key !== "mail.alert.itemLogo" ? t("mail.alert.logoToo", { words: x.logo_words ?? "" }) : "",
+      x.meaning && key !== "mail.alert.itemMeaning" ? t("mail.alert.meaningToo", { meaning: x.meaning_text ?? "" }) : ""].filter(Boolean).join(" ");
     return `• ${t(key, v)}${also ? ` ${also}` : ""}`;
   });
   if (n > items.length && items.length) lines.push(t("mail.alert.more", { n: n - items.length }));

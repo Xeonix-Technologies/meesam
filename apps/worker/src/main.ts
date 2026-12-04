@@ -13,6 +13,7 @@ import { runMarkEmbed } from "./watch/mark-embed.js";
 import { runRecordEmbed } from "./watch/record-embed.js";
 import { runLogoRun } from "./watch/logo-words.js";
 import { runBenchImport, runBenchRun } from "./watch/bench.js";
+import { runMeaningRun } from "./watch/meaning.js";
 import { runTranslate } from "./watch/translate.js";
 
 /**
@@ -154,6 +155,8 @@ const longHandlers: Record<string, Handler> = {
   // The watch's test bench: a scoring of every pair, and the load of a public set of decided conflicts (migration 0146).
   "watch.bench_run": (conn, job) => runBenchRun(conn, job, log),
   "watch.bench_import": (conn, job) => runBenchImport(conn, job, log),
+  // Likeness of meaning, read by the AI reader on the lead's request and compared (migration 0149).
+  "watch.meaning_run": (conn, job) => runMeaningRun(conn, job, log),
   // What a registry published, translated beside its own text for the reviewer or for the users of an alerted account (migration 0080).
   "watch.translate": (conn, job) => runTranslate(conn, job, log),
 };

@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { closeIncident, confirmReuse, pauseSource, pollSourceNow, READ_LANGS, READ_MODELS, addBenchPair, removeBenchPair, requestBenchImport, requestBenchRun, requestLogoRun, requestReadRun, requestReadTest, setIssueHidden, stopLogoRun, setManual, setReuse, setShown, setVia, stopReadRun } from "@/lib/ops";
+import { closeIncident, confirmReuse, pauseSource, pollSourceNow, READ_LANGS, READ_MODELS, addBenchPair, removeBenchPair, requestBenchImport, requestBenchRun, requestLogoRun, requestMeaningRun, requestReadRun, stopMeaningRun, requestReadTest, setIssueHidden, stopLogoRun, setManual, setReuse, setShown, setVia, stopReadRun } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const action = String(form.get("action") ?? "");
   const id = String(form.get("id") ?? "");
   const note = String(form.get("note") ?? "").trim().slice(0, 500);
-  const back = action === "logo_run" || action === "logo_stop" ? `/${locale}/ops/pictures#logo` : action.startsWith("bench_") ? `/${locale}/ops/bench` : action === "close" ? `/${locale}/ops/incidents` : action === "reuse_set" ? `/${locale}/ops/quality` : action === "read_test" || action === "read_run" || action === "read_stop" ? `/${locale}/ops/reading` : `/${locale}/ops`;
+  const back = action === "meaning_run" || action === "meaning_stop" ? `/${locale}/ops/meanings` : action === "logo_run" || action === "logo_stop" ? `/${locale}/ops/pictures#logo` : action.startsWith("bench_") ? `/${locale}/ops/bench` : action === "close" ? `/${locale}/ops/incidents` : action === "reuse_set" ? `/${locale}/ops/quality` : action === "read_test" || action === "read_run" || action === "read_stop" ? `/${locale}/ops/reading` : `/${locale}/ops`;
   if (!/^[0-9a-f-]{36}$/.test(id) && !(action.startsWith("bench_") && action !== "bench_remove")) return go(req, back, { error: "generic" });
   try {
     if (action === "pause") { await pauseSource(session, id, true, note); return go(req, back, { saved: "paused" }); }
@@ -108,6 +108,20 @@ export async function POST(req: Request) {
       }
       return go(req, back, { saved: action });
     }
+    if (action === "meaning_run") {
+      // likeness of meaning (migration 0149): one issue until the Founder has seen its cost
+      const model = String(form.get("model") ?? "");
+      if (!(READ_MODELS as readonly string[]).includes(model)) return go(req, back, { error: "readInput" });
+      try { await requestMeaningRun(session, id, model); }
+      catch (e) {
+        const code = (e as { cause?: { code?: string } }).cause?.code;
+        const known: Record<string, string> = { "55006": "oneIssue", "55000": "off", "42501": "readReuse", "23505": "active", "22004": "none", "54000": "many" };
+        if (code && known[code]) return go(req, back, { error: known[code]! });
+        throw e;
+      }
+      return go(req, back, { saved: "asked" });
+    }
+    if (action === "meaning_stop") { await stopMeaningRun(session, id); return go(req, back, { saved: "stopped" }); }
     if (action === "logo_run") {
       // Founder, 3 Dec 2026: the words inside the published pictures, read by the AI reader; one issue until he has seen its cost
       const model = String(form.get("model") ?? "");

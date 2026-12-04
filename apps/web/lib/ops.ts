@@ -738,3 +738,33 @@ export const addBenchPair = (s: Session, a: { en: string; ar: string }, b: { en:
 export const removeBenchPair = (s: Session, id: string) => act(s, sql`SELECT watch.fn_bench_remove(${id}::uuid)`);
 export const requestBenchRun = (s: Session) => act(s, sql`SELECT watch.fn_bench_run_request()`);
 export const requestBenchImport = (s: Session, set: string) => act(s, sql`SELECT watch.fn_bench_import_request(${set})`);
+
+// ---- Likeness of meaning, read by the AI reader (migration 0149; Founder agreed 4 Dec 2026) ----
+
+export interface OpsMeaningRun {
+  id: string; issue_id: string; code: string; issue_no: string; published_on: string | null; model: string; status: string;
+  items_total: number; items_read: number; meanings: number; requests: number; input_tokens: number; output_tokens: number;
+  alerts: number | null; error: string | null; started_at: string | null; seconds: number | null;
+}
+export const listMeaningRuns = () => read<OpsMeaningRun>(sql`
+  SELECT r.id, r.issue_id, g.code, i.issue_no, i.published_on::text, r.model, r.status, r.items_total, r.items_read, r.meanings,
+         r.requests, r.input_tokens::float8 AS input_tokens, r.output_tokens::float8 AS output_tokens, r.alerts, r.error, r.started_at::text,
+         CASE WHEN r.started_at IS NOT NULL THEN round(extract(epoch FROM COALESCE(r.finished_at, now()) - r.started_at))::int END AS seconds
+    FROM watch.meaning_run r JOIN watch.publication_issue i ON i.id = r.issue_id JOIN watch.publication_source s ON s.id = i.source_id JOIN registry.registry g ON g.id = s.registry_id
+   ORDER BY r.created_at DESC LIMIT 12`);
+export async function meaningGate(): Promise<{ on: boolean; wider: boolean; weight: number; first_issue: string | null }> {
+  const r = await read<{ on: boolean; wider: boolean; weight: number; first_issue: string | null }>(sql`
+    SELECT COALESCE(c.rules #>> '{meaning,on}', 'false') = 'true' AS on, COALESCE(c.rules #>> '{meaning,wider}', 'false') = 'true' AS wider,
+           COALESCE((c.rules #>> '{meaning,weight}')::float8, 0.75) AS weight,
+           (SELECT r.issue_id::text FROM watch.meaning_run r WHERE r.status <> 'failed' OR r.items_read > 0 ORDER BY r.created_at LIMIT 1) AS first_issue
+      FROM watch.engine_config c WHERE c.effective_from <= current_date ORDER BY c.version DESC LIMIT 1`);
+  return r[0] ?? { on: false, wider: false, weight: 0.75, first_issue: null };
+}
+/** Issues with accepted marks that carry wording, newest first: what a reading of meanings may be asked for. */
+export const listWordedIssues = () => read<{ issue_id: string; code: string; issue_no: string; published_on: string | null; marks: number }>(sql`
+  SELECT i.id AS issue_id, g.code, i.issue_no, i.published_on::text, count(*)::int AS marks
+    FROM watch.published_mark m JOIN watch.publication_issue i ON i.id = m.issue_id JOIN watch.publication_source s ON s.id = i.source_id JOIN registry.registry g ON g.id = s.registry_id
+   WHERE m.verify_state <> 'ai_extracted' AND m.mark_text_norm IS NOT NULL AND m.mark_text_norm <> '{}'::jsonb
+   GROUP BY i.id, g.code, i.issue_no, i.published_on ORDER BY i.published_on DESC NULLS LAST LIMIT 60`);
+export const requestMeaningRun = (s: Session, issueId: string, model: string) => act(s, sql`SELECT watch.fn_meaning_run_request(${issueId}::uuid, ${model})`);
+export const stopMeaningRun = (s: Session, runId: string) => act(s, sql`SELECT watch.fn_meaning_run_stop(${runId}::uuid)`);

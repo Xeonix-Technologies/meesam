@@ -102,12 +102,15 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                   <ul>
                     {a.picture ? <li><b>{t(a.picture.same ? "alerts.reasons.same_picture" : "alerts.reasons.looks_alike", { band: t(`alerts.band.${a.picture.band}`) })}</b></li> : null}
                     {/* the words the AI reader read inside the published picture (migration 0144), shown as read */}
+                    {/* a likeness of meaning (migration 0149): what each mark means, as the AI reader gave it */}
+                    {a.meaning && a.meaning.band !== "low" ? <li><b>{t("alerts.reasons.meaning", { meaning: [a.meaning.theirs?.en ?? a.meaning.yours?.en, a.meaning.theirs?.ar ?? a.meaning.yours?.ar].filter(Boolean).join(" · "), band: t(`alerts.band.${a.meaning.band}`) })}</b></li> : null}
                     {a.logo && a.logo.band !== "low" ? <li><b>{t("alerts.reasons.logo_words", { words: [a.logo.words.en, a.logo.words.ar].filter(Boolean).join(" · "), band: t(`alerts.band.${a.logo.band}`) })}</b></li> : null}
                     {reasonText(a).map((x, k) => <li key={k}>{x}</li>)}
                   </ul>
                   {a.reasons.length ? <div className="ms-cap">{t("alerts.score", { pct: Math.round(a.score * 100) })}</div> : null}
                   {a.picture ? <div className="ms-cap">{t("alerts.pictureNote")}</div> : null}
                   {a.logo && a.logo.band !== "low" ? <div className="ms-cap">{t("alerts.logoNote")}</div> : null}
+                  {a.meaning && a.meaning.band !== "low" ? <div className="ms-cap">{t("alerts.meaningNote")}</div> : null}
                 </div>
                 {canAct ? (
                   <div className="al-acts">

@@ -136,8 +136,8 @@ END $$;
 -- one list per script: trimmed, single spaces, no repeats (Latin regardless of case), at most 300 entries of 60 letters
 CREATE FUNCTION watch.fn_weak_words_clean(p text[]) RETURNS text[] LANGUAGE sql IMMUTABLE AS $f$
   SELECT COALESCE(array_agg(w ORDER BY lower(w)), '{}') FROM (
-    SELECT DISTINCT ON (lower(w)) w FROM (SELECT left(regexp_replace(btrim(x), '\s+', ' ', 'g'), 60) AS w FROM unnest(COALESCE(p, '{}')) x) y
-     WHERE w <> '' ORDER BY lower(w), w) z
+    SELECT DISTINCT ON (lower(w)) w FROM (SELECT left(regexp_replace(btrim(x), '\s+', ' ', 'g'), 60) AS w, n FROM unnest(COALESCE(p, '{}')) WITH ORDINALITY u(x, n)) y
+     WHERE w <> '' ORDER BY lower(w), n) z   -- of repeats, the first as typed is kept
 $f$;
 
 CREATE FUNCTION watch.fn_weak_words_set(p_en text[], p_ar text[], p_note text) RETURNS integer

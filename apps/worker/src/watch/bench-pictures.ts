@@ -126,7 +126,7 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
           why = typeof f.size === "number" && size !== f.size ? `${f.key} arrived with ${size} of ${f.size} bytes`
             : want && (await md5Of(dest)) !== want ? `${f.key} arrived altered (its checksum does not match Zenodo's)` : "";
           if (!why) break;
-          log("warn", "bench_pictures.download_retry", { file: f.key, attempt, why });
+          log("info", "bench_pictures.download_retry", { file: f.key, attempt, why });
         }
         if (why) throw new Error(`${why}, three times; Zenodo may be slow today, press the button again later`);
       }
@@ -137,13 +137,13 @@ export async function runBenchPictures(conn: Db, job: Job, log: Log): Promise<vo
       catch (e) {
         const first = (e as Error).message.slice(0, 160);
         await mkdir(join(DIR, "y"), { recursive: true });
-        try { await run("bsdtar", ["-xf", arcPath, "-C", join(DIR, "y")], DIR); } catch (e2) { log("warn", "bench_pictures.bsdtar_failed", { message: (e2 as Error).message.slice(0, 200) }); }
+        try { await run("bsdtar", ["-xf", arcPath, "-C", join(DIR, "y")], DIR); } catch (e2) { log("info", "bench_pictures.bsdtar_failed", { message: (e2 as Error).message.slice(0, 200) }); }
         const [nx, ny] = [await countPictures(join(DIR, "x")), await countPictures(join(DIR, "y"))];
         if (ny > nx) { await rm(join(DIR, "x"), { recursive: true, force: true }); await run("mv", [join(DIR, "y"), join(DIR, "x")], DIR); }
         const kept = Math.max(nx, ny);
         if (kept === 0) throw new Error(`neither unpacker could open the archive (${first})`);
         unpackNote = `; some pictures could not be unpacked (${first})`;
-        log("warn", "bench_pictures.unpack_partial", { unar: nx, bsdtar: ny });
+        log("info", "bench_pictures.unpack_partial", { unar: nx, bsdtar: ny });
       }
       const all: string[] = [];
       await walk(join(DIR, "x"), all);

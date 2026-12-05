@@ -2093,3 +2093,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - The Founder saw, on the UAE pairs page, two "marks" whose picture was the ministry's heading (emblem and "وزارة الاقتصاد"), with unrelated wordings under them. Cause: the cutter takes the largest image on a notice's page and skipped the emblem only by two fixed pixel sizes; in issues where the heading has another size, marks printed without a picture got the heading. This also reached the live picture watch: two such marks were the same image (Very high), and a trademark whose image was taken from such a bulletin picture would have matched every one of them.
 - Migration 0161 and the worker: the cutter now skips an image the file shows on three pages or more; a sweep takes off pictures shared by five marks or more (and near-identical ones), clears what was built on them (picture matches, picture-only alerts nobody acted on, UAE picture pairs and bench pairs, a trademark image taken from one), and the marks are cut again once. Settings: `picture.page_image` (a new `engine_config` version).
 
+
+### 5 Dec 2026: the pilot moves to 15 January 2027
+
+- Founder ruling 5 Dec 2026: the pilot opens on **15 January 2027** (was 14 December 2026). Reason: agencies are taken up by year-end deadlines and the holidays. The status line and the Dashboard notice say so in English and Arabic. Production is still updated only on his word; the pilot's end date and terms remain open.

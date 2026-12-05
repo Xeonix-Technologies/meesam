@@ -3,7 +3,7 @@
   "tagline": "We make managing a trademark effortless.",
   "status": {
     "title": "Meesam is being built",
-    "body": "This is the pilot environment. The platform opens on 14 December 2026."
+    "body": "This is the pilot environment. The platform opens on 15 January 2027."
   },
   "registries": {
     "label": "Registries available",
@@ -235,7 +235,7 @@
     "confirm": "Needs your confirmation",
     "confirmSub": "Meesam never asserts a registry fact: suggested stage changes, computed statuses and unentered deadlines wait for you.",
     "notices": "Service notices",
-    "noticePilot": "Pilot opens 14 December 2026: your whole portfolio loads free and is watched free for the pilot's duration.",
+    "noticePilot": "Pilot opens 15 January 2027: your whole portfolio loads free and is watched free for the pilot's duration.",
     "portfolioSub": "Click a stage to filter the portfolio. Stages 6, 8 and 9 count flags.",
     "counters": {
       "quotes": {

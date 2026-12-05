@@ -2103,3 +2103,4 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - The Founder, on UAE pairs → Two scripts: "AMERICAN CARS SPARE PARTS" shown with "السيارات امآمريكية قطعة منفصلة"; he gives "قطع غيار السيارات الأمريكية". Found: the "لأ" → "مآ" fault was fixed for new readings on 1 Dec, but a second reading keeps marks already accepted (0120), so "read all UAE issues again" (awaiting his word since 1 Dec) would not have corrected them. Migration 0162 corrects the stored wording where "امآ" stands for "الأ", keeping the old wording. The word order and "قطعة منفصلة" are not explained by that fault: to be checked against the printed page (asked of him).
 - Meaning tab: no UAE mark has a meaning read yet (the meanings reader has run on the bench only); the tab now says so and where to start a reading.
 
+- UAE pairs: each mark has a "Printed page" link (the ministry's own page, cut from its file, as on Verify marks), so a reading can be checked against the print.

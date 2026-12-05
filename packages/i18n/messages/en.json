@@ -61,7 +61,8 @@
     "saved": "Saved.",
     "comingSoon": "Coming in a later step",
     "dropHint": "Choose a file, or drag it here.",
-    "dropBusy": "Uploading and reading… please wait."
+    "dropBusy": "Uploading and reading… please wait.",
+    "dropFolder": "That is a folder, and a folder cannot be added. Choose the file itself: the archive as the registry gave it, or one PDF from inside it."
   },
   "who": {
     "title": "Who are you?",

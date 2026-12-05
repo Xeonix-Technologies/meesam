@@ -6,19 +6,26 @@ import { useRef, useState, type DragEvent, type InputHTMLAttributes, type ReactN
  * frame around it; without scripts it is a plain file input. With `auto` the form is sent as soon as a file is
  * chosen or dropped, so that uploading needs no second button. The server still checks type and size.
  */
-export function FileDrop({ hint, auto, busyHint, ...input }: { hint: string; auto?: boolean; busyHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+export function FileDrop({ hint, auto, busyHint, folderHint, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   const ref = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [folder, setFolder] = useState(false);
   const send = () => { if (auto && ref.current?.files?.length && ref.current.form) { setBusy(true); ref.current.form.requestSubmit(); } };
   const drop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setOver(false);
     const files = e.dataTransfer?.files;
     if (!ref.current || !files || files.length === 0 || busy) return;
+    // a folder is not a file: it is left out and the person is told, the field keeps what it had
+    const dirs = new Set<number>();
+    Array.from(e.dataTransfer?.items ?? []).forEach((it, i) => { if (it.kind === "file" && it.webkitGetAsEntry?.()?.isDirectory) dirs.add(i); });
+    const real = Array.from(files).filter((_, i) => !dirs.has(i));
+    setFolder(dirs.size > 0);
+    if (real.length === 0) return;
     // one file unless the field takes several
     const take = new DataTransfer();
-    for (const f of Array.from(files).slice(0, input.multiple ? files.length : 1)) take.items.add(f);
+    for (const f of real.slice(0, input.multiple ? real.length : 1)) take.items.add(f);
     ref.current.files = take.files;
     ref.current.dispatchEvent(new Event("change", { bubbles: true }));
     send();
@@ -28,6 +35,7 @@ export function FileDrop({ hint, auto, busyHint, ...input }: { hint: string; aut
          className={over || busy ? "file-drop file-drop--over" : "file-drop"} aria-busy={busy}>
       <input ref={ref} type="file" {...input} onChange={(e) => { input.onChange?.(e); send(); }} />
       <div className="file-drop__hint" role={busy ? "status" : undefined}>{busy ? busyHint ?? hint : hint}</div>
+      {folder && folderHint ? <div className="file-drop__hint file-drop__hint--warn" role="alert">{folderHint}</div> : null}
     </div>
   );
 }

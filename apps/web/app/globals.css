@@ -208,6 +208,7 @@ html[dir="rtl"] .wizard-steps li { font-size: 14px; }
 .file-drop--over { border-style: solid; background: var(--surface-sunken); }
 .file-drop input[type="file"] { width: auto; max-width: 100%; border: 0; padding: 0; background: transparent; }
 .file-drop__hint { color: var(--ink-muted); }
+.file-drop .file-drop__hint--warn { color: var(--danger, #a4262c); font-weight: 500; }
 /* the mark's image and the place to change it, in one box */
 .image-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 220px; min-height: 150px; padding: 10px; text-align: center; cursor: pointer;
   border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }

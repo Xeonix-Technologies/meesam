@@ -2104,3 +2104,4 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - Meaning tab: no UAE mark has a meaning read yet (the meanings reader has run on the bench only); the tab now says so and where to start a reading.
 
 - UAE pairs: each mark has a "Printed page" link (the ministry's own page, cut from its file, as on Verify marks), so a reading can be checked against the print.
+- Fix (same day): "Printed page" answered 404 for a mark accepted without a person (its page is cut only when opened on Verify marks); it now asks for the cut and waits on a page that refreshes itself.

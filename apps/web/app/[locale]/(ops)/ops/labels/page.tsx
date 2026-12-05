@@ -59,7 +59,7 @@ export default async function OpsLabelsPage({ params, searchParams }: { params: 
                     {kind === "picture" && m.has && pic(m.issue, m.mark) ? <img src={pic(m.issue, m.mark)!} alt={t("ops.labels.picture")} className="lbl-img" /> : null}
                     <div className="ms-note__t"><bdi>{words(m.text)}</bdi></div>
                     <div className="ms-cap">{t("ops.labels.markLine", { no: m.no ?? "–", classes: (m.cls ?? []).join(", ") || "–" })}
-                      {m.issue ? <> · <a href={`/api/ops/page?issue=${m.issue}&mark=${m.mark}#view=FitH`} target="_blank" rel="noopener noreferrer">{t("ops.labels.printed")}</a></> : null}</div>
+                      {m.issue ? <> · <a href={`/api/ops/page?issue=${m.issue}&mark=${m.mark}&locale=${locale}#view=FitH`} target="_blank" rel="noopener noreferrer">{t("ops.labels.printed")}</a></> : null}</div>
                   </div>
                 ))}
                 {kind === "bilingual" ? <div className="lbl-side"><div className="ms-note__t" dir="rtl" lang="ar"><bdi>{pair.b_text.ar}</bdi></div></div> : null}

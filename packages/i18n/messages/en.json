@@ -3240,7 +3240,8 @@
         "generic": "That could not be done. Try again."
       },
       "noMeanings": "No UAE mark has a meaning read yet, so there is nothing to pair. In the Operations Console, Meanings: read the meanings of one recent UAE issue (AI reader, cost shown), then come back and draw.",
-      "printed": "Printed page"
+      "printed": "Printed page",
+      "pageCutting": "The ministry's page for this mark is being cut from its bulletin. This page refreshes by itself; it usually takes under a minute."
     }
   },
   "alerts": {

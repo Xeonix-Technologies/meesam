@@ -17,7 +17,10 @@
 export interface NearName { agent_key: string; name: string; marks: number; counts_as: string; fold: string; /** the P.O. box of a name that filed for itself (0137) */ box?: string | null;
   /** fingerprints of the telephone, the e-mail and the whole address printed for a name that filed for itself (0138): never the values themselves */ phone?: string | null; email?: string | null; addr?: string | null }
 export type NearSign = "box" | "phone" | "email" | "address";
-export interface NearCluster { cores: string[]; marks: number; names: { name: string; marks: number; /** the name without its company words: what a "different" decision is kept by */ core: string; box: string | null }[];
+/** One line of a cluster: the printed names already counted together (by an earlier decision), shown once (Founder, 5 Dec 2026: "same name repeated"). */
+export interface NearLine { name: string; marks: number; /** the name without its company words: what a "different" decision is kept by */ core: string; /** every core of the line's spellings */ cores: string[];
+  box: string | null; /** the key the line is counted under, for "see its marks" */ key: string; /** the line's other printed spellings */ also: { name: string; marks: number }[] }
+export interface NearCluster { cores: string[]; marks: number; names: NearLine[];
   /** the signs at least two names of the cluster have in common */ shared: NearSign[] }
 
 const SEP = "\u0001";
@@ -133,8 +136,21 @@ export function nearClusters(rows: NearName[], formWords: ReadonlySet<string>, a
   for (const g of groups.values()) {
     const members = g.flatMap((c) => byCore.get(c)!.rows.map((r) => ({ ...r, core: c })));
     if (new Set(members.map((m) => m.counts_as)).size < 2) continue;   // already counted on one line, or a single name
-    members.sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name));
-    out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: members.map((m) => ({ name: m.name, marks: m.marks, core: m.core, box: m.box ?? null })),
+    // the printed names an earlier decision already counts together are one line, under the spelling printed most often
+    const byLine = new Map<string, typeof members>();
+    for (const m of members) { const l = byLine.get(m.counts_as) ?? []; l.push(m); byLine.set(m.counts_as, l); }
+    const lines: (NearLine & { first: string })[] = [...byLine.entries()].map(([key, l]) => {
+      l.sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name));
+      const top = l[0]!;
+      return { name: top.name, marks: l.reduce((a, m) => a + m.marks, 0), core: top.core, cores: [...new Set(l.map((m) => m.core))], key,
+        box: top.box ?? l.find((m) => m.box)?.box ?? null, also: l.slice(1).map((m) => ({ name: m.name, marks: m.marks })),
+        first: byCore.get(top.core)?.tokens[0] ?? top.core };
+    });
+    // names that look alike sit next to each other: by their first word, the word with most marks first
+    const firstMarks = new Map<string, number>();
+    for (const l of lines) firstMarks.set(l.first, (firstMarks.get(l.first) ?? 0) + l.marks);
+    lines.sort((a, b) => (firstMarks.get(b.first)! - firstMarks.get(a.first)!) || a.first.localeCompare(b.first) || b.marks - a.marks || a.name.localeCompare(b.name));
+    out.push({ cores: g.sort(), marks: members.reduce((a, m) => a + m.marks, 0), names: lines.map(({ first: _f, ...l }) => l),
       shared: (["box", "phone", "email", "address"] as const).filter((k) => {
         const v = members.map((m) => (k === "address" ? m.addr : m[k])).filter((x): x is string => !!x);
         return new Set(v).size < v.length;

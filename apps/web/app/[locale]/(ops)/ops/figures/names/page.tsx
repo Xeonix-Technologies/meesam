@@ -39,8 +39,10 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
     nearFailed = true; return [];
   }) : [];
   const groups = level === "near" ? near.map((c) => ({ key: "", marks: c.marks, shared: c.shared, names: c.names.map((x) => ({ ...x, decided: false })) }))
-    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, shared: [] as NearSign[], names: g.names.map((x) => ({ ...x, core: "", box: null as string | null })) }));
+    : (level === "spelling" ? spelling : wording).map((g) => ({ ...g, shared: [] as NearSign[], names: g.names.map((x) => ({ ...x, core: "", cores: [] as string[], key: "", box: null as string | null, also: [] as { name: string; marks: number }[] })) }));
   const marksOf = (name: string) => `/${locale}/ops/figures/marks?registry=${code}&name=${encodeURIComponent(name)}`;
+  // a line of the near tab can hold several printed spellings already counted together: its marks are all of theirs
+  const marksOfLine = (x: { name: string; key: string; also: unknown[] }) => (x.key && x.also.length > 0 ? `/${locale}/ops/figures/marks?registry=${code}&key=${encodeURIComponent(x.key)}` : marksOf(x.name));
   const shown = groups.slice(0, PAGE);
   const back = `/${locale}/ops/figures?registry=${code}`;
   return (
@@ -69,7 +71,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                 <tr key={g.key || i}>
                   <td>
                     {level === "near"
-                      ? <><input type="hidden" name={`n${i}`} value={JSON.stringify(g.names.map((x) => x.name))} /><input type="hidden" name={`c${i}`} value={JSON.stringify(g.names.map((x) => x.core))} /></>
+                      ? <><input type="hidden" name={`n${i}`} value={JSON.stringify(g.names.map((x) => x.name))} /><input type="hidden" name={`c${i}`} value={JSON.stringify(g.names.map((x) => x.core))} /><input type="hidden" name={`a${i}`} value={JSON.stringify(g.names.map((x) => x.cores))} /></>
                       : <input type="hidden" name={`k${i}`} value={g.key} />}
                     {/* spelling groups are the same letters, so "same" is offered first; a wording group is left for the person to judge */}
                     <select className="ms-input" name={`d${i}`} id={`d${i}`} defaultValue={level === "spelling" ? "same" : "later"} aria-label={t("ops.figures.names.head.decision")}>
@@ -82,7 +84,8 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                     <div key={k} className="ms-row" style={{ gap: 6, alignItems: "baseline" }}>
                       {/* a cluster of near names can hold one that is another office: a name whose tick is taken off is left out of "same office" and kept apart from the others */}
                       {level === "near" ? <input type="checkbox" name={`p${i}_${k}`} id={`p${i}_${k}`} value="1" defaultChecked aria-label={t("ops.figures.names.tick")} /> : null}
-                      <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}{x.box ? ` · ${t("ops.figures.names.box", { n: x.box })}` : ""} · <a href={marksOf(x.name)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span></span>
+                      <span><bdi>{x.name}</bdi> <span className="ms-cap">· {t("ops.figures.names.marksOf", { n: n(x.marks) })}{x.decided ? ` · ${t("ops.figures.names.decided")}` : ""}{x.box ? ` · ${t("ops.figures.names.box", { n: x.box })}` : ""} · <a href={marksOfLine(x)} target="_blank" rel="noopener">{t("ops.figures.names.seeMarks")}</a></span>
+                        {x.also.length > 0 ? <span className="ms-cap" style={{ display: "block" }}>{t("ops.figures.names.alsoPrinted", { n: n(x.also.length) })}: {x.also.map((y, j) => <span key={j}>{j > 0 ? " · " : ""}<bdi>{y.name}</bdi> ({n(y.marks)})</span>)}</span> : null}</span>
                     </div>
                   ))}</td>
                   <td className="num"><b>{n(g.marks)}</b>{g.shared.map((k) => <div key={k}><span className="flag flag-green">{t(`ops.figures.names.shares.${k}`)}</span></div>)}</td>

@@ -2105,3 +2105,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 
 - UAE pairs: each mark has a "Printed page" link (the ministry's own page, cut from its file, as on Verify marks), so a reading can be checked against the print.
 - Fix (same day): "Printed page" answered 404 for a mark accepted without a person (its page is cut only when opened on Verify marks); it now asks for the cut and waits on a page that refreshes itself.
+
+### 5 Dec 2026: near names, one line per name already counted together
+
+- The Founder saw the same name many times in a group on Figures → names → "Nearly the same name". The tab listed every printed spelling on its own line, even spellings an earlier decision already counts as one (for example the "ذ.م.م" and "ذ م م" forms). A line is now the name as counted: the spelling printed most often, the marks of all its spellings, and "also printed as …" under it; "see its marks" opens all of them. Names that look alike (the same first word once company words are left out) sit next to each other in a group. Decisions work as before: the ticked lines are counted together, an unticked line is kept apart from them (by every spelling it holds). Nothing is merged by itself (rule 13).

@@ -2902,7 +2902,8 @@
           "phone": "same telephone",
           "email": "same e-mail",
           "address": "same address"
-        }
+        },
+        "alsoPrinted": "also printed as {n} other spellings, already counted with it"
       },
       "kinds": {
         "agents": "Agents",

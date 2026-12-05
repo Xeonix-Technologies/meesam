@@ -70,7 +70,14 @@ export async function runMarkEmbed(conn: Db, job: Job, log: Log): Promise<void> 
     await q(sql`SELECT platform.enqueue_job('watch.mark_embed', jsonb_build_object('issue_id', ${issueId}::uuid, 'round', ${round}::int), now(), ${`watch.mark_embed:${issueId}:${job.id}:${round}`})`);
     return;
   }
-  // the last round: the issue's pictures against the pictures of the watched trademarks (migration 0143)
+  // the last round: pictures that are the page's (a heading shared by many marks, migration 0161) are taken off first,
+  // and the marks that lost one are cut again; then the issue's pictures against the watched trademarks' (migration 0143)
+  const swept = await q<{ n: number }>(sql`
+    SELECT watch.fn_page_images_sweep(s.registry_id) AS n FROM watch.publication_issue i JOIN watch.publication_source s ON s.id = i.source_id WHERE i.id = ${issueId}::uuid`);
+  if (Number(swept[0]?.n ?? 0) > 0) {
+    log("info", "mark_embed.page_images", { issue: issueId, taken_off: Number(swept[0]?.n ?? 0) });
+    await q(sql`SELECT platform.enqueue_job('watch.mark_pictures', jsonb_build_object('issue_id', ${issueId}::uuid), now(), ${`watch.mark_pictures:recut:${issueId}:${job.id}`})`);
+  }
   const n = await q<{ n: number }>(sql`SELECT watch.fn_compare_pictures(${issueId}::uuid, NULL) AS n`);
   log("info", "mark_embed.compared", { issue: issueId, alerts: Number(n[0]?.n ?? 0) });
 }

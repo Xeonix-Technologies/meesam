@@ -33,7 +33,8 @@ export async function runMarkPictures(conn: Db, job: Job, log: Log): Promise<voi
     SELECT m.id, (m.extraction ->> 'page')::int AS page, CASE WHEN m.extraction ->> 'page_to' ~ '^[0-9]+$' THEN (m.extraction ->> 'page_to')::int END AS page_to,
            m.extraction ->> 'file' AS file, m.extraction ->> 'part' AS part
       FROM watch.published_mark m
-     WHERE m.issue_id = ${issueId}::uuid AND m.extraction ->> 'page' ~ '^[0-9]+$' AND m.extraction ->> 'read_by' = 'labels' AND NOT (m.extraction ? 'image_key') ORDER BY 4, 2`);
+     WHERE m.issue_id = ${issueId}::uuid AND m.extraction ->> 'page' ~ '^[0-9]+$' AND m.extraction ->> 'read_by' = 'labels' AND NOT (m.extraction ? 'image_key')
+       AND COALESCE((m.extraction #>> '{image_rejected,times}')::int, 0) < 2 ORDER BY 4, 2`);   // refused twice as a page picture: none (0161)
   // the vectors follow the pictures, also for pictures cut out earlier (the picture service may have been switched on since)
   const queueEmbed = () => q(sql`SELECT platform.enqueue_job('watch.mark_embed', jsonb_build_object('issue_id', ${issueId}::uuid), now(), ${`watch.mark_embed:${issueId}:${job.id}`})`);
   if (marks.length === 0) { await queueEmbed(); return; }

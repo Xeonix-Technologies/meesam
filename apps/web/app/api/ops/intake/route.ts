@@ -37,5 +37,5 @@ export async function POST(req: Request) {
   if (!/^[0-9a-f-]{36}$/.test(sourceId) || !issueNo || !(file instanceof File) || file.size === 0) return go(req, back, { error: "required" }, "by-hand");
   if (file.size > MAX_MANUAL_BYTES) return go(req, back, { error: "tooLarge" }, "by-hand");
   const result = await addManualIssue(session, sourceId, issueNo, publishedOn, file.name, Buffer.from(await file.arrayBuffer()));
-  return result.ok ? go(req, back, { saved: "added" }) : go(req, back, { error: result.problem }, "by-hand");
+  return result.ok ? go(req, back, { saved: result.again ? "addedAgain" : "added" }) : go(req, back, { error: result.problem }, "by-hand");
 }

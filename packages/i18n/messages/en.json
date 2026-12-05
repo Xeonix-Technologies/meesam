@@ -2198,7 +2198,8 @@
       "viaOn": "This source is now fetched through the relay.",
       "viaOff": "This source is fetched directly again.",
       "issueVerified": "Saved. Every mark of that issue is now verified.",
-      "acceptedWaiting": "The waiting marks of that issue were accepted as read. They are being compared; the counts update within a minute."
+      "acceptedWaiting": "The waiting marks of that issue were accepted as read. They are being compared; the counts update within a minute.",
+      "addedAgain": "Meesam already holds this issue with this same file. The file was stored again; nothing else changed. If its reading had failed, start the reading again."
     },
     "errors": {
       "generic": "That did not work. Please try again.",

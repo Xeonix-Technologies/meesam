@@ -314,7 +314,7 @@ export type ManualProblem = "notManual" | "shape" | "tooLarge" | "duplicate" | "
  * registry is checked exactly like a fetched one, stored once in the publications bucket and entered in the inbox.
  * The database refuses it unless the source is switched to "by hand" and the caller is the lead.
  */
-export async function addManualIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true } | { ok: false; problem: ManualProblem; detail?: string }> {
+export async function addManualIssue(s: Session, sourceId: string, issueNo: string, publishedOn: string, fileName: string, body: Buffer): Promise<{ ok: true; again?: boolean } | { ok: false; problem: ManualProblem; detail?: string }> {
   const src = (await read<{ code: string; stream: string; container: string; min_bytes: number | null; manual_intake: boolean }>(sql`
     SELECT g.code, s.stream::text, COALESCE(s.fetch_spec ->> 'container', 'pdf') AS container, (s.fetch_spec ->> 'min_bytes')::int AS min_bytes, s.manual_intake
       FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE s.id = ${sourceId}::uuid AND s.active`))[0];
@@ -333,13 +333,25 @@ export async function addManualIssue(s: Session, sourceId: string, issueNo: stri
   try { bucket = vaultConfig("PUBLICATIONS"); } catch { return { ok: false, problem: "bucket" }; }
   const sha = createHash("sha256").update(body).digest("hex");
   const key = issueKey(src.code, src.stream, issueNo.trim(), sha, src.container);
+  // The very same file again (seen 5 Dec 2026 with UAE issue 355): until now the file was stored first and removed when
+  // the record was refused as a duplicate, which removed the held issue's own file, and its reading then failed with
+  // "404". Now a file an issue already holds is never removed: for the same issue of the same source it is stored again
+  // under the issue's own key (which also puts back a file lost that way); for any other issue it is refused untouched.
+  const same = (await read<{ issue_no: string; here: boolean; object_key: string | null }>(sql`
+    SELECT i.issue_no, (i.source_id = ${sourceId}::uuid) AS here, i.object_key FROM watch.publication_issue i WHERE i.sha256 = decode(${sha}, 'hex') LIMIT 1`))[0];
+  if (same) {
+    if (!same.here || same.issue_no !== issueNo.trim()) return { ok: false, problem: "duplicate" };
+    await putObject(bucket, same.object_key ?? key, body, contentTypeOf(src.container));
+    return { ok: true, again: true };
+  }
   await putObject(bucket, key, body, contentTypeOf(src.container));
   try {
     await act(s, sql`SELECT watch.fn_manual_add(${sourceId}::uuid, ${issueNo.trim()}, ${publishedOn}::date, ${key}, decode(${sha}, 'hex'), ${body.length}::bigint, ${src.container}, ${fileName.slice(0, 200)})`);
     return { ok: true };
   } catch (e) {
-    // the record was refused: the file must not stay behind without one
-    await deleteObject(bucket, key).catch(() => undefined);
+    // the record was refused: the file must not stay behind without one, unless an issue holds that very key
+    const kept = (await read<{ n: number }>(sql`SELECT count(*)::int AS n FROM watch.publication_issue WHERE object_key = ${key}`).catch(() => [{ n: 1 }]))[0]?.n ?? 1;
+    if (kept === 0) await deleteObject(bucket, key).catch(() => undefined);
     const err = e as Error & { cause?: { code?: string; message?: string } };
     const code = err.cause?.code;
     if (code === "23505") return { ok: false, problem: "duplicate" };

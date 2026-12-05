@@ -4,7 +4,7 @@ import { isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { LABEL_KINDS, labelCounts, listWordEquiv, nextLabelPair, wordEquivCounts } from "@/lib/ops";
+import { LABEL_KINDS, labelCounts, listWordEquiv, marksWithMeaning, nextLabelPair, wordEquivCounts } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,7 @@ export default async function OpsLabelsPage({ params, searchParams }: { params: 
   const [counts, pair, equiv, equivCounts] = await Promise.all([
     labelCounts(registry), kind === "wordpairs" ? Promise.resolve(null) : nextLabelPair(registry, kind),
     kind === "wordpairs" ? listWordEquiv(registry) : Promise.resolve([]), wordEquivCounts(registry)]);
+  const meant = kind === "meaning" ? await marksWithMeaning(registry) : -1;
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const of = (k: string) => counts.filter((c) => c.kind === k);
   const open = (k: string) => of(k).filter((c) => c.answer === null).reduce((a, c) => a + c.n, 0);
@@ -71,7 +72,7 @@ export default async function OpsLabelsPage({ params, searchParams }: { params: 
               ) : null}
               <p className="ms-cap">{t("ops.labels.hidden")}</p>
             </div>
-          ) : <p className="ms-sub">{t("ops.labels.none")}</p>}
+          ) : <p className="ms-sub">{meant === 0 ? t("ops.labels.noMeanings") : t("ops.labels.none")}</p>}
           {may ? (
             <form method="post" action="/api/ops/labels"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="kind" value={kind} />
               <button type="submit" name="action" value="draw" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.labels.draw")}</button></form>

@@ -2097,3 +2097,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 5 Dec 2026: the pilot moves to 15 January 2027
 
 - Founder ruling 5 Dec 2026: the pilot opens on **15 January 2027** (was 14 December 2026). Reason: agencies are taken up by year-end deadlines and the holidays. The status line and the Dashboard notice say so in English and Arabic. Production is still updated only on his word; the pilot's end date and terms remain open.
+
+### 5 Dec 2026: "امآمريكية" still stored; the Meaning tab empty
+
+- The Founder, on UAE pairs → Two scripts: "AMERICAN CARS SPARE PARTS" shown with "السيارات امآمريكية قطعة منفصلة"; he gives "قطع غيار السيارات الأمريكية". Found: the "لأ" → "مآ" fault was fixed for new readings on 1 Dec, but a second reading keeps marks already accepted (0120), so "read all UAE issues again" (awaiting his word since 1 Dec) would not have corrected them. Migration 0162 corrects the stored wording where "امآ" stands for "الأ", keeping the old wording. The word order and "قطعة منفصلة" are not explained by that fault: to be checked against the printed page (asked of him).
+- Meaning tab: no UAE mark has a meaning read yet (the meanings reader has run on the bench only); the tab now says so and where to start a reading.
+

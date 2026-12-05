@@ -855,3 +855,8 @@ export const answerLabel = (s: Session, id: string, answer: string) => act(s, sq
 export const harvestWordEquiv = (s: Session, registry: string) => act(s, sql`SELECT watch.fn_word_equiv_harvest(${registry})`);
 export const decideWordEquiv = (s: Session, registry: string, latin: string, arabic: string, decided: string) =>
   act(s, sql`SELECT watch.fn_word_equiv_decide(${registry}, ${latin}, ${arabic}, ${decided})`);
+
+/** how many of a registry's accepted marks have a meaning read by the AI reader (the Meaning pairs are drawn from them) */
+export const marksWithMeaning = async (registry: string) => Number((await read<{ n: number }>(sql`
+  SELECT count(*)::int AS n FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
+   WHERE g.code = ${registry} AND m.verify_state <> 'ai_extracted' AND m.extraction -> 'meaning' ->> 'en' IS NOT NULL`))[0]?.n ?? 0);

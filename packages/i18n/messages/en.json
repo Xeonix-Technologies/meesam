@@ -3238,7 +3238,8 @@
       "errors": {
         "reuse": "The re-use register does not allow deriving from this registry's publications. Switch it on in the Operations Console first.",
         "generic": "That could not be done. Try again."
-      }
+      },
+      "noMeanings": "No UAE mark has a meaning read yet, so there is nothing to pair. In the Operations Console, Meanings: read the meanings of one recent UAE issue (AI reader, cost shown), then come back and draw."
     }
   },
   "alerts": {

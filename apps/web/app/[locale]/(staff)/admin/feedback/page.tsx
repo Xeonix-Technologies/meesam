@@ -5,7 +5,7 @@ import { PageHead, Panel, Table } from "@/components/ms";
 
 export const dynamic = "force-dynamic";
 
-/** System Admin → Feedback (ruling R11): what signed-in users wrote in the feedback form, newest first. Reading only. */
+/** System Admin → Feedback (ruling R11): what signed-in users wrote in the feedback form and what visitors sent from the Contact form (0163), newest first. Reading only. */
 export default async function AdminFeedback({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -20,7 +20,9 @@ export default async function AdminFeedback({ params }: { params: Promise<{ loca
             {items.map((f) => (
               <tr key={f.id}>
                 <td>{formatDateTime(f.created_at, locale)}{f.page ? <div className="ms-cap" dir="ltr">{f.page}</div> : null}</td>
-                <td>{f.user_name ?? "—"}<div className="ms-cap">{pickText(f.account_name, locale) || "—"}</div></td>
+                {f.kind === "contact"
+                  ? <td><span className="flag flag-amber">{t(`contact.topics.${f.topic ?? "other"}`)}</span><div>{f.contact_name}</div><div className="ms-cap" dir="ltr">{f.contact_email}</div>{f.user_name ? <div className="ms-cap">{f.user_name} · {pickText(f.account_name, locale)}</div> : <div className="ms-cap">{t("admin.feedback.signedOut")}</div>}</td>
+                  : <td>{f.user_name ?? "—"}<div className="ms-cap">{pickText(f.account_name, locale) || "—"}</div></td>}
                 <td dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{f.body}</td>
               </tr>
             ))}

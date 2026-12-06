@@ -2109,3 +2109,10 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 5 Dec 2026: near names, one line per name already counted together
 
 - The Founder saw the same name many times in a group on Figures → names → "Nearly the same name". The tab listed every printed spelling on its own line, even spellings an earlier decision already counts as one (for example the "ذ.م.م" and "ذ م م" forms). A line is now the name as counted: the spelling printed most often, the marks of all its spellings, and "also printed as …" under it; "see its marks" opens all of them. Names that look alike (the same first word once company words are left out) sit next to each other in a group. Decisions work as before: the ticked lines are counted together, an unticked line is kept apart from them (by every spelling it holds). Nothing is merged by itself (rule 13).
+
+### 6 Dec 2026: the public Contact form (Founder ruling, option (a))
+
+- Test 4 of the staging test sheet failed: "Contact" opened an e-mail program (a `mailto:` link), and "Feedback" sent a signed-out visitor to the sign-in page. Ruled 6 Dec 2026: "Contact" opens Meesam's own form.
+- `/contact` (public, both languages): name, e-mail address, topic (a technical problem, a payment, something else; human support covers the first two, rule 11, and the page points to Help), message. Kept in `platform.feedback` as `kind = 'contact'` (migration 0163) and read by staff in System Admin → Feedback, marked with its topic, the visitor's name and address. Against spam: a hidden field (a robot that fills it is told "sent" and nothing is kept) and at most 3 messages an hour per address and 10 per network address.
+- Every footer's "Contact" and the Help page now open it; "Feedback" for a signed-out visitor opens it too. The address info@meesam.ae is no longer written in the pages.
+- `RULING NEEDED:` whether the Privacy Policy needs a line on contact messages (a visitor's name and e-mail address are kept), and how long they are kept; for the lawyer's review of the legal pack.

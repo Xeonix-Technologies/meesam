@@ -130,7 +130,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <Link href={`/${current}/legal/ai-and-watch`}>{t("legal.short.ai-and-watch")}</Link>
           <Link href={`/${current}/help`}>{t("help.title")}</Link>
           <Link href={`/${current}/feedback`}>{t("feedback.title")}</Link>
-          <a href="mailto:info@meesam.ae">{t("footer.contact")}</a>
+          <Link href={`/${current}/contact`}>{t("footer.contact")}</Link>
         </nav>
         <div>{t("home.footer.line")}</div>
         {/* Founder, 26 Nov 2026: every page that can show a trademark says whose the trademarks are. */}

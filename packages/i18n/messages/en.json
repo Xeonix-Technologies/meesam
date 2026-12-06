@@ -1486,12 +1486,13 @@
     },
     "feedback": {
       "title": "Feedback",
-      "sub": "What signed-in users wrote in the feedback form. Reading only.",
+      "sub": "What signed-in users wrote in the feedback form, and what visitors sent from the Contact form. Reading only.",
       "items": "Messages",
       "none": "No feedback yet.",
       "when": "When",
       "who": "From",
-      "text": "Message"
+      "text": "Message",
+      "signedOut": "From the Contact form, signed out"
     },
     "certificates": {
       "title": "Certificates",
@@ -3559,5 +3560,29 @@
     "buttonHint": "every mark published under your office's name, to tick and add together.",
     "remind": "{n} mark(s) published under your office's name are not in Meesam yet.",
     "open": "See them and add them"
+  },
+  "contact": {
+    "title": "Contact",
+    "lead": "Write to Meesam about a technical problem or a payment. For how Meesam works, see",
+    "name": "Your name",
+    "email": "Your e-mail address",
+    "topic": "Topic",
+    "topics": {
+      "technical": "A technical problem",
+      "payment": "A payment",
+      "other": "Something else"
+    },
+    "body": "Your message",
+    "note": "We reply by e-mail. Your name, address and message are kept so that Meesam's staff can answer you.",
+    "send": "Send",
+    "sent": "Thank you. Your message was sent; we reply by e-mail.",
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter a valid e-mail address.",
+      "topic": "Choose a topic.",
+      "length": "Write a message of 5 to 4,000 characters.",
+      "limit": "Too many messages in a short time. Please try again in an hour.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

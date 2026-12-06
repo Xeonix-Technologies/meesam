@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { withAccount, withRole } from "@meesam/db";
+import { withAccount, withRole, type Db } from "@meesam/db";
 import { db } from "./db";
 import type { Session } from "./session";
 
@@ -42,4 +42,17 @@ export async function addFeedback(s: Session, body: string, page: string | null,
     await tx.execute(sql`SELECT platform.fn_feedback_add(${body}, ${page}, ${locale})`);
     return "ok";
   });
+}
+
+/**
+ * The public Contact form (migration 0163; Founder ruling 6 Dec 2026): a visitor's name, e-mail address, topic and
+ * message, read by staff in System Admin → Feedback. Written as the app role, with the session's account where the
+ * visitor is signed in. Spam: a hidden field (checked by the route) and limits per address and per network address.
+ */
+export type ContactTopic = "technical" | "payment" | "other";
+export const CONTACT_TOPICS: ContactTopic[] = ["technical", "payment", "other"];
+export async function addContact(m: { name: string; email: string; topic: ContactTopic; body: string; locale: string }, s: Session | null): Promise<void> {
+  const run = async (tx: Db) => { await tx.execute(sql`SELECT platform.fn_contact_add(${m.name}, ${m.email}, ${m.topic}, ${m.body}, ${m.locale})`); };
+  if (s) await withAccount(db(), { accountId: s.accountId, userId: s.userId }, run);
+  else await withRole(db(), "meesam_app", run);
 }

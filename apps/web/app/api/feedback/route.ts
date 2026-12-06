@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const localeRaw = String(form.get("locale") ?? "");
   const locale = isLocale(localeRaw) ? localeRaw : "en";
   const session = await getSession();
-  if (!session) return go(req, `/${locale}/login`);
+  if (!session) return go(req, `/${locale}/contact`);
   const back = `/${locale}/feedback`;
   const body = String(form.get("body") ?? "").trim();
   if (body.length < 5 || body.length > 4000) return go(req, back, { error: "length" });

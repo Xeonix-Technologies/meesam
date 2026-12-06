@@ -11,7 +11,8 @@ export default async function Feedback({ params, searchParams }: { params: Promi
   const { saved, error, from } = await searchParams;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
-  if (!session) redirect(`/${locale}/login`);
+  // a signed-out visitor writes through the public Contact form instead of meeting a sign-in page (Founder, 6 Dec 2026)
+  if (!session) redirect(`/${locale}/contact`);
   const t = translator(locale);
   return (
     <>

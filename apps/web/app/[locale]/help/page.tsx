@@ -22,7 +22,7 @@ export default async function Help({ params }: { params: Promise<{ locale: strin
           <details key={q} className="help-q"><summary>{t(`help.q.${q}.q`)}</summary><p>{t(`help.q.${q}.a`)}</p></details>
         ))}
       </div>
-      <p>{t("help.more")} <Link href={`/${locale}/pricing`}>{t("pricing.title")}</Link> · <Link href={`/${locale}/feedback`}>{t("feedback.title")}</Link> · <a href="mailto:info@meesam.ae" dir="ltr">info@meesam.ae</a></p>
+      <p>{t("help.more")} <Link href={`/${locale}/pricing`}>{t("pricing.title")}</Link> · <Link href={`/${locale}/feedback`}>{t("feedback.title")}</Link> · <Link href={`/${locale}/contact`}>{t("footer.contact")}</Link></p>
     </AuthShell>
   );
 }

@@ -2128,3 +2128,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 6 Dec 2026: "Clear my test data" is hard to find with thousands of marks
 
 - The Founder could not find how to clear the 5,000 speed-test marks of a staging account. The panel exists (0114) but sits at the foot of Portfolio, under 100 lines and the paging, and only the account's administrator sees it. Where `TEST_DATA_CLEAR=on` and the account holds marks, the top of Portfolio now carries a link to the panel for the administrator, or a line saying that only the administrator can clear, for any other user. Nothing changes on production (the variable is unset there).
+
+### 6 Dec 2026: System Admin counted removed trademarks
+
+- After the Founder cleared two test accounts, System Admin → Accounts still showed 5 and 1 under "Records". The marks were removed (they left every account page; rows and audit history are kept by design), but the staff list counted removed rows too. Migration 0164: the count leaves removed records out.

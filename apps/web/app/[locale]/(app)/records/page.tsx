@@ -133,6 +133,9 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
       {removed ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.remove.done")}</div></div> : null}
       {cleared ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("portfolio.testClear.done")}</div></div> : null}
       {clearError ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`portfolio.testClear.${clearError}`)}</div></div> : null}
+      {/* test environments only: with thousands of marks the panel at the foot of the page is far away, so the top says where it is, or who may use it (Founder, 6 Dec 2026) */}
+      {testClearOn() && out.length > 0 ? <p className="ms-cap no-print">{session.role === "company_admin" || session.role === "agency_admin"
+        ? <a className="ms-link" href="#test-clear">{t("portfolio.testClear.jump")}</a> : t("portfolio.testClear.adminHint")}</p> : null}
 
       {all.length > 0 ? (
         <form method="get" className="ag-filters" action={`/${locale}/records`}>
@@ -189,14 +192,14 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
       ) : null}
       {/* test environments only (TEST_DATA_CLEAR=on; never production): the administrator starts a test from the beginning */}
       {testClearOn() && (session.role === "company_admin" || session.role === "agency_admin") ? (
-        <Panel title={t("portfolio.testClear.title")}>
+        <div id="test-clear"><Panel title={t("portfolio.testClear.title")}>
           <p className="ms-sub">{t("portfolio.testClear.body")}</p>
           <form method="post" action="/api/records/clear-test" className="ms-row no-print">
             <input type="hidden" name="locale" value={locale} />
             <label><input type="checkbox" name="confirm" value="1" required /> {t("portfolio.testClear.tick")}</label>
             <button type="submit" className="ms-btn ms-btn--danger ms-btn--sm">{t("portfolio.testClear.button")}</button>
           </form>
-        </Panel>
+        </Panel></div>
       ) : null}
     </>
   );

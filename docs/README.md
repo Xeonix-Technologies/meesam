@@ -2124,3 +2124,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 6 Dec 2026: account pages on a phone (test 5, found during test 6)
 
 - The Founder's phone showed the menu above Portfolio scrolling sideways, the top bar taking half the screen (name, language and log out stacked), and the empty Portfolio's drop box running past its frame, with "No records yet" said twice. Under 760 pixels: the menu wraps onto lines; the logo sits on one row and the account, language and log out on one compact row under it (a long name is shortened with "…"); the drop box stays inside its frame. The empty Portfolio's text now says to start with one trademark below or load many with Bulk import.
+
+### 6 Dec 2026: "Clear my test data" is hard to find with thousands of marks
+
+- The Founder could not find how to clear the 5,000 speed-test marks of a staging account. The panel exists (0114) but sits at the foot of Portfolio, under 100 lines and the paging, and only the account's administrator sees it. Where `TEST_DATA_CLEAR=on` and the account holds marks, the top of Portfolio now carries a link to the panel for the administrator, or a line saying that only the administrator can clear, for any other user. Nothing changes on production (the variable is unset there).

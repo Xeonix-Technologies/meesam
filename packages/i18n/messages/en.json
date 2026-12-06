@@ -508,7 +508,9 @@
       "button": "Clear my test data",
       "done": "Test data cleared. All trademarks of this account were removed.",
       "clearConfirm": "Nothing was removed: tick the box first.",
-      "clearAdmin": "Nothing was removed: only the account's administrator can clear test data."
+      "clearAdmin": "Nothing was removed: only the account's administrator can clear test data.",
+      "jump": "Staging only: clear all test trademarks of this account (at the foot of this page)",
+      "adminHint": "Staging only: the account's administrator can clear all test trademarks from this page. This login is not the administrator."
     }
   },
   "intake": {

@@ -2120,3 +2120,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 6 Dec 2026: Pricing on a phone (test 5)
 
 - Test 5 failed: on a phone the price table was cut at the right and scrolled sideways. Under 600 pixels wide each row of the table now stacks into a block: the years left first, then each price under its column's name; no sideways scrolling, in English and Arabic. The table on a wider screen is unchanged.
+
+### 6 Dec 2026: account pages on a phone (test 5, found during test 6)
+
+- The Founder's phone showed the menu above Portfolio scrolling sideways, the top bar taking half the screen (name, language and log out stacked), and the empty Portfolio's drop box running past its frame, with "No records yet" said twice. Under 760 pixels: the menu wraps onto lines; the logo sits on one row and the account, language and log out on one compact row under it (a long name is shortened with "…"); the drop box stays inside its frame. The empty Portfolio's text now says to start with one trademark below or load many with Bulk import.

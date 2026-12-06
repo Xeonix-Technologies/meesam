@@ -466,7 +466,7 @@
   },
   "portfolio": {
     "title": "Portfolio",
-    "empty": "No records yet. Add a trademark to start.",
+    "empty": "Start with one trademark below, or load many at once with Bulk import.",
     "self": "Self",
     "cols": {
       "mark": "Mark",

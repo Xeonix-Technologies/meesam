@@ -26,14 +26,15 @@ export default async function Pricing({ params }: { params: Promise<{ locale: st
 
       <h2>{t("pricing.registered.title")}</h2>
       <p>{t("pricing.registered.body", { years: p.baseYears })}</p>
-      <div className="legal-table"><table>
+      {/* on a phone each row stacks into lines, each value under its column's name (test 5, 6 Dec 2026: the table scrolled sideways) */}
+      <div className="legal-table price-table"><table>
         <thead><tr><th scope="col">{t("pricing.cols.years")}</th><th scope="col">{t("pricing.cols.list")}</th>{p.introductoryOpen ? <th scope="col">{t("pricing.cols.intro")}</th> : null}<th scope="col">{t("pricing.cols.vat", { pct: vatPct })}</th></tr></thead>
         <tbody>{p.steps.map((s) => (
           <tr key={s.years}>
-            <td>{s.years === p.floorYears ? t("pricing.yearsOrLess", { n: s.years }) : t("pricing.yearsN", { n: s.years })}</td>
-            <td className="num">{money(s.list)}</td>
-            {p.introductoryOpen ? <td className="num"><strong>{money(s.introductory)}</strong></td> : null}
-            <td className="num">{withVat(p.introductoryOpen ? s.introductory : s.list)}</td>
+            <th scope="row">{s.years === p.floorYears ? t("pricing.yearsOrLess", { n: s.years }) : t("pricing.yearsN", { n: s.years })}</th>
+            <td className="num" data-label={t("pricing.cols.list")}>{money(s.list)}</td>
+            {p.introductoryOpen ? <td className="num" data-label={t("pricing.cols.intro")}><strong>{money(s.introductory)}</strong></td> : null}
+            <td className="num" data-label={t("pricing.cols.vat", { pct: vatPct })}>{withVat(p.introductoryOpen ? s.introductory : s.list)}</td>
           </tr>))}</tbody>
       </table></div>
       <p className="muted small">{t("pricing.vatNote", { pct: vatPct })}</p>

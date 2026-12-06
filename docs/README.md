@@ -2116,3 +2116,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - `/contact` (public, both languages): name, e-mail address, topic (a technical problem, a payment, something else; human support covers the first two, rule 11, and the page points to Help), message. Kept in `platform.feedback` as `kind = 'contact'` (migration 0163) and read by staff in System Admin → Feedback, marked with its topic, the visitor's name and address. Against spam: a hidden field (a robot that fills it is told "sent" and nothing is kept) and at most 3 messages an hour per address and 10 per network address.
 - Every footer's "Contact" and the Help page now open it; "Feedback" for a signed-out visitor opens it too. The address info@meesam.ae is no longer written in the pages.
 - `RULING NEEDED:` whether the Privacy Policy needs a line on contact messages (a visitor's name and e-mail address are kept), and how long they are kept; for the lawyer's review of the legal pack.
+
+### 6 Dec 2026: Pricing on a phone (test 5)
+
+- Test 5 failed: on a phone the price table was cut at the right and scrolled sideways. Under 600 pixels wide each row of the table now stacks into a block: the years left first, then each price under its column's name; no sideways scrolling, in English and Arabic. The table on a wider screen is unchanged.

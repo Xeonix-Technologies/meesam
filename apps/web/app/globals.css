@@ -667,6 +667,15 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
    The menu wraps onto lines in place of scrolling; the logo and the account sit on one row, then the name, language
    and log out on one compact row under it; the empty Portfolio's drop box stays inside its frame. */
 @media (max-width: 760px) {
+  /* the one column may be narrower than its widest line: without this a long account name or the file box
+     made every signed-in page wider than the phone (the Founder's retest of test 5, 7 Dec 2026) */
+  .app.ms-shell { grid-template-columns: minmax(0, 1fr); }
+  .ms-top, .ms-nav, .ms-main.app-main { min-inline-size: 0; max-inline-size: 100%; }
+  .app-account { min-inline-size: 0; }
+  .app-account .ms-acct__txt { flex: 1 1 auto; min-inline-size: 0; }
+  .ms-ph, .ms-ph .ms-row { flex-wrap: wrap; min-inline-size: 0; }
+  .ms-empty, .ms-empty__acts, .file-drop { min-inline-size: 0; max-inline-size: 100%; }
+  .file-drop input[type="file"] { inline-size: 100%; min-inline-size: 0; }
   .ms-nav { flex-wrap: wrap; overflow-x: visible; gap: 4px; padding: 8px; }
   .ms-nav .ms-nav__item { padding: 6px 10px; white-space: nowrap; }
   .ms-top { flex-wrap: wrap; row-gap: 8px; padding: 10px 16px; }

@@ -2132,3 +2132,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 6 Dec 2026: System Admin counted removed trademarks
 
 - After the Founder cleared two test accounts, System Admin → Accounts still showed 5 and 1 under "Records". The marks were removed (they left every account page; rows and audit history are kept by design), but the staff list counted removed rows too. Migration 0164: the count leaves removed records out.
+
+### 7 Dec 2026: signed-in pages wider than the phone (retest of test 5)
+
+- The Founder's retest: Pricing no longer scrolls, but after signing in every page was wider than the phone (Log out and the right edge of each box cut off). Cause: under 760 pixels the page's single grid column could not be narrower than its widest line (a long account name with the user's name under it, or the file box), so the whole page grew. The column may now shrink; the account name is shortened with "…", the head's buttons wrap, and the file box stays inside its frame. Checked at 320, 360 and 412 pixels with a long account name.

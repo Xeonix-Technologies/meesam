@@ -2544,7 +2544,9 @@
           "rule": "Read by rule",
           "same_word": "Read from the same word in the issue",
           "person": "Typed by a person",
-          "none": "Not read yet"
+          "none": "Not read yet",
+          "latin": "Read from the Latin spelling on the same entry",
+          "known": "Read as the same word was read before"
         },
         "said": "The holder said it is not right",
         "openPage": "Open the page as printed"

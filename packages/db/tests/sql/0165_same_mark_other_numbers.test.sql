@@ -64,8 +64,9 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 -- once the account holds the number, it leaves the list
+INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES ('00000000-0000-0000-0000-000000165f02', '00000000-0000-0000-0000-000000165a00', '{"en": "Oro Test"}', 'word');
 INSERT INTO core.record (id, mark_family_id, registry_id, application_no, entry_mode, paid_state, mark_text)
-  SELECT '00000000-0000-0000-0000-000000165e02', '00000000-0000-0000-0000-000000165f01', registry_id, '1650002', 'bulk_import', 'free_loaded', '{"en": "Oro Test"}' FROM _t;
+  SELECT '00000000-0000-0000-0000-000000165e02', '00000000-0000-0000-0000-000000165f02', registry_id, '1650002', 'bulk_import', 'free_loaded', '{"en": "Oro Test"}' FROM _t;
 SET LOCAL ROLE meesam_app;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000165a00', true);
 DO $$ BEGIN ASSERT (SELECT array_agg(application_no) FROM watch.fn_same_mark_others()) = ARRAY['1650006'], 'held already: no longer listed'; END $$;

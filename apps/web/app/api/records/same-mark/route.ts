@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if ("response" in auth) return auth.response;
   const record = String(form.get("record") ?? "");
   const back = `/${locale}/records/same-mark`;
-  const q = /^[0-9a-f-]{36}$/.test(record) ? { record } : {};
+  const q: Record<string, string> = /^[0-9a-f-]{36}$/.test(record) ? { record } : {};
   const action = String(form.get("action") ?? "");
   try {
     if (action.startsWith("not:")) {

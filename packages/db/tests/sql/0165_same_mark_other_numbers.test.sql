@@ -23,6 +23,7 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
 INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES ('00000000-0000-0000-0000-000000165f01', '00000000-0000-0000-0000-000000165a00', '{"en": "Oro Test"}', 'word');
 INSERT INTO core.record (id, mark_family_id, registry_id, application_no, entry_mode, paid_state, mark_text)
   SELECT '00000000-0000-0000-0000-000000165e01', '00000000-0000-0000-0000-000000165f01', registry_id, '1650001', 'bulk_import', 'free_loaded', '{"en": "Oro Test"}' FROM _t;
+SELECT set_config('t165.other', (SELECT id::text FROM watch.published_mark WHERE application_no = '1650004'), false);
 SET LOCAL ROLE meesam_app;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000165a00', true);
 DO $$ DECLARE code text := ''; BEGIN
@@ -30,8 +31,12 @@ DO $$ DECLARE code text := ''; BEGIN
     'only the same applicant and wording, accepted, under another number: ' || COALESCE((SELECT string_agg(application_no, ',') FROM watch.fn_same_mark_others()), 'none');
   ASSERT (SELECT record_id = '00000000-0000-0000-0000-000000165e01' AND classes = ARRAY[29]::smallint[] AND issue_no = 'T165' AND filing_date = DATE '2026-08-10'
             FROM watch.fn_same_mark_others('00000000-0000-0000-0000-000000165e01')), 'with its details, for the one record';
-  BEGIN PERFORM watch.fn_same_mark_dismiss((SELECT id FROM watch.published_mark WHERE application_no = '1650004')); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
+  BEGIN PERFORM watch.fn_same_mark_dismiss(current_setting('t165.other')::uuid); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
   ASSERT code = 'P0002', 'a number that is not on the list cannot be hidden: ' || code;
+  code := '';
+  BEGIN PERFORM watch.fn_same_mark_dismiss(NULL); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
+  ASSERT code = 'P0002', 'no number said: nothing is hidden: ' || code;
+  ASSERT (SELECT count(*) FROM watch.fn_same_mark_others()) = 1, 'and the list is as it was';
 END $$;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000165b00', true);
 DO $$ BEGIN ASSERT (SELECT count(*) FROM watch.fn_same_mark_others()) = 0, 'another account sees none of them'; END $$;

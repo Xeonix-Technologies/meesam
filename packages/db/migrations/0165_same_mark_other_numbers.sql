@@ -85,6 +85,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = watch, registry, core, platf
 DECLARE v_account uuid := platform.current_account_id(); x record;
 BEGIN
   IF v_account IS NULL THEN RAISE EXCEPTION 'no account' USING ERRCODE = '42501'; END IF;
+  IF p_mark_id IS NULL THEN RAISE EXCEPTION 'which number is not said' USING ERRCODE = 'P0002'; END IF;
   SELECT p.registry_id, p.number_key INTO x FROM watch.fn_same_mark_pairs(v_account, NULL, p_mark_id) p LIMIT 1;
   IF NOT FOUND THEN RAISE EXCEPTION 'not on this account''s list' USING ERRCODE = 'P0002'; END IF;
   INSERT INTO watch.same_mark_dismissed (account_id, registry_id, number_key, by_user_id)

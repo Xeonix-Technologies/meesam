@@ -44,7 +44,7 @@ END $$;
 
 CREATE TABLE watch.print_fix (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  mark_id            uuid NOT NULL REFERENCES watch.published_mark(id) ON DELETE CASCADE,
+  mark_id            uuid NOT NULL,                               -- watch.published_mark.id (partitioned: no foreign key); a line whose mark is gone is shown nowhere
   field              text NOT NULL CHECK (field IN ('applicant', 'agent', 'wording')),
   printed            text NOT NULL,                               -- as the registry printed it
   reading            text NOT NULL,                               -- Meesam's reading; may still hold a "?" while it waits
@@ -148,7 +148,7 @@ REVOKE EXECUTE ON FUNCTION watch.fn_print_fix_apply(uuid) FROM PUBLIC;
 -- One mark: its applicant, agent and Arabic wording, each where the print holds a "?" inside an Arabic word.
 CREATE FUNCTION watch.fn_print_fix_mark(p_mark_id uuid) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = watch, registry, core, platform, public, pg_temp AS $$
-DECLARE m watch.published_mark; x record; r record; v_id uuid; n integer := 0;
+DECLARE m watch.published_mark; x record; v_id uuid; v_reading text; v_how text; v_whole boolean; n integer := 0;
 BEGIN
   SELECT * INTO m FROM watch.published_mark WHERE id = p_mark_id;
   IF NOT FOUND THEN RETURN 0; END IF;
@@ -158,9 +158,12 @@ BEGIN
     SELECT p.id INTO v_id FROM watch.print_fix p WHERE p.mark_id = m.id AND p.field = x.field AND p.printed = x.printed
        AND (p.how = 'person' OR EXISTS (SELECT 1 FROM watch.print_fix_answer w WHERE w.fix_id = p.id AND w.answer = 'not_right'));
     IF FOUND THEN PERFORM watch.fn_print_fix_apply(v_id); CONTINUE; END IF;
-    SELECT * INTO r FROM watch.fn_print_read(x.printed, m.issue_id);
+    -- the same print already read by a person (the issue read again gives its marks new ids): that reading is kept
+    SELECT p.reading, 'person', true INTO v_reading, v_how, v_whole FROM watch.print_fix p
+     WHERE p.field = x.field AND p.printed = x.printed AND p.how = 'person' AND p.state = 'accepted' ORDER BY p.decided_at DESC LIMIT 1;
+    IF NOT FOUND THEN SELECT f.reading, f.how, f.whole INTO v_reading, v_how, v_whole FROM watch.fn_print_read(x.printed, m.issue_id) f; END IF;
     INSERT INTO watch.print_fix (mark_id, field, printed, reading, how, state, decided_at)
-    VALUES (m.id, x.field, x.printed, r.reading, r.how, CASE WHEN r.whole THEN 'accepted' ELSE 'waiting' END, CASE WHEN r.whole THEN now() END)
+    VALUES (m.id, x.field, x.printed, v_reading, v_how, CASE WHEN v_whole THEN 'accepted' ELSE 'waiting' END, CASE WHEN v_whole THEN now() END)
     ON CONFLICT (mark_id, field) DO UPDATE SET printed = EXCLUDED.printed, reading = EXCLUDED.reading, how = EXCLUDED.how, state = EXCLUDED.state,
                                                decided_at = EXCLUDED.decided_at, decided_by_user_id = NULL
     RETURNING id INTO v_id;

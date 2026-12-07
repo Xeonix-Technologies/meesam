@@ -34,6 +34,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   const byWords = words.length >= 2 ? await findPublishedWording(words) : [];
   const [issues, tests, runs] = await Promise.all([listIssues(), listReadTests(), listReadRuns()]);
   const misprints = mayFindWords ? await listPrintFixes() : [];
+  const mayOpenPage = lead || myRoles.includes("publication_reviewer");   // as the page route itself
   const asked = (number ?? "").trim().slice(0, 40);
   const found = asked ? await findPublishedNumber(asked) : [];
   const readable = issues.filter((i) => i.readable);
@@ -93,7 +94,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
       {/* a "?" the registry printed inside an Arabic word: the ones Meesam could not read wait for a person (Founder, 7 Dec 2026) */}
       {misprints.length > 0 ? (
         <div id="misprints">
-          <Panel title={t("ops.reading.misprints.title", { n: misprints.filter((x) => x.state === "waiting").length })} sub={t("ops.reading.misprints.sub")}>
+          <Panel title={t("ops.reading.misprints.title", { n: misprints[0]?.waiting ?? 0 })} sub={t("ops.reading.misprints.sub")}>
             <ul className="ms-list">
               {misprints.map((x) => (
                 <li key={x.id}>
@@ -102,7 +103,9 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
                     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                       <div><b>{t(`ops.reading.misprints.state.${x.state}`)}</b> · <span className="num"><bdi dir="ltr">{x.code} {x.application_no ?? "—"}</bdi></span> · {t("news.issue", { no: x.issue_no })}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""} · {t(`ops.reading.misprints.field.${x.field}`)}</div>
                       <div>{t("ops.reading.misprints.printed")}: <bdi>{x.printed}</bdi></div>
-                      <div className="ms-cap">{x.how ? t(`ops.reading.misprints.how.${x.how}`) : t("ops.reading.misprints.how.none")}{x.by_name ? ` · ${x.by_name}` : ""}{x.said !== null ? <> · {t("ops.reading.misprints.said")}{x.said ? <>: <bdi>{x.said}</bdi></> : null}</> : null}</div>
+                      <div className="ms-cap">{x.how ? t(`ops.reading.misprints.how.${x.how}`) : t("ops.reading.misprints.how.none")}{x.by_name ? ` · ${x.by_name}` : ""}{x.said !== null ? <> · {t("ops.reading.misprints.said")}{x.said ? <>: <bdi>{x.said}</bdi></> : null}</> : null}
+                        {/* the page as the registry printed it, to check the word against (Founder, 7 Dec 2026) */}
+                        {mayOpenPage ? <> · <a className="ms-link" href={`/api/ops/page?issue=${x.issue_id}&mark=${x.mark_id}&locale=${locale}#view=FitH`} target="_blank" rel="noopener noreferrer">{t("ops.reading.misprints.openPage")}</a></> : null}</div>
                     </div>
                     <label className="ms-field" style={{ flex: "1 1 260px", minWidth: 0 }}><span className="ms-field__l">{t("ops.reading.misprints.reading")}</span><input className="ms-input" name="reading" defaultValue={x.reading} dir="auto" required maxLength={600} /></label>
                     <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.misprints.save")}</button></div>

@@ -592,6 +592,21 @@ export const findPublishedWording = (words: string) => read<FoundWording>(sql`
       OR (char_length(q.ar) >= 2 AND replace(m.mark_text_norm ->> 'ar', ' ', '') LIKE '%' || replace(q.ar, ' ', '') || '%')
    ORDER BY m.publication_date DESC, m.application_no LIMIT 80`);
 
+/**
+ * A "?" the registry printed inside an Arabic word (Founder rulings 7 Dec 2026; migration 0169): the ones Meesam could
+ * not read by rule or from the same word in the issue wait here for the watch operations lead or a System
+ * Administrator to type the word; the ones read are listed after them and can be corrected. The print is never rewritten.
+ */
+export interface OpsPrintFix { id: string; code: string; issue_no: string; application_no: string | null; page: string | null; field: string; printed: string; reading: string;
+  how: string | null; state: string; said: string | null; by_name: string | null }
+export const listPrintFixes = () => read<OpsPrintFix>(sql`
+  SELECT f.id, g.code::text, i.issue_no::text, m.application_no, m.extraction ->> 'page' AS page, f.field, f.printed, f.reading, f.how, f.state,
+         (SELECT string_agg(COALESCE(a.note, ''), ' · ') FROM watch.print_fix_answer a WHERE a.fix_id = f.id AND a.answer = 'not_right') AS said,
+         (SELECT u.name FROM core.app_user u WHERE u.id = f.decided_by_user_id) AS by_name
+    FROM watch.print_fix f JOIN watch.published_mark m ON m.id = f.mark_id JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
+   ORDER BY (f.state = 'waiting') DESC, f.created_at DESC LIMIT 60`);
+export const setPrintFix = (s: Session, id: string, reading: string) => act(s, sql`SELECT watch.fn_print_fix_set(${id}::uuid, ${reading})`);
+
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----
 
 export interface OpsPictureIssue { issue_id: string; code: string; stream: string; issue_no: string; published_on: string | null; total: number; pictures: number; siglip: number; dino: number }

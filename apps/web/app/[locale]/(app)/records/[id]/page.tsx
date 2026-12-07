@@ -18,6 +18,7 @@ import { timerLabel } from "@/lib/timers";
 import { getRecord } from "@/lib/records";
 import { otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { countSameMarks } from "@/lib/sameMark";
+import { listPrintFixes } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
@@ -63,6 +64,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const news = tab === "watch" ? await recordNews(session, id) : [];
   // the other numbers the registry printed for this same mark and applicant, not in the account yet (migration 0165)
   const sameMarks = tab === "mark" || tab === "overview" ? await countSameMarks(session, id) : 0;
+  // a "?" the registry printed inside an Arabic word: Meesam's reading, for the holder to approve (Founder, 7 Dec 2026)
+  const printFixes = tab === "mark" || tab === "overview" ? (await listPrintFixes(session, id)).filter((f) => f.answer === null) : [];
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -201,7 +204,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
 
       {created ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.created")}</div></div> : null}
       {saved === "fromCertificate" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.activation.filledFromCertificate")}</div></div> : null}
-      {saved === "passRedeemed" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("pass.done", { agency: managedBy })}</div></div> : saved && saved !== "fromCertificate" && !saved.startsWith("pass") && !saved.startsWith("instr") && saved !== "message" && saved !== "docRemoved" && !saved.startsWith("timer") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("common.saved")}</div></div> : null}
+      {saved === "passRedeemed" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("pass.done", { agency: managedBy })}</div></div> : saved && saved !== "fromCertificate" && !saved.startsWith("misprint") && !saved.startsWith("pass") && !saved.startsWith("instr") && saved !== "message" && saved !== "docRemoved" && !saved.startsWith("timer") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("common.saved")}</div></div> : null}
+      {saved?.startsWith("misprint") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`misprint.saved.${saved === "misprintRight" ? "right" : "notRight"}`)}</div></div> : null}
       {error && !error.startsWith("instr") ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`record.errors.${error}`)}</div></div> : null}
       {/* the image is the registry's own print, taken with the user's approval: it serves activation, and the holder is asked each time for a better one for the watch (Founder ruling 30 Nov 2026) */}
       {r.can_edit && r.mark_image_doc_id && r.documents.find((x) => x.id === r.mark_image_doc_id)?.source === "registry_bulletin" ? <div className="ms-note ms-note--info"><div><div className="ms-note__t">{t("record.bulletinImageTitle")}</div><div>{t("record.bulletinImageBody")} <Link href={href("mark")} className="ms-link">{t("record.tabs.mark")}</Link></div></div></div> : null}
@@ -514,6 +518,22 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         );
       })() : null}
 
+      {printFixes.map((f) => (
+        <div key={f.fix_id} className="ms-note ms-note--warn no-print" role="status"><div>
+          <div className="ms-note__t">{t(`misprint.title.${f.field}`, { issue: f.issue_no, date: fmt(f.publication_date) })}</div>
+          <div>{t("misprint.printed")}: <bdi>{f.printed}</bdi></div>
+          <div>{t("misprint.reading")}: <b><bdi>{f.reading}</bdi></b></div>
+          <div className="ms-cap">{t("misprint.kept")}</div>
+          {session.role !== "viewer" ? (
+            <form method="post" action="/api/records/misprint" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap", marginBlockStart: 8 }}>
+              <input type="hidden" name="locale" value={locale} /><input type="hidden" name="record" value={id} /><input type="hidden" name="fix" value={f.fix_id} />
+              <div><button type="submit" name="answer" value="right" className="ms-btn ms-btn--sm">{t("misprint.right")}</button></div>
+              <label className="ms-field"><span className="ms-field__l">{t("misprint.should")}</span><input className="ms-input" name="note" dir="auto" maxLength={600} /></label>
+              <div><button type="submit" name="answer" value="not_right" className="ms-btn ms-btn--sm ms-btn--quiet">{t("misprint.notRight")}</button></div>
+            </form>
+          ) : null}
+        </div></div>
+      ))}
       {sameMarks > 0 && (tab === "mark" || tab === "overview") ? (
         <div className="ms-note ms-note--info no-print" role="status"><div>
           <div className="ms-note__t">{t("sameMark.onRecord", { n: sameMarks })}</div>

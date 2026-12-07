@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { findPublishedNumber, findPublishedWording, listIssues, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
+import { findPublishedNumber, findPublishedWording, listIssues, listPrintFixes, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
 import { MarksTable } from "./marks";
 import { RunCard } from "./run-card";
 
@@ -33,6 +33,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   const words = mayFindWords ? (mark ?? "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
   const byWords = words.length >= 2 ? await findPublishedWording(words) : [];
   const [issues, tests, runs] = await Promise.all([listIssues(), listReadTests(), listReadRuns()]);
+  const misprints = mayFindWords ? await listPrintFixes() : [];
   const asked = (number ?? "").trim().slice(0, 40);
   const found = asked ? await findPublishedNumber(asked) : [];
   const readable = issues.filter((i) => i.readable);
@@ -88,6 +89,29 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
             </>
           ) : null}
         </Panel>
+      ) : null}
+      {/* a "?" the registry printed inside an Arabic word: the ones Meesam could not read wait for a person (Founder, 7 Dec 2026) */}
+      {misprints.length > 0 ? (
+        <div id="misprints">
+          <Panel title={t("ops.reading.misprints.title", { n: misprints.filter((x) => x.state === "waiting").length })} sub={t("ops.reading.misprints.sub")}>
+            <ul className="ms-list">
+              {misprints.map((x) => (
+                <li key={x.id}>
+                  <form method="post" action="/api/ops/misprints" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+                    <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={x.id} />
+                    <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                      <div><b>{t(`ops.reading.misprints.state.${x.state}`)}</b> · <span className="num"><bdi dir="ltr">{x.code} {x.application_no ?? "—"}</bdi></span> · {t("news.issue", { no: x.issue_no })}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""} · {t(`ops.reading.misprints.field.${x.field}`)}</div>
+                      <div>{t("ops.reading.misprints.printed")}: <bdi>{x.printed}</bdi></div>
+                      <div className="ms-cap">{x.how ? t(`ops.reading.misprints.how.${x.how}`) : t("ops.reading.misprints.how.none")}{x.by_name ? ` · ${x.by_name}` : ""}{x.said !== null ? <> · {t("ops.reading.misprints.said")}{x.said ? <>: <bdi>{x.said}</bdi></> : null}</> : null}</div>
+                    </div>
+                    <label className="ms-field" style={{ flex: "1 1 260px", minWidth: 0 }}><span className="ms-field__l">{t("ops.reading.misprints.reading")}</span><input className="ms-input" name="reading" defaultValue={x.reading} dir="auto" required maxLength={600} /></label>
+                    <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.misprints.save")}</button></div>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
       ) : null}
       {lead ? (
         <Panel title={t("ops.reading.whole.ask")}>

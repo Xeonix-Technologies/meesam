@@ -17,6 +17,7 @@ import { appUrl } from "@/lib/mail";
 import { timerLabel } from "@/lib/timers";
 import { getRecord } from "@/lib/records";
 import { otherMatches, recordNews, recordWatch } from "@/lib/alerts";
+import { countSameMarks } from "@/lib/sameMark";
 import { publishedPictureKey } from "@/lib/intake";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
@@ -60,6 +61,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const watch = tab === "watch" ? await recordWatch(session, id) : null;
   const others = tab === "watch" ? await otherMatches(session, id) : [];
   const news = tab === "watch" ? await recordNews(session, id) : [];
+  // the other numbers the registry printed for this same mark and applicant, not in the account yet (migration 0165)
+  const sameMarks = tab === "mark" || tab === "overview" ? await countSameMarks(session, id) : 0;
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -511,6 +514,12 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         );
       })() : null}
 
+      {sameMarks > 0 && (tab === "mark" || tab === "overview") ? (
+        <div className="ms-note ms-note--info no-print" role="status"><div>
+          <div className="ms-note__t">{t("sameMark.onRecord", { n: sameMarks })}</div>
+          <div><Link href={`/${locale}/records/same-mark?record=${id}`} className="ms-link">{t("sameMark.open")}</Link></div>
+        </div></div>
+      ) : null}
       {tab === "mark" ? (
         <>
           <div className="ms-grid2">

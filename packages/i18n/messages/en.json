@@ -3527,7 +3527,8 @@
       "cancellation": "Cancellation",
       "licence_cancellation": "Cancellation of a licence",
       "accepted": "Your application published for opposition",
-      "madrid": "Your international registration published for opposition"
+      "madrid": "Your international registration published for opposition",
+      "same_mark": "Another application of this mark published (not in your account yet)"
     },
     "fields": {
       "change": "Details",
@@ -3586,5 +3587,24 @@
       "limit": "Too many messages in a short time. Please try again in an hour.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "sameMark": {
+    "title": "Other applications of your marks",
+    "sub": "Other numbers a registry published for a mark you hold, with the same applicant and the same wording, that are not in your Meesam account yet. Each number is its own trademark. Tick the ones to add; they are loaded like a bulk import and wait for activation.",
+    "count": "{n} application(s) not in your account yet",
+    "how": "Each line is one application as the registry printed it. If one is not yours, press “Not mine” and it will not be shown again.",
+    "addChosen": "Add the ticked ones",
+    "notMine": "Not mine",
+    "hidden": "Hidden. It will not be shown again.",
+    "showAll": "Show those of all my trademarks",
+    "none": "Nothing to add",
+    "noneBody": "Meesam found no other application with the same applicant and wording in the bulletins it holds.",
+    "errors": {
+      "none": "Tick at least one application first.",
+      "generic": "That could not be done. Please try again."
+    },
+    "remind": "The registry published {n} other application(s) of marks you hold that are not in Meesam yet.",
+    "onRecord": "The registry also published this mark under {n} other number(s) that are not in your account.",
+    "open": "See them and add them"
   }
 }

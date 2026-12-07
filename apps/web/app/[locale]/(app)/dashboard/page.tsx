@@ -12,6 +12,7 @@ import { FileDrop } from "@/components/FileDrop";
 
 import { filingRequestOn } from "@/lib/filing";
 import { countAgentMarks } from "@/lib/agentMarks";
+import { countSameMarks } from "@/lib/sameMark";
 export const dynamic = "force-dynamic";
 
 const STAGES = [
@@ -40,6 +41,8 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   const total = Object.values(data.stageCounts).reduce((a, b) => a + b, 0);
   // an agency is reminded of its own marks in the bulletins that are not in its account yet (Founder, 30 Nov 2026)
   const inBulletins = isAgency && session.role !== "viewer" ? await countAgentMarks(session) : 0;
+  // owners and agencies are told of the other numbers the registry printed for a mark they hold (Founder rulings 7 Dec 2026)
+  const sameMarks = session.verificationStatus === "verified" ? await countSameMarks(session) : 0;
   const acc = pickText(session.accountName, locale) || session.userName;
   const actions = (
     <>
@@ -73,6 +76,12 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
         <div className="ms-note ms-note--info" role="status"><div>
           <div className="ms-note__t">{t("agentMarks.remind", { n: inBulletins })}</div>
           <div><Link href={`/${locale}/records/bulletins`} className="ms-link">{t("agentMarks.open")}</Link></div>
+        </div></div>
+      ) : null}
+      {sameMarks > 0 ? (
+        <div className="ms-note ms-note--info" role="status"><div>
+          <div className="ms-note__t">{t("sameMark.remind", { n: sameMarks })}</div>
+          <div><Link href={`/${locale}/records/same-mark`} className="ms-link">{t("sameMark.open")}</Link></div>
         </div></div>
       ) : null}
       {error === "readOnly" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("dashboard.errors.readOnly")}</div></div> : null}

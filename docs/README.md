@@ -2161,3 +2161,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 7 Dec 2026: "Back" on staff pages
 
 - The Founder noted the Operations Console has no back button of its own. Every page of the Operations Console and of System Admin now starts with "← Back", which goes to the page the person came from (the browser's own history), and is not shown when there is none.
+
+### 7 Dec 2026: UAE issue 355 was read with "?" in place of "لا"
+
+- The staff's wording search showed the applicant of 493611 (issue 355) stored as "واحات ل?ستثمار ش.ذ.م.م". The file of issue 355 gives no letters for its lam-alef shape and the reading by rules kept a "?". Migration 0168 makes the comparison of applicants read such a "?" as "لا", so the owner's "other applications" list now offers the number. **Not corrected:** the reading itself. Every Arabic text of issue 355 that holds "لا", "لأ", "لإ" or "لآ" (wordings, names, goods) is probably stored with "?", which also weakens the watch's Arabic comparison for that issue. To do, with the file of issue 355: make `arabic-order.ts` give the letters for this shape, then correct the stored texts of the issue (a second reading keeps accepted marks, 0120, so a correction like 0162 is needed). For the Watch chat as well.

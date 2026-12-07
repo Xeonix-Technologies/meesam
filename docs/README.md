@@ -2151,3 +2151,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 7 Dec 2026: staff find a published mark by its wording
 
 - The Founder asked how to search the bulletins by mark, not number. For accounts there is no such search and there will be none (rule 13). For staff, Operations Console → Reading now has "Find a mark by its wording" beside "Find a number": every published mark whose wording holds the words, in every issue read, verified or waiting, with its number, classes, applicant as printed and issue (80 at most, newest first). Shown to the watch operations lead and System Administrators only. `RULING NEEDED:` whether a publication reviewer should have it too (built: no).
+
+### 7 Dec 2026: "Oro - Selekt" is "Oro Selekt"
+
+- The Founder found why his mark of issue 355 (493611, class 32) was not found: the UAE printed it "Oro - Selekt". The normalised wording kept three spaces where the hyphen stood. Migration 0167: the normalisers join runs of spaces; stored published marks are corrected in place (no re-comparison, so no alert is raised or changed); the other applications of the same mark and the staff's wording search compare letters and digits whatever the spaces.
+- For the Watch chat: before this, a published "A - B" compared with a watched "A B" as wordings with different spacing (trigram likeness under 100%); from now on they are identical. Alerts already raised are not rescored. The test bench figures may move slightly for pairs with signs between words.
+- The same notice shows the applicant as "واحات ل?ستثمار" in the PDF's own text (the lam-alef ligature). Whether the stored applicant of 493611 reads "للاستثمار" is to be seen in the staff search; if not, the applicant will not match and needs its own correction.

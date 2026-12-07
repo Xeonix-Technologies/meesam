@@ -579,7 +579,7 @@ export const findPublishedNumber = (no: string) => read<FoundNumber>(sql`
 /**
  * Staff only: the published marks whose wording holds these words, whatever the issue (Founder, 7 Dec 2026: "since we
  * have all marks of the bulletins, how can I search by mark, not number?"). For the watch operations lead and System
- * Administrators, to see how and where a mark was printed. Never offered to an account, never public (rule 13).
+ * Administrators, to see how and where a mark was printed; spaces and signs between the letters do not matter ("Oro - Selekt"). Never offered to an account, never public (rule 13).
  */
 export interface FoundWording { code: string; issue_no: string; published_on: string; application_no: string | null; mark_en: string | null; mark_ar: string | null; classes: number[] | null;
   applicant: string | null; state: string; page: string | null }
@@ -588,8 +588,8 @@ export const findPublishedWording = (words: string) => read<FoundWording>(sql`
   SELECT g.code::text, i.issue_no::text, m.publication_date::text AS published_on, m.application_no, NULLIF(btrim(m.mark_text ->> 'en'), '') AS mark_en, NULLIF(btrim(m.mark_text ->> 'ar'), '') AS mark_ar,
          m.classes::int[] AS classes, m.applicant_name AS applicant, m.verify_state::text AS state, m.extraction ->> 'page' AS page
     FROM q, watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
-   WHERE (char_length(q.en) >= 2 AND (m.mark_text_norm ->> 'en') LIKE '%' || replace(replace(q.en, '%', ''), '_', '') || '%')
-      OR (char_length(q.ar) >= 2 AND (m.mark_text_norm ->> 'ar') LIKE '%' || replace(replace(q.ar, '%', ''), '_', '') || '%')
+   WHERE (char_length(q.en) >= 2 AND replace(m.mark_text_norm ->> 'en', ' ', '') LIKE '%' || replace(q.en, ' ', '') || '%')
+      OR (char_length(q.ar) >= 2 AND replace(m.mark_text_norm ->> 'ar', ' ', '') LIKE '%' || replace(q.ar, ' ', '') || '%')
    ORDER BY m.publication_date DESC, m.application_no LIMIT 80`);
 
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----

@@ -2147,3 +2147,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 ### 7 Dec 2026: other applications of the same mark, fewer missed
 
 - On staging Oro Selekt showed one other number, while the Founder knows of more (several registered, one in the latest bulletin). Migration 0166 loosens what the registry's own print varies: dots, spaces, punctuation and Arabic letter forms in the applicant's name, and a wording printed in one script only. Different company words remain a different name. Still open: which of the missing ones are in a bulletin Meesam holds as accepted marks; a registered mark whose publication is in an issue not loaded, or printed only in a registration notice, is not found by this.
+
+### 7 Dec 2026: staff find a published mark by its wording
+
+- The Founder asked how to search the bulletins by mark, not number. For accounts there is no such search and there will be none (rule 13). For staff, Operations Console → Reading now has "Find a mark by its wording" beside "Find a number": every published mark whose wording holds the words, in every issue read, verified or waiting, with its number, classes, applicant as printed and issue (80 at most, newest first). Shown to the watch operations lead and System Administrators only. `RULING NEEDED:` whether a publication reviewer should have it too (built: no).

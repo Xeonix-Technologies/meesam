@@ -576,6 +576,22 @@ export const findPublishedNumber = (no: string) => read<FoundNumber>(sql`
    WHERE core.fn_number_key(${no}) IS NOT NULL AND core.fn_number_key(t.application_no) = core.fn_number_key(${no})
    ORDER BY published_on DESC LIMIT 40`);
 
+/**
+ * Staff only: the published marks whose wording holds these words, whatever the issue (Founder, 7 Dec 2026: "since we
+ * have all marks of the bulletins, how can I search by mark, not number?"). For the watch operations lead and System
+ * Administrators, to see how and where a mark was printed. Never offered to an account, never public (rule 13).
+ */
+export interface FoundWording { code: string; issue_no: string; published_on: string; application_no: string | null; mark_en: string | null; mark_ar: string | null; classes: number[] | null;
+  applicant: string | null; state: string; page: string | null }
+export const findPublishedWording = (words: string) => read<FoundWording>(sql`
+  WITH q AS (SELECT NULLIF(watch.fn_normalise_latin(${words}), '') AS en, NULLIF(watch.fn_normalise_arabic(${words}), '') AS ar)
+  SELECT g.code::text, i.issue_no::text, m.publication_date::text AS published_on, m.application_no, NULLIF(btrim(m.mark_text ->> 'en'), '') AS mark_en, NULLIF(btrim(m.mark_text ->> 'ar'), '') AS mark_ar,
+         m.classes::int[] AS classes, m.applicant_name AS applicant, m.verify_state::text AS state, m.extraction ->> 'page' AS page
+    FROM q, watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
+   WHERE (char_length(q.en) >= 2 AND (m.mark_text_norm ->> 'en') LIKE '%' || replace(replace(q.en, '%', ''), '_', '') || '%')
+      OR (char_length(q.ar) >= 2 AND (m.mark_text_norm ->> 'ar') LIKE '%' || replace(replace(q.ar, '%', ''), '_', '') || '%')
+   ORDER BY m.publication_date DESC, m.application_no LIMIT 80`);
+
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----
 
 export interface OpsPictureIssue { issue_id: string; code: string; stream: string; issue_no: string; published_on: string | null; total: number; pictures: number; siglip: number; dino: number }

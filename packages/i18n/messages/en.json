@@ -2514,6 +2514,14 @@
         "asMark": "read as a mark",
         "asNotice": "read as a notice",
         "picture": "picture kept"
+      },
+      "findWords": {
+        "title": "Find a mark by its wording",
+        "sub": "Every published mark whose wording holds these words, in every issue Meesam has read, verified or waiting: its number, classes, applicant as printed and issue. For the watch operations lead and System Administrators only; accounts have no such search.",
+        "words": "Words of the mark, in English or Arabic",
+        "none": "No published mark Meesam has read holds “{words}”. Its issue may not be loaded, or the wording was read differently.",
+        "count": "{n} mark(s) found, newest first.",
+        "first": "The first {n} found, newest first. Add a word to narrow it."
       }
     },
     "verify": {

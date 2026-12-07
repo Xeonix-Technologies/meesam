@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { findPublishedNumber, listIssues, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
+import { findPublishedNumber, findPublishedWording, listIssues, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
 import { MarksTable } from "./marks";
 import { RunCard } from "./run-card";
 
@@ -20,13 +20,18 @@ const issueLabel = (i: { code: string; stream: string; issue_no: string; publish
  * stored issue are sent to the AI reader and what it read is shown here. Nothing is loaded among the published
  * marks and nothing reaches an account; the page exists to judge the reader before the reading stage is built.
  */
-export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string }> }) {
+export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string }> }) {
   const { locale } = await params;
-  const { saved, error, number } = await searchParams;
+  const { saved, error, number, mark } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession();
-  const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
+  const myRoles = session ? await staffRoles(session) : [];
+  const lead = myRoles.includes("watch_lead");
+  // finding by wording is for the watch operations lead and System Administrators (Founder, 7 Dec 2026); never for an account
+  const mayFindWords = lead || myRoles.includes("system_admin");
+  const words = mayFindWords ? (mark ?? "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
+  const byWords = words.length >= 2 ? await findPublishedWording(words) : [];
   const [issues, tests, runs] = await Promise.all([listIssues(), listReadTests(), listReadRuns()]);
   const asked = (number ?? "").trim().slice(0, 40);
   const found = asked ? await findPublishedNumber(asked) : [];
@@ -60,6 +65,30 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
           </ul>
         ) : null}
       </Panel>
+      {mayFindWords ? (
+        <Panel title={t("ops.reading.findWords.title")} sub={t("ops.reading.findWords.sub")}>
+          <form method="get" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+            <label className="ms-field"><span className="ms-field__l">{t("ops.reading.findWords.words")}</span><input className="ms-input" name="mark" defaultValue={words} dir="auto" required minLength={2} maxLength={80} /></label>
+            <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.find.go")}</button></div>
+          </form>
+          {words.length >= 2 && byWords.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.findWords.none", { words })}</p> : null}
+          {byWords.length > 0 ? (
+            <>
+              <p className="ms-cap" role="status">{t(byWords.length >= 80 ? "ops.reading.findWords.first" : "ops.reading.findWords.count", { n: byWords.length })}</p>
+              <ul className="ms-list">
+                {byWords.map((x, k) => (
+                  <li key={k}>
+                    <b><bdi>{[x.mark_en, x.mark_ar].filter(Boolean).join(" · ") || "—"}</bdi></b> · <span className="num"><bdi dir="ltr">{x.code} {x.application_no ?? "—"}</bdi></span>
+                    {x.classes?.length ? <> · {t("news.fields.classes")}: <span className="num">{x.classes.join(", ")}</span></> : null}
+                    {x.applicant ? <> · <bdi>{x.applicant}</bdi></> : null}
+                    {" · "}{t("news.issue", { no: x.issue_no })} · {formatDate(x.published_on, locale)}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""} · <b>{t(`ops.reading.verify.${x.state}`)}</b>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </Panel>
+      ) : null}
       {lead ? (
         <Panel title={t("ops.reading.whole.ask")}>
           {readable.length === 0 ? <p className="ms-sub">{t("ops.reading.whole.noIssues")}</p> : (

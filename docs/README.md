@@ -2157,3 +2157,7 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - The Founder found why his mark of issue 355 (493611, class 32) was not found: the UAE printed it "Oro - Selekt". The normalised wording kept three spaces where the hyphen stood. Migration 0167: the normalisers join runs of spaces; stored published marks are corrected in place (no re-comparison, so no alert is raised or changed); the other applications of the same mark and the staff's wording search compare letters and digits whatever the spaces.
 - For the Watch chat: before this, a published "A - B" compared with a watched "A B" as wordings with different spacing (trigram likeness under 100%); from now on they are identical. Alerts already raised are not rescored. The test bench figures may move slightly for pairs with signs between words.
 - The same notice shows the applicant as "واحات ل?ستثمار" in the PDF's own text (the lam-alef ligature). Whether the stored applicant of 493611 reads "للاستثمار" is to be seen in the staff search; if not, the applicant will not match and needs its own correction.
+
+### 7 Dec 2026: "Back" on staff pages
+
+- The Founder noted the Operations Console has no back button of its own. Every page of the Operations Console and of System Admin now starts with "← Back", which goes to the page the person came from (the browser's own history), and is not shown when there is none.

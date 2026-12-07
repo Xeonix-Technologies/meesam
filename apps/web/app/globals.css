@@ -691,3 +691,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 }
 .ms-empty__acts:has(.quick-add) { align-self: stretch; }
 .quick-add { min-inline-size: 0; }
+
+/* "Back" at the top of a staff page: a plain link-like button; its arrow turns with the reading direction */
+.back-btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+[dir="rtl"] .back-btn__arrow { display: inline-block; transform: scaleX(-1); }

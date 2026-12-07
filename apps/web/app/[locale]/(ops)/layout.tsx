@@ -6,6 +6,7 @@ import { isLocale, translator, type Locale } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { NavLink } from "@/components/NavLink";
+import { BackButton } from "@/components/BackButton";
 import { Logo } from "@/components/Logo";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export default async function OpsLayout({ children, params }: { children: ReactN
       </nav>
       {/* the words of the page shown when a console page fails in the browser (ops/error.tsx reads them here) */}
       <span id="ops-error-words" hidden data-title={t("ops.failed.title")} data-body={t("ops.failed.body")} data-again={t("ops.failed.again")} />
-      <main className="ms-main app-main">{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
+      <main className="ms-main app-main"><BackButton label={t("common.back")} />{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
     </div>
   );
 }

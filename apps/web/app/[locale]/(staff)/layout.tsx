@@ -6,6 +6,7 @@ import { isLocale, translator, type Locale } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { NavLink } from "@/components/NavLink";
+import { BackButton } from "@/components/BackButton";
 import { Logo } from "@/components/Logo";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +49,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
         {roles.includes("watch_lead") || roles.includes("publication_reviewer") ? <Link href={`/${locale}/ops`} className="ms-nav__item nav-sub--more">{t("ops.title")}</Link> : null}
         {session.isStaff ? null : <Link href={`/${locale}/dashboard`} className="ms-nav__item nav-sub--more">{t("admin.nav.back")}</Link>}
       </nav>
-      <main className="ms-main app-main">{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
+      <main className="ms-main app-main"><BackButton label={t("common.back")} />{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
     </div>
   );
 }

@@ -12,8 +12,8 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = watch, public, pg_tem
 DECLARE v text := p_goods; d record; core text;
 BEGIN
   IF p_goods IS NULL OR NOT watch.fn_print_damaged(p_goods) THEN RETURN p_goods; END IF;
-  FOR d IN SELECT DISTINCT y.w FROM (SELECT (regexp_matches(p_goods, '([ء-يٱ-ۓ?�]*[?�][ء-يٱ-ۓ?�]*)', 'g'))[1] AS w) y
-            WHERE y.w ~ '^[?�]|[?�]$' ORDER BY char_length(y.w) DESC, y.w LOOP
+  FOR d IN SELECT z.w FROM (SELECT DISTINCT y.w FROM (SELECT (regexp_matches(p_goods, '([ء-يٱ-ۓ?�]*[?�][ء-يٱ-ۓ?�]*)', 'g'))[1] AS w) y
+                             WHERE y.w ~ '^[?�]|[?�]$') z ORDER BY char_length(z.w) DESC, z.w LOOP
     core := btrim(d.w, '?�');
     CONTINUE WHEN core ~ '[?�]' OR char_length(core) < 3 OR NOT EXISTS (SELECT 1 FROM watch.print_vocab k WHERE k.word = core);
     v := replace(v, d.w, CASE WHEN d.w ~ '^[?�]' THEN '،' ELSE '' END || core || CASE WHEN d.w ~ '[?�]$' THEN '،' ELSE '' END);

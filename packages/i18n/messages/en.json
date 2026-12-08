@@ -2527,7 +2527,7 @@
       },
       "misprints": {
         "title": "Words printed with a “?” ({n} waiting)",
-        "sub": "Where a registry printed “?” in place of a letter inside an Arabic word, Meesam reads it by rule (the hamza of an alef) or from the same word elsewhere in the same issue. What it cannot read waits here: type the whole text as it should read and save. The print is never changed; the holder of the number is asked to approve the reading.",
+        "sub": "Where a registry printed “?” in place of a letter inside an Arabic word, Meesam reads it by rule (a hamza), as the word was read before, from the Latin spelling on the same entry, or from the same word printed whole in the same issue or another bulletin. What it cannot read waits here: type the whole text as it should read and save. The print is never changed; the holder of the number is asked to approve the reading.",
         "state": {
           "waiting": "Waiting",
           "accepted": "Read"

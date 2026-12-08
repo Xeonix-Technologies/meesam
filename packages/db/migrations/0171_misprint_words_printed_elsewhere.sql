@@ -8,6 +8,8 @@
 --   * a damaged word is read as the printed word it becomes when each "?" is one of the signs known to be lost
 --     (watch.fn_print_lost_signs), when one word fits, or one clearly leads (four fifths, and three times the next);
 --   * "ذ?م?م": single letters with the stops lost between them get their stops back;
+--   * a word of two or three signs is no longer read from the same word in the issue (0169 allowed it: "?ي" took
+--     whichever short word the issue printed most);
 --   * a word a person typed is remembered whatever its length ("?ي" typed once as "ڤي" then reads every "سي ?ي").
 -- Tried after the rule, a word already read, the Latin spelling and the same word in the issue. The print is never
 -- rewritten and the holder of the number is still asked (0169).
@@ -73,6 +75,8 @@ BEGIN
       INSERT INTO watch.print_word (damaged, reading, how) VALUES (w, v, 'latin') ON CONFLICT (damaged) DO NOTHING;
       CONTINUE;
     END IF;
+    -- a word of two or three signs is not read from other words: "?ي" would become whichever short word the issue prints most
+    CONTINUE WHEN char_length(w) < 4;
     v_total := 0; v_first := NULL; v_c1 := NULL; v_c2 := NULL;
     FOR c IN
       WITH texts AS (
@@ -90,7 +94,7 @@ BEGIN
       reading := replace(reading, w, v_first); v_word := true; CONTINUE;
     END IF;
     -- wider (0171): the signs a registry is known to lose, tried in the "?", against the words it printed whole in any bulletin
-    CONTINUE WHEN char_length(w) < 4 OR char_length(w) - char_length(translate(w, '?�', '')) > 3;
+    CONTINUE WHEN char_length(w) - char_length(translate(w, '?�', '')) > 3;
     v_total := 0; v_first := NULL; v_c1 := NULL; v_c2 := NULL; v_kinds := 0;
     FOR c IN
       SELECT k.word, k.n FROM watch.print_vocab k
@@ -145,7 +149,8 @@ END $$;
 
 -- what waits today is read again
 DO $$ DECLARE x record; BEGIN
-  FOR x IN SELECT DISTINCT p.mark_id FROM watch.print_fix p WHERE p.state = 'waiting' LOOP PERFORM watch.fn_print_fix_mark(x.mark_id); END LOOP;
+  -- and what was read from the same word in the issue, for the short words that step no longer reads
+  FOR x IN SELECT DISTINCT p.mark_id FROM watch.print_fix p WHERE p.state = 'waiting' OR p.how = 'same_word' LOOP PERFORM watch.fn_print_fix_mark(x.mark_id); END LOOP;
 END $$;
 
 COMMIT;

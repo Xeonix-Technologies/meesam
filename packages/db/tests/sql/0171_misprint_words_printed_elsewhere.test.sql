@@ -11,7 +11,7 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
   SELECT registry_id, current_date - 40, issue_id, x.no, '{"en": "Whole"}', ARRAY[35]::smallint[], x.applicant, x.agent, 'waived'
     FROM _t, (VALUES ('1710001', 'زدقزق بلاتفورمزق', 'مكتب زدق للاستشاراتزق القانونيةزق'),
                      ('1710002', 'كهربائياتزق الخليج', 'مكتب آخر للاستشاراتزق القانونيةزق'),
-                     ('1710003', 'بيتزقق', 'بنتزقق')) x(no, applicant, agent) WHERE issue_no = 'T171A';
+                     ('1710003', 'بيتزقق', 'بكتزقق')) x(no, applicant, agent) WHERE issue_no = 'T171A';
 DO $$ BEGIN
   ASSERT (SELECT n FROM watch.print_vocab WHERE word = 'القانونيةزق') = 2, 'the words printed whole are counted';
 END $$;

@@ -94,7 +94,8 @@ BEGIN
     v_total := 0; v_first := NULL; v_c1 := NULL; v_c2 := NULL; v_kinds := 0;
     FOR c IN
       SELECT k.word, k.n FROM watch.print_vocab k
-       WHERE k.word ~ ('^' || regexp_replace(regexp_replace(w, 'ي[?�]', '(?:ئ|ي@)', 'g'), '[?�@]', '(?:' || watch.fn_print_lost_signs() || ')', 'g') || '$')
+       WHERE k.word ~ ('^' || replace(replace(regexp_replace(regexp_replace(w, 'ي[?�]', 'A', 'g'), '[?�]', 'S', 'g'),
+                                                  'A', '(?:ئ|يS)'), 'S', '(?:' || watch.fn_print_lost_signs() || ')') || '$')   -- "ي?" may be a "ئ"
        ORDER BY k.n DESC, k.word LIMIT 20
     LOOP
       v_total := v_total + c.n; v_kinds := v_kinds + 1;

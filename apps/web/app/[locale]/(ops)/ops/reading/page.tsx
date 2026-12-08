@@ -20,9 +20,9 @@ const issueLabel = (i: { code: string; stream: string; issue_no: string; publish
  * stored issue are sent to the AI reader and what it read is shown here. Nothing is loaded among the published
  * marks and nothing reaches an account; the page exists to judge the reader before the reading stage is built.
  */
-export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string }> }) {
+export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string; mpall?: string }> }) {
   const { locale } = await params;
-  const { saved, error, number, mark, mp } = await searchParams;
+  const { saved, error, number, mark, mp, mpall } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession();
@@ -35,7 +35,8 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   const [issues, tests, runs] = await Promise.all([listIssues(), listReadTests(), listReadRuns()]);
   // one number's lines, read or waiting: the list itself holds the waiting ones first, sixty at a time
   const mpDigits = (mp ?? "").replace(/[^0-9]/g, "").slice(0, 20);
-  const misprints = mayFindWords ? await listPrintFixes(mpDigits) : [];
+  const mpAll = mpall === "1";
+  const misprints = mayFindWords ? await listPrintFixes(mpDigits, mpAll) : [];
   const misprintCounts: { state: string; how: string | null; n: number }[] = mayFindWords ? await countPrintFixes() : [];
   const mpN = (state: string, how?: string) => misprintCounts.filter((c) => c.state === state && (how === undefined || c.how === how)).reduce((a, c) => a + c.n, 0);
   const mayOpenPage = lead || myRoles.includes("publication_reviewer");   // as the page route itself
@@ -105,6 +106,11 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
               <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.misprints.find")}</button></div>
             </form>
             {mpDigits && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneFor", { number: mpDigits })}</p> : null}
+            {/* the result of a save is said here, beside the list, not only at the top of the page */}
+            {saved === "misprint" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.saved.misprint")}</div></div> : null}
+            {error === "misprintWhole" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("ops.errors.misprintWhole")}</div></div> : null}
+            {!mpDigits ? <p className="ms-cap"><a className="ms-link" href={`/${locale}/ops/reading${mpAll ? "" : "?mpall=1"}#misprints`}>{t(mpAll ? "ops.reading.misprints.onlyWaiting" : "ops.reading.misprints.showRead")}</a></p> : null}
+            {!mpDigits && !mpAll && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneWaiting")}</p> : null}
             <ul className="ms-list">
               {misprints.map((x) => (
                 <li key={x.id}>

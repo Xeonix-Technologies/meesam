@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { findPublishedNumber, findPublishedWording, listIssues, listPrintFixes, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
+import { findPublishedNumber, findPublishedWording, listIssues, listPrintFixes, countPrintFixes, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
 import { MarksTable } from "./marks";
 import { RunCard } from "./run-card";
 
@@ -20,9 +20,9 @@ const issueLabel = (i: { code: string; stream: string; issue_no: string; publish
  * stored issue are sent to the AI reader and what it read is shown here. Nothing is loaded among the published
  * marks and nothing reaches an account; the page exists to judge the reader before the reading stage is built.
  */
-export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string }> }) {
+export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string }> }) {
   const { locale } = await params;
-  const { saved, error, number, mark } = await searchParams;
+  const { saved, error, number, mark, mp } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession();
@@ -33,7 +33,11 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   const words = mayFindWords ? (mark ?? "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
   const byWords = words.length >= 2 ? await findPublishedWording(words) : [];
   const [issues, tests, runs] = await Promise.all([listIssues(), listReadTests(), listReadRuns()]);
-  const misprints = mayFindWords ? await listPrintFixes() : [];
+  // one number's lines, read or waiting: the list itself holds the waiting ones first, sixty at a time
+  const mpDigits = (mp ?? "").replace(/[^0-9]/g, "").slice(0, 20);
+  const misprints = mayFindWords ? await listPrintFixes(mpDigits) : [];
+  const misprintCounts: { state: string; how: string | null; n: number }[] = mayFindWords ? await countPrintFixes() : [];
+  const mpN = (state: string, how?: string) => misprintCounts.filter((c) => c.state === state && (how === undefined || c.how === how)).reduce((a, c) => a + c.n, 0);
   const mayOpenPage = lead || myRoles.includes("publication_reviewer");   // as the page route itself
   const asked = (number ?? "").trim().slice(0, 40);
   const found = asked ? await findPublishedNumber(asked) : [];
@@ -92,9 +96,15 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
         </Panel>
       ) : null}
       {/* a "?" the registry printed inside an Arabic word: the ones Meesam could not read wait for a person (Founder, 7 Dec 2026) */}
-      {misprints.length > 0 ? (
+      {misprintCounts.length > 0 ? (
         <div id="misprints">
-          <Panel title={t("ops.reading.misprints.title", { n: misprints[0]?.waiting ?? 0 })} sub={t("ops.reading.misprints.sub")}>
+          <Panel title={t("ops.reading.misprints.title", { n: mpN("waiting") })} sub={t("ops.reading.misprints.sub")}>
+            <p className="ms-cap" role="status">{t("ops.reading.misprints.counts", { read: mpN("accepted"), rule: mpN("accepted", "rule"), same: mpN("accepted", "same_word"), latin: mpN("accepted", "latin"), known: mpN("accepted", "known"), person: mpN("accepted", "person") })}</p>
+            <form method="get" action={`/${locale}/ops/reading#misprints`} className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+              <label className="ms-field"><span className="ms-field__l">{t("ops.reading.misprints.findNumber")}</span><input className="ms-input" name="mp" defaultValue={mpDigits} inputMode="numeric" maxLength={20} /></label>
+              <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.misprints.find")}</button></div>
+            </form>
+            {mpDigits && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneFor", { number: mpDigits })}</p> : null}
             <ul className="ms-list">
               {misprints.map((x) => (
                 <li key={x.id}>

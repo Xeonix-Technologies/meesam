@@ -2549,7 +2549,11 @@
           "known": "Read as the same word was read before"
         },
         "said": "The holder said it is not right",
-        "openPage": "Open the page as printed"
+        "openPage": "Open the page as printed",
+        "counts": "Read so far: {read} (by rule {rule} · same word in the issue {same} · Latin spelling {latin} · as read before {known} · typed {person}). The list shows the waiting ones first, sixty at a time.",
+        "findNumber": "Show one number's lines (read or waiting)",
+        "find": "Show",
+        "noneFor": "No word printed with a “?” is recorded for number {number}."
       }
     },
     "verify": {

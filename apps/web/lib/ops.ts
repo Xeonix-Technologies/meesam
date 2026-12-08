@@ -599,13 +599,17 @@ export const findPublishedWording = (words: string) => read<FoundWording>(sql`
  */
 export interface OpsPrintFix { id: string; code: string; issue_no: string; application_no: string | null; page: string | null; field: string; printed: string; reading: string;
   how: string | null; state: string; said: string | null; by_name: string | null; issue_id: string; mark_id: string; waiting: number }
-export const listPrintFixes = () => read<OpsPrintFix>(sql`
+export const listPrintFixes = (digits = "") => read<OpsPrintFix>(sql`
   SELECT f.id, g.code::text, i.issue_no::text, m.application_no, m.extraction ->> 'page' AS page, f.field, f.printed, f.reading, f.how, f.state,
          (SELECT string_agg(COALESCE(a.note, ''), ' · ') FROM watch.print_fix_answer a WHERE a.fix_id = f.id AND a.answer = 'not_right') AS said,
          (SELECT u.name FROM core.app_user u WHERE u.id = f.decided_by_user_id) AS by_name,
          m.issue_id, m.id AS mark_id, (count(*) FILTER (WHERE f.state = 'waiting') OVER ())::int AS waiting
     FROM watch.print_fix f JOIN watch.published_mark m ON m.id = f.mark_id JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
-   ORDER BY (f.state = 'waiting') DESC, f.created_at DESC LIMIT 60`);
+   WHERE ${digits} = '' OR regexp_replace(COALESCE(m.application_no, ''), '[^0-9]', '', 'g') = ${digits}
+   ORDER BY (f.state = 'waiting') DESC, f.created_at DESC, f.id LIMIT 60`);
+/** How many lines were read, and how (rule, same word, Latin spelling, a word read before, a person), and how many wait. */
+export const countPrintFixes = () => read<{ state: string; how: string | null; n: number }>(sql`
+  SELECT f.state, f.how, count(*)::int AS n FROM watch.print_fix f JOIN watch.published_mark m ON m.id = f.mark_id GROUP BY 1, 2`);
 export const setPrintFix = (s: Session, id: string, reading: string) => act(s, sql`SELECT watch.fn_print_fix_set(${id}::uuid, ${reading})`);
 
 // ---- Pictures: look-alikes (a staff view for judging the picture fingerprints; nothing here raises an alert) ----

@@ -14,10 +14,15 @@ CREATE TEMP TABLE _t AS
 GRANT SELECT ON _t TO PUBLIC;
 INSERT INTO watch.reuse_register (registry_id, may_store, may_show, may_derive) SELECT registry_id, true, true, true FROM _t
   ON CONFLICT (registry_id) DO UPDATE SET may_store = true, may_show = true, may_derive = true;
-INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES ('00000000-0000-0000-0000-000000178f01', '00000000-0000-0000-0000-000000178a00', '{"en": "Zqzq"}', 'word');
+INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES
+  ('00000000-0000-0000-0000-000000178f01', '00000000-0000-0000-0000-000000178a00', '{"en": "Zqzq One"}', 'word'),
+  ('00000000-0000-0000-0000-000000178f02', '00000000-0000-0000-0000-000000178a00', '{"en": "Zqzq Two"}', 'word'),
+  ('00000000-0000-0000-0000-000000178f03', '00000000-0000-0000-0000-000000178a00', '{"en": "Zqzq Three"}', 'word');
 INSERT INTO core.record (id, mark_family_id, registry_id, application_no, entry_mode, paid_state, mark_text)
-  SELECT x.id::uuid, '00000000-0000-0000-0000-000000178f01', registry_id, x.no, 'bulk_import', 'free_loaded', '{"en": "Zqzq"}'
-    FROM _t, (VALUES ('00000000-0000-0000-0000-000000178e01', '1780001'), ('00000000-0000-0000-0000-000000178e02', '1780002'), ('00000000-0000-0000-0000-000000178e03', '1780003')) x(id, no);
+  SELECT x.id::uuid, x.fam::uuid, registry_id, x.no, 'bulk_import', 'free_loaded', '{"en": "Zqzq"}'
+    FROM _t, (VALUES ('00000000-0000-0000-0000-000000178e01', '00000000-0000-0000-0000-000000178f01', '1780001'),
+                     ('00000000-0000-0000-0000-000000178e02', '00000000-0000-0000-0000-000000178f02', '1780002'),
+                     ('00000000-0000-0000-0000-000000178e03', '00000000-0000-0000-0000-000000178f03', '1780003')) x(id, fam, no);
 INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, application_no, mark_text, classes, applicant_name, verify_state, extraction)
   SELECT registry_id, current_date - 5, issue_id, x.no, '{"en": "Zqzq"}', ARRAY[35]::smallint[], 'Zqzq Trading', 'waived', jsonb_build_object('applicant_address', x.addr)
     FROM _t, (VALUES ('1780001', 'P.O. Box 1, Dubai, First@Owner178.test'),

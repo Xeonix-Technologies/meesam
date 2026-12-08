@@ -129,7 +129,7 @@ BEGIN
   ELSIF watch.fn_print_damaged(m.extraction ->> 'goods') THEN
     -- only commas were lost: no word to correct, nobody to ask; the text with its commas is kept beside the print
     DELETE FROM watch.print_fix p WHERE p.mark_id = m.id AND p.field = 'goods' AND p.state IN ('waiting', 'proposed');
-    UPDATE watch.published_mark x SET goods_read = g WHERE x.id = m.id AND x.goods_read IS DISTINCT FROM g;
+    UPDATE watch.published_mark pm SET goods_read = g WHERE pm.id = m.id AND pm.goods_read IS DISTINCT FROM g;
   END IF;
   RETURN n;
 END $$;

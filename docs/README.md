@@ -2194,3 +2194,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **Result of 0171 on staging (Founder's screenshots, 09:12):** 186 lines, 133 read (rule 27, same word in the issue 59, another bulletin 30, Latin spelling 9, read before 7, typed 1), 53 waiting; before it 98 read and 88 waiting.
 - **Corrections.** A "?" is no longer read as nothing: that alternative had read "جوم?س" as "جومس". "ي?" between an alef and a ya is read by rule as "ائي" ("كهرباي?يات", "الغذاي?ية"). The console's explanation of the list now names every way of reading.
 - **For the Founder to look at.** "بك?رات" was read as "بكيرات" from another bulletin; whether the lost letter is a "ي" or a foreign one only the page's Latin spelling can tell.
+
+### 8 Dec 2026: a "?" in an Arabic word: the Latin name anywhere on the same entry (migration 0173)
+
+- **Founder (8 Dec 2026):** the right writing of "كهرباي?يات" and "الغذاي?ية" is "كهربائيات" and "الغذائية" (as 0172 reads them). And: "سي? ايرث تيكنولجيز ليميتد" is "SAVE EARTH TECHNOLOGIES LIMITED"; he found it, and others like it, on the same entry, "either in the mark image or in the descriptions".
+- **Built.** The Latin step now also looks at what the entry says of its picture (`extraction.logo_words` where the picture's words were read, `image_description`). A second, stricter look takes in the goods, notes and address: a damaged word, short ones included, is read from a Latin word only when the Arabic word beside it fits the Latin word beside that one ("سي?" beside "ايرث" against "save" beside "earth"), and only when one letter comes out. A short word read this way is not remembered for other names.
+- **Limit.** Words that are only inside the picture are known to Meesam where the picture's words were read (the logo-words reading, started by the watch operations lead, one issue until the Founder's word on its cost). Elsewhere the picture is not read, so such a line still waits.

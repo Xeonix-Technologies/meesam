@@ -7,7 +7,7 @@ DO $$ BEGIN
     'beside its neighbour: ' || watch.fn_print_latin_phrase('سي? ايرث تيكنولجيز ليميتد', 'the words SAVE EARTH TECHNOLOGIES LIMITED in Latin letters');
   ASSERT watch.fn_print_latin_phrase('سي? ايرث تيكنولجيز', 'soap; we save paper; cups') = 'سي? ايرث تيكنولجيز', 'no neighbour fits: nothing is read';
   ASSERT watch.fn_print_latin_phrase('سي? ايرث تيكنولجيز', 'SAVE EARTH and SAGE EARTH') = 'سي? ايرث تيكنولجيز', 'two letters fit: nothing is read';
-  ASSERT watch.fn_print_latin_phrase('هوم لي?ينج', 'BOXY LIVING HOME; HOME LIVING') = 'هوم ليڤينج', 'the neighbour before it';
+  ASSERT watch.fn_print_latin_phrase('هانغزو بوكسي لي?ينج هوم', 'HANGZHOU BOXY LIVING HOME CO') = 'هانغزو بوكسي ليڤينج هوم', 'the neighbour before it: ' || watch.fn_print_latin_phrase('هانغزو بوكسي لي?ينج هوم', 'HANGZHOU BOXY LIVING HOME CO');
   ASSERT watch.fn_print_latin_fits('ايرث', 'earth') AND NOT watch.fn_print_latin_fits('ايرث', 'water') AND NOT watch.fn_print_latin_fits('او', 'oh'), 'a neighbour needs two consonants that fit';
 END $$;
 CREATE TEMP TABLE _t AS

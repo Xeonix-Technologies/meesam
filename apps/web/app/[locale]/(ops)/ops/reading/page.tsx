@@ -99,7 +99,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
       {misprintCounts.length > 0 ? (
         <div id="misprints">
           <Panel title={t("ops.reading.misprints.title", { n: mpN("waiting") })} sub={t("ops.reading.misprints.sub")}>
-            <p className="ms-cap" role="status">{t("ops.reading.misprints.counts", { read: mpN("accepted"), rule: mpN("accepted", "rule"), same: mpN("accepted", "same_word"), latin: mpN("accepted", "latin"), known: mpN("accepted", "known"), person: mpN("accepted", "person") })}</p>
+            <p className="ms-cap" role="status">{t("ops.reading.misprints.counts", { read: mpN("accepted"), rule: mpN("accepted", "rule"), same: mpN("accepted", "same_word"), elsewhere: mpN("accepted", "elsewhere"), latin: mpN("accepted", "latin"), known: mpN("accepted", "known"), person: mpN("accepted", "person") })}</p>
             <form method="get" action={`/${locale}/ops/reading#misprints`} className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
               <label className="ms-field"><span className="ms-field__l">{t("ops.reading.misprints.findNumber")}</span><input className="ms-input" name="mp" defaultValue={mpDigits} inputMode="numeric" maxLength={20} /></label>
               <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.misprints.find")}</button></div>

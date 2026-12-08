@@ -3032,6 +3032,13 @@
         "notSaved": "Not saved. Press Save again; if it repeats, tell the developer.",
         "badEmail": "Not saved: that is not an e-mail address.",
         "prefilled": "Fields you had not filled start with what the bulletins print. Correct them if needed; they are kept only when you press Save."
+      },
+      "markEmail": {
+        "label": "E-mail with this mark",
+        "save": "Save e-mail",
+        "printed": "As printed",
+        "nonePrinted": "No e-mail is printed with this mark.",
+        "saved": "The e-mail is saved. The registry's print is unchanged."
       }
     },
     "failed": {
@@ -3681,5 +3688,8 @@
       "right": "Thank you. Your approval of the reading is recorded.",
       "notRight": "Thank you. The reading is no longer used; Meesam's staff will look at it again."
     }
+  },
+  "markEmail": {
+    "record": "E-mail the registry printed with this trademark"
   }
 }

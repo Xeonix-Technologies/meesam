@@ -533,6 +533,10 @@ export async function listAgentNameMarks(code: string, key: string | null, name:
 export interface AgentContact { key: string; printed: { marks: number; address: string | null; box: string | null; phone: string | null; email: string | null };
   added: { address?: string | null; phone?: string | null; email?: string | null; website?: string | null; person?: string | null; note?: string | null; updated_at?: string | null } }
 export const getAgentContact = async (s: Session, code: string, name: string) => (await readAs<{ c: AgentContact }>(s, sql`SELECT watch.fn_agent_contact(${code}, ${name}) AS c`))[0]?.c ?? null;
+/** The e-mail printed with one mark, and its correction (migration 0178): the lead and System Administrators only. */
+export interface MarkEmail { printed?: string | null; corrected?: string | null; corrected_at?: string | null }
+export const getMarkEmail = async (s: Session, markId: string) => (await readAs<{ e: MarkEmail }>(s, sql`SELECT watch.fn_mark_email(${markId}::uuid) AS e`))[0]?.e ?? null;
+export const setMarkEmail = (s: Session, markId: string, email: string) => act(s, sql`SELECT watch.fn_mark_email_set(${markId}::uuid, ${email})`);
 export const setAgentContact = (s: Session, code: string, name: string, data: Record<string, string>) => act(s, sql`SELECT watch.fn_agent_contact_set(${code}, ${name}, ${JSON.stringify(data)}::jsonb)`);
 
 /** The lead marks a name as an agent he knows, or takes the mark off (0140). */

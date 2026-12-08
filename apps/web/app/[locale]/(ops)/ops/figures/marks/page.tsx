@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { getAgentContact, getMarkAux, listAgentNameMarks, requestMarkPages } from "@/lib/ops";
+import { getAgentContact, getMarkAux, getMarkEmail, listAgentNameMarks, requestMarkPages } from "@/lib/ops";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { AuxProvider, PageFrame } from "../../verify/[issue]/aux";
@@ -40,6 +40,8 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
   const self = (m?: string, pg: number = page) => `/${locale}/ops/figures/marks?registry=${code}&${who}${q ? `&q=${encodeURIComponent(q)}` : ""}${pg > 1 ? `&page=${pg}` : ""}${m ? `&mark=${m}` : ""}`;
   const open = marks.find((m) => m.id === mark) ?? null;
   const aux = open ? await getMarkAux(open.issue_id, open.id, locale) : null;
+  // the e-mail printed with the open mark, and its correction (0178): the lead and System Administrators only
+  const markEmail = open && decides ? await getMarkEmail(session, open.id).catch(() => null) : null;
   let pagePending = false;
   if (open && aux && !aux.has_page && open.page) {
     // the page is cut from the registry's file by the worker; asked for here, it arrives in a moment
@@ -49,6 +51,7 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
     <>
       <PageHead title={t("ops.figures.marksOf.title")} sub={t("ops.figures.marksOf.sub")} />
       <p><bdi><b>{marks[0]?.agent_name ?? (asked || byKey)}</b></bdi> <span className="ms-cap">· {t(q ? "ops.figures.marksOf.countFound" : "ops.figures.marksOf.countAll", { n: n(found.total) })}</span></p>
+      {saved === "markEmail" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.markEmail.saved")}</div></div> : null}
       {saved === "contact" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.figures.contact.saved")}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(error === "email" ? "ops.figures.contact.badEmail" : "ops.figures.contact.notSaved")}</div></div> : null}
       {contact ? (
@@ -87,6 +90,15 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
             <PageFrame title={t("ops.verify.pageTitle")} src={`/api/ops/page?issue=${open.issue_id}&mark=${open.id}#view=FitH`} waiting={t("ops.verify.pageComing")} none={t("ops.verify.noPage")}>
               {open.page ? <p className="ms-cap">{t("ops.figures.marksOf.page", { n: open.page })}</p> : null}
             </PageFrame>
+            {markEmail ? (
+              <form method="post" action="/api/ops/figures/mark-email" className="ms-row" style={{ gap: 8, alignItems: "end", flexWrap: "wrap", marginBlockStart: 10 }}>
+                <input type="hidden" name="locale" value={locale} /><input type="hidden" name="mark" value={open.id} /><input type="hidden" name="back" value={self(open.id)} />
+                <label className="ms-field" style={{ maxInlineSize: 360, marginBlockEnd: 0 }}><span className="ms-field__l">{t("ops.figures.markEmail.label")}</span>
+                  <input className="ms-input" name="email" id="mark-email" type="email" dir="ltr" maxLength={254} defaultValue={markEmail.corrected ?? markEmail.printed ?? ""} /></label>
+                <button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.figures.markEmail.save")}</button>
+                <span className="ms-cap">{markEmail.printed ? <>{t("ops.figures.markEmail.printed")}: <bdi dir="ltr">{markEmail.printed}</bdi></> : t("ops.figures.markEmail.nonePrinted")}</span>
+              </form>
+            ) : null}
           </Panel>
         </AuxProvider>
       ) : null}

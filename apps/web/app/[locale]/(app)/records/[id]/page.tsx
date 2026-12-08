@@ -18,7 +18,7 @@ import { timerLabel } from "@/lib/timers";
 import { getRecord } from "@/lib/records";
 import { otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { countSameMarks } from "@/lib/sameMark";
-import { listPrintFixes } from "@/lib/printFix";
+import { listPrintFixes, recordMarkEmail } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
@@ -66,6 +66,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const sameMarks = tab === "mark" || tab === "overview" ? await countSameMarks(session, id) : 0;
   // a "?" the registry printed inside an Arabic word: Meesam's reading, for the holder to approve (Founder, 7 Dec 2026)
   const printFixes = tab === "mark" || tab === "overview" ? (await listPrintFixes(session, id)).filter((f) => f.answer === null) : [];
+  const printedEmail = tab === "mark" ? await recordMarkEmail(session, id) : null;
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -518,6 +519,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         );
       })() : null}
 
+      {printedEmail ? <p className="ms-cap no-print">{t("markEmail.record")}: <bdi dir="ltr">{printedEmail}</bdi></p> : null}
       {printFixes.map((f) => (
         <div key={f.fix_id} className="ms-note ms-note--warn no-print" role="status"><div>
           <div className="ms-note__t">{t(`misprint.title.${f.field}`, { issue: f.issue_no, date: fmt(f.publication_date) })}</div>

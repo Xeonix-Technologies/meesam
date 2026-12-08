@@ -28,3 +28,16 @@ export async function listPrintFixes(s: Session, recordId: string): Promise<Prin
 export async function answerPrintFix(s: Session, recordId: string, fixId: string, answer: "right" | "not_right", note: string): Promise<void> {
   await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT watch.fn_print_fix_answer(${recordId}::uuid, ${fixId}::uuid, ${answer}, ${note})`));
 }
+
+/**
+ * The e-mail the registry printed with this trademark (migration 0178; Founder ruling 8 Dec 2026): given only when it
+ * is the e-mail the account was created with; any other e-mail is never sent to the page. A failure shows nothing.
+ */
+export async function recordMarkEmail(s: Session, recordId: string): Promise<string | null> {
+  try {
+    return rows<{ e: string | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT watch.fn_record_mark_email(${recordId}::uuid) AS e`)))[0]?.e ?? null;
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "markEmail.record", message: (e as Error).message }));
+    return null;
+  }
+}

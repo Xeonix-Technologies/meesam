@@ -2224,7 +2224,8 @@
       "verifyReason": "Give a reason for removing it.",
       "runRange": "Give both a first and a last page (PDF page numbers), the last not before the first, at most 400 pages.",
       "relayName": "A relay name is 2 to 20 letters or digits, for example SA.",
-      "misprintWhole": "The reading still has a “?” inside a word. Type the whole text."
+      "misprintWhole": "The reading still has a “?” inside a word. Type the whole text.",
+      "misprintWords": "Give one reading for each word, in the same order, with no “?” left."
     },
     "calendar": {
       "title": "Release calendar",
@@ -2535,7 +2536,8 @@
         "field": {
           "applicant": "Applicant",
           "agent": "Agent",
-          "wording": "Arabic wording"
+          "wording": "Arabic wording",
+          "goods": "Goods and services (the damaged words only, one reading for each word, in the same order)"
         },
         "printed": "As printed",
         "reading": "Reads as",
@@ -3656,7 +3658,8 @@
     "title": {
       "applicant": "In issue {issue} ({date}) the registry printed the applicant's name with a letter it could not print, shown as “?”.",
       "agent": "In issue {issue} ({date}) the registry printed the agent's name with a letter it could not print, shown as “?”.",
-      "wording": "In issue {issue} ({date}) the registry printed the mark's Arabic wording with a letter it could not print, shown as “?”."
+      "wording": "In issue {issue} ({date}) the registry printed the mark's Arabic wording with a letter it could not print, shown as “?”.",
+      "goods": "In issue {issue} ({date}) the registry printed some words of the goods and services with a letter it could not print, shown as “?”."
     },
     "printed": "As printed",
     "reading": "Meesam reads it as",

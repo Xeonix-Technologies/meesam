@@ -108,7 +108,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
             {mpDigits && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneFor", { number: mpDigits })}</p> : null}
             {/* the result of a save is said here, beside the list, not only at the top of the page */}
             {saved === "misprint" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.saved.misprint")}</div></div> : null}
-            {error === "misprintWhole" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t("ops.errors.misprintWhole")}</div></div> : null}
+            {error === "misprintWhole" || error === "misprintWords" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.errors.${error}`)}</div></div> : null}
             {!mpDigits ? <p className="ms-cap"><a className="ms-link" href={`/${locale}/ops/reading${mpAll ? "" : "?mpall=1"}#misprints`}>{t(mpAll ? "ops.reading.misprints.onlyWaiting" : "ops.reading.misprints.showRead")}</a></p> : null}
             {!mpDigits && !mpAll && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneWaiting")}</p> : null}
             <ul className="ms-list">

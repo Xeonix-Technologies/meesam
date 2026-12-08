@@ -29,6 +29,7 @@ export async function POST(req: Request) {
   try { await setPrintFix(session, id, reading); return go(req, back, { saved: "misprint" }, "misprints"); }
   catch (e) {
     console.error(JSON.stringify({ level: "error", at: "ops.misprints", message: ((e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "").slice(0, 200) }));
-    return go(req, back, { error: "generic" }, "misprints");
+    const msg = (e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "";
+    return go(req, back, { error: /one reading for each word/.test(msg) ? "misprintWords" : /whole reading/.test(msg) ? "misprintWhole" : "generic" }, "misprints");
   }
 }

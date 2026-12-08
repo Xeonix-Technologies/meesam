@@ -20,9 +20,9 @@ const issueLabel = (i: { code: string; stream: string; issue_no: string; publish
  * stored issue are sent to the AI reader and what it read is shown here. Nothing is loaded among the published
  * marks and nothing reaches an account; the page exists to judge the reader before the reading stage is built.
  */
-export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string; mpall?: string }> }) {
+export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string; mpall?: string; mpgoods?: string }> }) {
   const { locale } = await params;
-  const { saved, error, number, mark, mp, mpall } = await searchParams;
+  const { saved, error, number, mark, mp, mpall, mpgoods } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession();
@@ -36,8 +36,10 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   // one number's lines, read or waiting: the list itself holds the waiting ones first, sixty at a time
   const mpDigits = (mp ?? "").replace(/[^0-9]/g, "").slice(0, 20);
   const mpAll = mpall === "1";
-  const misprints = mayFindWords ? await listPrintFixes(mpDigits, mpAll) : [];
-  const misprintCounts: { state: string; how: string | null; source: string | null; n: number }[] = mayFindWords ? await countPrintFixes() : [];
+  // goods wait for the list of goods and services or the certificate, not for typing: they are listed only when asked for
+  const mpGoods = mpgoods === "1";
+  const misprints = mayFindWords ? await listPrintFixes(mpDigits, mpAll, mpGoods) : [];
+  const misprintCounts: { state: string; how: string | null; source: string | null; goods: boolean; n: number }[] = mayFindWords ? await countPrintFixes() : [];
   const mpN = (state: string, source?: string) => misprintCounts.filter((c) => c.state === state && (source === undefined || c.source === source)).reduce((a, c) => a + c.n, 0);
   const mayOpenPage = lead || myRoles.includes("publication_reviewer");   // as the page route itself
   const asked = (number ?? "").trim().slice(0, 40);
@@ -99,7 +101,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
       {/* a "?" the registry printed inside an Arabic word: the ones Meesam could not read wait for a person (Founder, 7 Dec 2026) */}
       {misprintCounts.length > 0 ? (
         <div id="misprints">
-          <Panel title={t("ops.reading.misprints.title", { n: mpN("waiting") })} sub={t("ops.reading.misprints.sub")}>
+          <Panel title={t("ops.reading.misprints.title", { n: misprintCounts.filter((c) => c.state === "waiting" && !c.goods).reduce((a, c) => a + c.n, 0) })} sub={t("ops.reading.misprints.sub")}>
             <p className="ms-cap" role="status">{t("ops.reading.misprints.counts", { ok: mpN("accepted"), bulletin: mpN("accepted", "bulletin"), person: mpN("accepted", "person"), owner: mpN("accepted", "owner"), certificate: mpN("accepted", "certificate") + mpN("accepted", "list"), proposed: mpN("proposed") })}</p>
             <form method="get" action={`/${locale}/ops/reading#misprints`} className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
               <label className="ms-field"><span className="ms-field__l">{t("ops.reading.misprints.findNumber")}</span><input className="ms-input" name="mp" defaultValue={mpDigits} inputMode="numeric" maxLength={20} /></label>
@@ -109,8 +111,9 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
             {/* the result of a save is said here, beside the list, not only at the top of the page */}
             {saved === "misprint" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("ops.saved.misprint")}</div></div> : null}
             {error === "misprintWhole" || error === "misprintWords" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.errors.${error}`)}</div></div> : null}
-            {!mpDigits ? <p className="ms-cap"><a className="ms-link" href={`/${locale}/ops/reading${mpAll ? "" : "?mpall=1"}#misprints`}>{t(mpAll ? "ops.reading.misprints.onlyWaiting" : "ops.reading.misprints.showRead")}</a></p> : null}
-            {!mpDigits && !mpAll && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneWaiting")}</p> : null}
+            {!mpDigits ? <p className="ms-cap"><a className="ms-link" href={`/${locale}/ops/reading${mpAll ? "" : "?mpall=1"}#misprints`}>{t(mpAll ? "ops.reading.misprints.onlyWaiting" : "ops.reading.misprints.showRead")}</a>
+              {!mpAll ? <> · <a className="ms-link" href={`/${locale}/ops/reading${mpGoods ? "" : "?mpgoods=1"}#misprints`}>{t(mpGoods ? "ops.reading.misprints.namesWaiting" : "ops.reading.misprints.goodsWaiting", { n: misprintCounts.filter((c) => c.state === "waiting" && c.goods).reduce((a, c) => a + c.n, 0) })}</a></> : null}</p> : null}
+            {!mpDigits && !mpAll && !mpGoods && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneWaiting")}</p> : null}
             <ul className="ms-list">
               {misprints.map((x) => (
                 <li key={x.id}>

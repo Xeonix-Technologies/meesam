@@ -2527,7 +2527,7 @@
         "first": "The first {n} found, newest first. Add a word to narrow it."
       },
       "misprints": {
-        "title": "Words printed with a “?” ({n} waiting)",
+        "title": "Names printed with a “?” ({n} waiting for you)",
         "sub": "Where a registry printed “?” in place of a letter inside an Arabic word, Meesam works out a reading. A reading is used only when a source bears it out: the same text printed whole in a bulletin, the issued certificate, the list of goods and services, your typing from the page, or the owner's or agent's confirmation. Otherwise it is a proposal, shown to the holder of the number and not used. What Meesam cannot read at all waits here: type the whole text as it should read and save. The print is never changed.",
         "state": {
           "waiting": "Waiting",
@@ -2567,7 +2567,9 @@
           "list": "borne out by the list of goods and services",
           "person": "typed from the page",
           "owner": "confirmed by the owner or agent"
-        }
+        },
+        "goodsWaiting": "Goods and services waiting for the list or the certificate: {n} (nothing to type)",
+        "namesWaiting": "Back to the names waiting"
       }
     },
     "verify": {

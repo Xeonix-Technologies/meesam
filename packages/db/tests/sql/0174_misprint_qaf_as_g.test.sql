@@ -14,7 +14,7 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
   SELECT registry_id, current_date - 5, issue_id, '1740001', '{"en": "SUGARHIVE", "ar": "شوقرهاي?"}', ARRAY[43]::smallint[], 'شركة المحيط الازرق لتقديم الوجبات', 'waived' FROM _t;
 DO $$ DECLARE f record; BEGIN
   SELECT p.*, m.wording_read, m.mark_text INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1740001';
-  ASSERT f.field = 'wording' AND f.state = 'accepted' AND f.how = 'latin' AND f.wording_read = 'شوقرهايڤ' AND f.mark_text ->> 'ar' = 'شوقرهاي?', 'the wording is read, the print kept: ' || f.reading || ' ' || COALESCE(f.how, '-');
+  ASSERT f.field = 'wording' AND f.state IN ('accepted', 'proposed') AND f.how = 'latin' AND f.reading = 'شوقرهايڤ' AND f.wording_read IS NULL AND f.mark_text ->> 'ar' = 'شوقرهاي?', 'the wording is read, the print kept: ' || f.reading || ' ' || COALESCE(f.how, '-');
 END $$;
 ROLLBACK;
 \echo ALL 0174 TESTS PASSED

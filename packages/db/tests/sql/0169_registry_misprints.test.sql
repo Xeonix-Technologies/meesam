@@ -40,10 +40,10 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
                      ('1690005', 'Epsilon', 'دلتا', 'ب?ت الخبرة')) x(no, en, ar, applicant);
 DO $$ DECLARE f record; BEGIN
   SELECT p.*, m.applicant_name, m.applicant_read INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1690002';
-  ASSERT f.field = 'applicant' AND f.how = 'same_word' AND f.state = 'accepted' AND f.reading = 'واحات للاستثمار ش.ذ.م.م', 'the same word in the issue: ' || COALESCE(f.reading, 'none') || ' ' || COALESCE(f.how, '-');
+  ASSERT f.field = 'applicant' AND f.how = 'same_word' AND f.state = 'accepted' AND f.source = 'bulletin' AND f.reading = 'واحات للاستثمار ش.ذ.م.م', 'the same word in the issue: ' || COALESCE(f.reading, 'none') || ' ' || COALESCE(f.how, '-');
   ASSERT f.applicant_name = 'واحات ل?ستثمار ش.ذ.م.م' AND f.applicant_read = f.reading, 'the print is kept, the reading beside it';
   SELECT p.*, m.wording_read, m.mark_text, m.mark_text_norm INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1690003';
-  ASSERT f.field = 'wording' AND f.how = 'rule' AND f.state = 'accepted' AND f.wording_read = 'ادارة الذهبية', 'the hamza rule: ' || COALESCE(f.reading, 'none');
+  ASSERT f.field = 'wording' AND f.how = 'rule' AND f.state IN ('accepted', 'proposed') AND f.state = 'proposed' AND f.wording_read IS NULL AND f.reading = 'ادارة الذهبية', 'the hamza rule, a proposal until borne out (0176): ' || COALESCE(f.reading, 'none');
   ASSERT f.mark_text ->> 'ar' = 'ا?دارة الذهبية' AND f.mark_text_norm ->> 'ar' = watch.fn_normalise_arabic('إدارة الذهبية'), 'the wording as printed, compared as read';
   ASSERT (SELECT count(*) FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1690003') = 1, 'a "?" in a Latin name is nobody''s misprint';
   ASSERT (SELECT p.state = 'waiting' AND m.applicant_read IS NULL FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1690004'), 'no such word in the issue: it waits';
@@ -78,7 +78,7 @@ DO $$ DECLARE code text := ''; BEGIN
 END $$;
 RESET ROLE;
 DO $$ BEGIN
-  ASSERT (SELECT p.how = 'person' AND p.state = 'accepted' AND p.decided_by_user_id = current_setting('t169.lead')::uuid AND m.applicant_read = 'فيرشوال سيكيوريتي' AND m.applicant_name = '?يرشوال سيكيوريتي'
+  ASSERT (SELECT p.how = 'person' AND p.state IN ('accepted', 'proposed') AND p.decided_by_user_id = current_setting('t169.lead')::uuid AND m.applicant_read = 'فيرشوال سيكيوريتي' AND m.applicant_name = '?يرشوال سيكيوريتي'
             FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE p.id = current_setting('t169.fix')::uuid), 'typed by the lead, recorded, the print kept';
   ASSERT (SELECT count(*) FROM watch.record_news WHERE account_id = '00000000-0000-0000-0000-000000169a00' AND part = 'misprint' AND number_key = '1690004' AND told AND mailed_at IS NULL) = 1, 'the holder is told once, to be e-mailed';
   ASSERT (SELECT count(*) FROM platform.notification WHERE account_id = '00000000-0000-0000-0000-000000169a00' AND kind = 'registry_news' AND payload ->> 'part' = 'misprint') = 1, 'and noted in the application';

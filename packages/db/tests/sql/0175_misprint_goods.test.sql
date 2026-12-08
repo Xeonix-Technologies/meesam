@@ -26,9 +26,9 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
 DO $$ DECLARE f record; BEGIN
   ASSERT (SELECT n FROM watch.print_vocab WHERE word = 'القانونيةزق') >= 2, 'goods printed whole are counted';
   SELECT p.*, m.goods_read, m.extraction ->> 'goods' AS goods INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1750002';
-  ASSERT f.field = 'goods' AND f.state = 'accepted', 'the goods are read: ' || f.state || ' ' || f.reading;
+  ASSERT f.field = 'goods' AND f.state IN ('accepted', 'proposed'), 'the goods are read: ' || f.state || ' ' || f.reading;
   ASSERT cardinality(regexp_split_to_array(f.printed, ' ')) = 3 AND cardinality(regexp_split_to_array(f.reading, ' ')) = 3, 'the line holds the damaged words, each once: ' || f.printed;
-  ASSERT f.goods_read = 'الخدماتزق القانونيةزق؛ تاجير العقارات؛ القانونيةزق والمواد الغذائية', 'the whole text as read: ' || COALESCE(f.goods_read, 'none');
+  ASSERT f.state = 'proposed' AND f.goods_read IS NULL, 'a proposal is not in use (0176)';
   ASSERT f.goods = 'الخدماتزق القانون?ةزق؛ تا?جير العقارات؛ القانون?ةزق والمواد الغذاي?ية', 'the print is kept';
   ASSERT (SELECT p.state = 'waiting' AND m.goods_read IS NULL FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1750003'), 'a word nothing explains waits';
   ASSERT (SELECT count(*) FROM watch.record_news WHERE account_id = '00000000-0000-0000-0000-000000175a00' AND part = 'misprint' AND number_key = '1750002') = 1, 'the holder is told';
@@ -37,8 +37,12 @@ SET LOCAL ROLE meesam_app;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000175a00', true);
 DO $$ BEGIN
   ASSERT (SELECT field FROM watch.fn_record_print_fixes('00000000-0000-0000-0000-000000175e01')) = 'goods', 'and sees the words and their readings';
+  PERFORM watch.fn_print_fix_answer('00000000-0000-0000-0000-000000175e01', (SELECT fix_id FROM watch.fn_record_print_fixes('00000000-0000-0000-0000-000000175e01')), 'right', NULL);
 END $$;
 RESET ROLE;
+DO $$ BEGIN
+  ASSERT (SELECT m.goods_read FROM watch.published_mark m WHERE m.application_no = '1750002') = 'الخدماتزق القانونيةزق؛ تاجير العقارات؛ القانونيةزق والمواد الغذائية', 'confirmed by the holder: the whole text as read';
+END $$;
 -- the lead types the word that waited: one reading for each word
 SELECT set_config('t175.lead', platform.fn_staff_invite('lead@x175.test', 'Lead OneSeventyFive', 'watch_lead')::text, false);
 UPDATE core.app_user SET status = 'active' WHERE email = 'lead@x175.test';

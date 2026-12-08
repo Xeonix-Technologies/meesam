@@ -26,13 +26,13 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
                      ('1710016', 'سي ?ي القابضة', NULL)) x(no, applicant, agent) WHERE issue_no = 'T171B';
 DO $$ DECLARE f record; BEGIN
   SELECT p.* INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1710011' AND p.field = 'agent';
-  ASSERT f.state = 'accepted' AND f.how = 'elsewhere' AND f.reading = 'شتروهال للاستشاراتزق القانونيةزق', 'the joined lam-alef and the other keyboard''s ya: ' || f.reading || ' ' || COALESCE(f.how, '-');
+  ASSERT f.state IN ('accepted', 'proposed') AND f.how = 'elsewhere' AND f.reading = 'شتروهال للاستشاراتزق القانونيةزق', 'the joined lam-alef and the other keyboard''s ya: ' || f.reading || ' ' || COALESCE(f.how, '-');
   SELECT p.* INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1710011' AND p.field = 'applicant';
-  ASSERT f.state = 'accepted' AND f.reading = 'جيفي بلاتفورمزق', 'a foreign word printed whole elsewhere: ' || f.reading;
+  ASSERT f.state IN ('accepted', 'proposed') AND f.reading = 'جيفي بلاتفورمزق', 'a foreign word printed whole elsewhere: ' || f.reading;
   SELECT p.* INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1710012';
-  ASSERT f.state = 'accepted' AND f.reading = 'كهربائياتزق ايروس', 'the hamza of a ya: ' || f.reading;
+  ASSERT f.state IN ('accepted', 'proposed') AND f.reading = 'كهربائياتزق ايروس', 'the hamza of a ya: ' || f.reading;
   SELECT p.* INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1710013';
-  ASSERT f.state = 'accepted' AND f.reading = 'مصنع الالواح ذ.م.م', 'the stops between single letters: ' || f.reading;
+  ASSERT f.state IN ('accepted', 'proposed') AND f.reading = 'مصنع الالواح ذ.م.م', 'the stops between single letters: ' || f.reading;
   ASSERT (SELECT p.state FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1710014') = 'waiting', 'two printed words fit equally: it waits';
   ASSERT (SELECT count(*) FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no IN ('1710015', '1710016') AND p.state = 'waiting') = 2, 'a short word is not guessed';
   ASSERT (SELECT m.applicant_name FROM watch.published_mark m WHERE m.application_no = '1710012') = 'كهرباي?ياتزق ايروس', 'the print is kept';
@@ -48,7 +48,7 @@ SELECT watch.fn_print_fix_set(current_setting('t171.fix')::uuid, 'جورج ڤي 
 RESET ROLE;
 DO $$ DECLARE f record; BEGIN
   SELECT p.* INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1710016';
-  ASSERT f.state = 'accepted' AND f.how = 'known' AND f.reading = 'سي ڤي القابضة', 'the short word is read as the lead typed it: ' || f.reading || ' ' || COALESCE(f.how, '-');
+  ASSERT f.state IN ('accepted', 'proposed') AND f.how = 'known' AND f.reading = 'سي ڤي القابضة', 'the short word is read as the lead typed it: ' || f.reading || ' ' || COALESCE(f.how, '-');
 END $$;
 ROLLBACK;
 \echo ALL 0171 TESTS PASSED

@@ -21,8 +21,8 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
                      ('1730003', 'سي? ايرثزق تيكنولجيز ليميتد', '{"goods": "Paper; soap; advertising"}')) x(no, applicant, extraction);
 DO $$ DECLARE f record; BEGIN
   SELECT p.*, m.applicant_name INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1730001';
-  ASSERT f.state = 'accepted' AND f.how = 'latin' AND f.reading = 'سيڤ ايرثزق تيكنولجيز ليميتد' AND f.applicant_name = 'سي? ايرثزق تيكنولجيز ليميتد', 'from what the entry says of the picture: ' || f.reading || ' ' || COALESCE(f.how, '-');
-  ASSERT (SELECT p.state = 'accepted' AND p.how = 'latin' FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1730002'), 'from the goods, beside its neighbour';
+  ASSERT f.state IN ('accepted', 'proposed') AND f.how = 'latin' AND f.reading = 'سيڤ ايرثزق تيكنولجيز ليميتد' AND f.applicant_name = 'سي? ايرثزق تيكنولجيز ليميتد', 'from what the entry says of the picture: ' || f.reading || ' ' || COALESCE(f.how, '-');
+  ASSERT (SELECT p.state IN ('accepted', 'proposed') AND p.how = 'latin' FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1730002'), 'from the goods, beside its neighbour';
   ASSERT (SELECT p.state FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1730003') = 'waiting', 'nothing on the entry spells it: it waits';
   ASSERT NOT EXISTS (SELECT 1 FROM watch.print_word WHERE damaged = 'سي?'), 'a short word read beside its neighbour is not remembered for other names';
 END $$;

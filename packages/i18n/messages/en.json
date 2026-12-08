@@ -2203,7 +2203,7 @@
       "issueVerified": "Saved. Every mark of that issue is now verified.",
       "acceptedWaiting": "The waiting marks of that issue were accepted as read. They are being compared; the counts update within a minute.",
       "addedAgain": "Meesam already holds this issue with this same file. The file was stored again; nothing else changed. If its reading had failed, start the reading again.",
-      "misprint": "Reading saved. The line has left the waiting list; the holder of the number is asked to approve it."
+      "misprint": "Reading saved as typed from the page. The line has left the waiting list."
     },
     "errors": {
       "generic": "That did not work. Please try again.",
@@ -2528,10 +2528,11 @@
       },
       "misprints": {
         "title": "Words printed with a “?” ({n} waiting)",
-        "sub": "Where a registry printed “?” in place of a letter inside an Arabic word, Meesam reads it by rule (a hamza), as the word was read before, from the Latin spelling on the same entry, or from the same word printed whole in the same issue or another bulletin. What it cannot read waits here: type the whole text as it should read and save. The print is never changed; the holder of the number is asked to approve the reading.",
+        "sub": "Where a registry printed “?” in place of a letter inside an Arabic word, Meesam works out a reading. A reading is used only when a source bears it out: the same text printed whole in a bulletin, the issued certificate, the list of goods and services, your typing from the page, or the owner's or agent's confirmation. Otherwise it is a proposal, shown to the holder of the number and not used. What Meesam cannot read at all waits here: type the whole text as it should read and save. The print is never changed.",
         "state": {
           "waiting": "Waiting",
-          "accepted": "Read"
+          "accepted": "Read",
+          "proposed": "Proposed"
         },
         "field": {
           "applicant": "Applicant",
@@ -2553,13 +2554,20 @@
         },
         "said": "The holder said it is not right",
         "openPage": "Open the page as printed",
-        "counts": "Read so far: {read} (by rule {rule} · same word in the issue {same} · another bulletin {elsewhere} · Latin spelling {latin} · as read before {known} · typed {person}). The list shows the ones waiting.",
+        "counts": "In use: {ok} (borne out by a bulletin {bulletin} · typed from the page {person} · confirmed by the owner or agent {owner} · certificate or list {certificate}). Proposed, not in use until a source or the owner confirms: {proposed}. The list shows the ones waiting.",
         "findNumber": "Show one number's lines (read or waiting)",
         "find": "Show",
         "noneFor": "No word printed with a “?” is recorded for number {number}.",
-        "showRead": "Show the read ones too",
+        "showRead": "Show the proposed and confirmed ones too",
         "onlyWaiting": "Show only the ones waiting",
-        "noneWaiting": "Nothing is waiting."
+        "noneWaiting": "Nothing is waiting.",
+        "source": {
+          "bulletin": "borne out by a bulletin",
+          "certificate": "borne out by the certificate",
+          "list": "borne out by the list of goods and services",
+          "person": "typed from the page",
+          "owner": "confirmed by the owner or agent"
+        }
       }
     },
     "verify": {
@@ -3662,8 +3670,8 @@
       "goods": "In issue {issue} ({date}) the registry printed some words of the goods and services with a letter it could not print, shown as “?”."
     },
     "printed": "As printed",
-    "reading": "Meesam reads it as",
-    "kept": "Meesam does not change what the registry printed and does not change your record. The reading is used only to find and compare this mark. Is it right?",
+    "reading": "Meesam proposes to read it as",
+    "kept": "Meesam does not change what the registry printed and does not change your record. The reading is used, only to find and compare this mark, once you confirm it. Is it right?",
     "right": "Yes, that is right",
     "notRight": "Not right",
     "should": "If not, what should it read? (optional)",

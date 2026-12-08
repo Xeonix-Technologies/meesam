@@ -37,8 +37,8 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   const mpDigits = (mp ?? "").replace(/[^0-9]/g, "").slice(0, 20);
   const mpAll = mpall === "1";
   const misprints = mayFindWords ? await listPrintFixes(mpDigits, mpAll) : [];
-  const misprintCounts: { state: string; how: string | null; n: number }[] = mayFindWords ? await countPrintFixes() : [];
-  const mpN = (state: string, how?: string) => misprintCounts.filter((c) => c.state === state && (how === undefined || c.how === how)).reduce((a, c) => a + c.n, 0);
+  const misprintCounts: { state: string; how: string | null; source: string | null; n: number }[] = mayFindWords ? await countPrintFixes() : [];
+  const mpN = (state: string, source?: string) => misprintCounts.filter((c) => c.state === state && (source === undefined || c.source === source)).reduce((a, c) => a + c.n, 0);
   const mayOpenPage = lead || myRoles.includes("publication_reviewer");   // as the page route itself
   const asked = (number ?? "").trim().slice(0, 40);
   const found = asked ? await findPublishedNumber(asked) : [];
@@ -100,7 +100,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
       {misprintCounts.length > 0 ? (
         <div id="misprints">
           <Panel title={t("ops.reading.misprints.title", { n: mpN("waiting") })} sub={t("ops.reading.misprints.sub")}>
-            <p className="ms-cap" role="status">{t("ops.reading.misprints.counts", { read: mpN("accepted"), rule: mpN("accepted", "rule"), same: mpN("accepted", "same_word"), elsewhere: mpN("accepted", "elsewhere"), latin: mpN("accepted", "latin"), known: mpN("accepted", "known"), person: mpN("accepted", "person") })}</p>
+            <p className="ms-cap" role="status">{t("ops.reading.misprints.counts", { ok: mpN("accepted"), bulletin: mpN("accepted", "bulletin"), person: mpN("accepted", "person"), owner: mpN("accepted", "owner"), certificate: mpN("accepted", "certificate") + mpN("accepted", "list"), proposed: mpN("proposed") })}</p>
             <form method="get" action={`/${locale}/ops/reading#misprints`} className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
               <label className="ms-field"><span className="ms-field__l">{t("ops.reading.misprints.findNumber")}</span><input className="ms-input" name="mp" defaultValue={mpDigits} inputMode="numeric" maxLength={20} /></label>
               <div><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.reading.misprints.find")}</button></div>
@@ -119,7 +119,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
                     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                       <div><b>{t(`ops.reading.misprints.state.${x.state}`)}</b> · <span className="num"><bdi dir="ltr">{x.code} {x.application_no ?? "—"}</bdi></span> · {t("news.issue", { no: x.issue_no })}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""} · {t(`ops.reading.misprints.field.${x.field}`)}</div>
                       <div>{t("ops.reading.misprints.printed")}: <bdi>{x.printed}</bdi></div>
-                      <div className="ms-cap">{x.how ? t(`ops.reading.misprints.how.${x.how}`) : t("ops.reading.misprints.how.none")}{x.by_name ? ` · ${x.by_name}` : ""}{x.said !== null ? <> · {t("ops.reading.misprints.said")}{x.said ? <>: <bdi>{x.said}</bdi></> : null}</> : null}
+                      <div className="ms-cap">{x.how ? t(`ops.reading.misprints.how.${x.how}`) : t("ops.reading.misprints.how.none")}{x.source ? ` · ${t(`ops.reading.misprints.source.${x.source}`)}` : ""}{x.by_name ? ` · ${x.by_name}` : ""}{x.said !== null ? <> · {t("ops.reading.misprints.said")}{x.said ? <>: <bdi>{x.said}</bdi></> : null}</> : null}
                         {/* the page as the registry printed it, to check the word against (Founder, 7 Dec 2026) */}
                         {mayOpenPage ? <> · <a className="ms-link" href={`/api/ops/page?issue=${x.issue_id}&mark=${x.mark_id}&locale=${locale}#view=FitH`} target="_blank" rel="noopener noreferrer">{t("ops.reading.misprints.openPage")}</a></> : null}</div>
                     </div>

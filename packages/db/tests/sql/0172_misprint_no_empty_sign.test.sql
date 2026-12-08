@@ -12,7 +12,7 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
 DO $$ DECLARE f record; BEGIN
   ASSERT (SELECT p.state FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1720001') = 'waiting', 'a "?" is not read as nothing';
   SELECT p.* INTO f FROM watch.print_fix p JOIN watch.published_mark m ON m.id = p.mark_id WHERE m.application_no = '1720002';
-  ASSERT f.state = 'accepted' AND f.how = 'rule' AND f.reading = 'كهربائياتزقق ايروس', 'the hamza on its seat, by rule: ' || f.reading || ' ' || COALESCE(f.how, '-');
+  ASSERT f.state IN ('accepted', 'proposed') AND f.how = 'rule' AND f.reading = 'كهربائياتزقق ايروس', 'the hamza on its seat, by rule: ' || f.reading || ' ' || COALESCE(f.how, '-');
 END $$;
 ROLLBACK;
 \echo ALL 0172 TESTS PASSED

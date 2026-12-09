@@ -12,6 +12,8 @@ jobs:
         with: { version: 10.28.0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }   # cache: pnpm once pnpm-lock.yaml is committed
+      # every wording a page asks for exists in every language (the page error of 2 Dec 2026); needs no packages, so it runs first
+      - run: node packages/i18n/scripts/check-messages.mjs
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm -r typecheck
       - run: pnpm --filter @meesam/web build

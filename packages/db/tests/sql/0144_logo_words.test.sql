@@ -2,6 +2,9 @@
 -- issue until the Founder's word; what was read is kept beside the mark and compared as words for alerts.
 BEGIN;
 SET client_min_messages = warning;
+-- since 0180 the settings in force let every issue be read; the gate itself is tested here with it closed again
+INSERT INTO watch.engine_config (version, engine, rules)
+  SELECT max(version) + 1, (array_agg(engine ORDER BY version DESC))[1], jsonb_set(jsonb_set((array_agg(rules ORDER BY version DESC))[1], '{logo_words,wider}', 'false'), '{meaning,wider}', 'false') FROM watch.engine_config;
 DO $$ DECLARE p jsonb; BEGIN
   SELECT rules -> 'logo_words' INTO p FROM watch.engine_config ORDER BY version DESC LIMIT 1;
   ASSERT p ->> 'on' = 'true' AND p ->> 'wider' = 'false' AND (p ->> 'token_cap')::bigint > 0, 'the settings are configuration; further issues closed';

@@ -54,6 +54,18 @@ export async function sendVerifyMail(to: string, name: string, locale: Locale, t
   await sendMail(to, t("mail.verify.subject"), t("mail.verify.body", { name, link }), mailHtml(locale, t("mail.verify.body", { name, link }), link, t("mail.verify.button")));
 }
 
+/**
+ * Sign-up with an address that already has a Meesam login (Founder, 9 Dec 2026): the sign-up page says nothing of it,
+ * so a stranger cannot learn who is a customer; the address itself is told, with the way to log in.
+ */
+export async function sendAccountExistsMail(to: string, locale: Locale): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/login`;
+  const forgot = `${appUrl()}/${locale}/forgot-password`;
+  const body = t("mail.exists.body", { link, forgot });
+  await sendMail(to, t("mail.exists.subject"), body, mailHtml(locale, body, link, t("mail.exists.button")));
+}
+
 export async function sendResetMail(to: string, name: string, locale: Locale, token: string): Promise<void> {
   const t = translator(locale);
   const link = `${appUrl()}/${locale}/reset-password?token=${encodeURIComponent(token)}`;

@@ -5,7 +5,7 @@ import { withRole } from "@meesam/db";
 import { db } from "@/lib/db";
 import { EMAIL_RE, issueToken, localeOf, redirectTo, text } from "@/lib/auth";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { sendVerifyMail } from "@/lib/mail";
+import { sendAccountExistsMail, sendVerifyMail } from "@/lib/mail";
 import { recordConsent } from "@/lib/consent";
 import { signupOpen } from "@/lib/signup";
 
@@ -93,7 +93,23 @@ export async function POST(req: Request) {
     userId = rows[0]!.user_id;
   } catch (err) {
     const code = (err as { cause?: { code?: string }; code?: string }).cause?.code ?? (err as { code?: string }).code;
-    if (code === "23505") return fail("exists", "email");
+    if (code === "23505") {
+      // The address may already be a Meesam login (Founder, 9 Dec 2026): the page gives the same answer as for a new
+      // address, so nobody learns from it who is a customer, and the address itself is told how to log in
+      // (at most 3 such e-mails an hour to one address).
+      let known: { locale: string } | undefined;
+      try {
+        known = ((await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT locale FROM core.fn_user_for_login(${email}::citext)`))) as unknown as Array<{ locale: string }>)[0];
+      } catch (e) {
+        console.error(JSON.stringify({ level: "error", at: "auth.register.exists", message: (e as Error).message }));
+      }
+      if (!known) return fail("generic", "");   // another unique value clashed, not the address
+      if (await withinLimits([[`exists:email:${email}`, 3, 60]])) {
+        try { await sendAccountExistsMail(email, known.locale === "ar" ? "ar" : "en"); } catch { /* the page answers the same either way */ }
+      }
+      console.log(JSON.stringify({ level: "info", at: "auth.register", message: "sign-up with an address that already has a login: told by e-mail" }));
+      return redirectTo(req, `/${locale}/check-email`, { email });
+    }
     console.error(JSON.stringify({ level: "error", at: "auth.register", message: (err as Error).message }));
     return fail("generic", "");
   }

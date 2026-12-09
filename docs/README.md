@@ -2256,3 +2256,8 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **As the code stands:** the Operations Console opens for the watch operations lead and publication reviewers; the bench is run by the lead; UAE pairs are judged by the lead or a publication reviewer (ruling of 4 Dec). A System Administrator who is not also the lead cannot open the console.
 - **RULING NEEDED:** (1) whether a System Administrator who is not the lead should open these two pages (needs building); (2) whether a publication reviewer keeps the UAE pairs page and the read-only view of the bench on production.
 
+### 9 Dec 2026: sign-up with an address that already has an account (test 6 note)
+- **Founder's note on test 6:** signing up with an address he had used before, he received no note that the address has an account. **His ruling (9 Dec 2026):** the address is sent an e-mail saying it already has an account and how to log in, and the page says an e-mail has been sent to the address.
+- **Before:** the sign-up form answered "An account with this e-mail already exists", which told any visitor who is a customer. (In his test the earlier account had most likely been removed with the test data, so a new one was created.)
+- **Now:** the form gives the same answer for a new and a known address: the "Check your e-mail" page, whose wording covers both. A known address receives "You already have a Meesam account" with the login link and the forgot-password link, at most three an hour; no account is created or changed.
+

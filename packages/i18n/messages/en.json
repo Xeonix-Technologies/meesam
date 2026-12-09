@@ -127,7 +127,7 @@
   },
   "checkEmail": {
     "title": "Check your e-mail",
-    "body": "We sent a link to {email}. Open it to confirm your address; the link is valid for 24 hours.",
+    "body": "We sent an e-mail to {email}. If this address is new to Meesam, open the link in it to confirm the address; the link is valid for 24 hours. If the address already has a Meesam account, the e-mail says how to log in.",
     "resend": "Send the link again"
   },
   "verifyEmail": {
@@ -462,6 +462,11 @@
       "item": "{mark} ({registry} {number}): {what}, published {date}",
       "more": "and {n} more",
       "button": "Open in Meesam"
+    },
+    "exists": {
+      "subject": "You already have a Meesam account",
+      "body": "Hello,\n\nSomeone tried to create a Meesam account with this e-mail address. The address already has an account, so no new one was created.\n\nIf it was you, log in here:\n{link}\n\nIf you do not remember the password, choose a new one here:\n{forgot}\n\nIf it was not you, nothing has changed and you can ignore this message.\n\nMeesam",
+      "button": "Log in"
     }
   },
   "portfolio": {

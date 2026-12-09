@@ -2251,3 +2251,8 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **Measured on staging (Founder's screenshots, 06:17):** UAE issue 355 with Haiku 5.5. Words inside the pictures: 855 of 855 read, wording found in 820, 107 requests, 159,790 tokens sent and 85,697 received, 562 s, 0 alerts; about USD 0.06 at the provider's list prices. Meanings (read 5 Dec): 1,114 of 1,114 read, a meaning in 531, 28 requests, 24,211 sent and 139,764 received, 626 s, 0 alerts; about USD 0.07. The same work with Sonnet 5.5 would be about USD 2.60 for both. The cards showed no money figure because `AI_PRICES_USD_PER_MTOK` is not set on staging.
 - **Founder's word (9 Dec 2026): "run wider".** Recorded as a new `engine_config` version: `rules.logo_words.wider` and `rules.meaning.wider` are true. It travels to production with the next update, since he ruled both readings in the pilot the same morning. A reading still never starts by itself.
 
+### 9 Dec 2026: the staff test tools on production
+- **Founder's ruling (9 Dec 2026, "for both"):** the Test bench and the UAE pairs page are kept on production for both System Administrators and the watch operations lead. Nothing is hidden, so nothing is built for it.
+- **As the code stands:** the Operations Console opens for the watch operations lead and publication reviewers; the bench is run by the lead; UAE pairs are judged by the lead or a publication reviewer (ruling of 4 Dec). A System Administrator who is not also the lead cannot open the console.
+- **RULING NEEDED:** (1) whether a System Administrator who is not the lead should open these two pages (needs building); (2) whether a publication reviewer keeps the UAE pairs page and the read-only view of the bench on production.
+

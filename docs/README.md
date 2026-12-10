@@ -2297,3 +2297,11 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **What the archives hold:** per language, 45 files of the list by class, one file of the whole list, and one "classheadings" file (the 45 headings with their explanatory notes); the Spanish archive also holds the pairs with English and French. No Arabic.
 - **Loaded:** the 45 headings and 45 explanatory notes in English, French and Spanish. The list itself in the three languages was already held from WIPO's revision file (0023). The Arabic in Meesam is the UAE ministry's: the list (0181) and the headings (0186); no Arabic explanatory notes are held.
 - **Not loaded:** the files are the 2026 version; the address he first gave was the 2027 version (in force 1 Jan 2027). The 2027 list is already held from its revision file; the 2027 headings and notes are not, and may differ in a few classes.
+
+### 10 Dec 2026: the 2027 version of the classification's texts (migration 0188)
+- **Founder:** "I just downloaded 2027": four archives of WIPO's master files for the 13th edition, version 2027 (in force 1 Jan 2027): the texts (en, fr, es), the top structure, the fixed texts and the general remarks.
+- **Loaded:** for 2027, the 45 headings (with their items), the 45 explanatory notes and the general remarks, in English, French and Spanish; and the 2026 texts already held are set beside them, each under its version (`registry.nice_class_version`).
+- **2027 against 2026:** the words of the class 9 heading change (English and French; five headings in Spanish), and the notes of about fifteen classes gain or change an item. In WIPO's 2027 file a heading is a list of items with no punctuation between them; Meesam joins them with "; ", so a comma of the printed heading may read as a semicolon.
+- **Not loaded:** the top structure and the list's texts (the 2027 list is held already from its revision file, 0023); the fixed texts (WIPO's own page labels), except the two labels used in the notes. There is no Arabic for 2027: the ministry's list is the 2026 one.
+- **Open:** which version a page shows on and after 1 Jan 2027 is not built; nothing reads these tables yet.
+

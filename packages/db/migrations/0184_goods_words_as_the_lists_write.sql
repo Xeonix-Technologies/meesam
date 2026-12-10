@@ -100,7 +100,7 @@ BEGIN
     FOR d IN SELECT DISTINCT y.w FROM (SELECT (regexp_matches(g, '([ء-يٱ-ۓ?�]*[?�][ء-يٱ-ۓ?�]*)', 'g'))[1] AS w) y WHERE y.w ~ '[ء-يٱ-ۓ]' ORDER BY y.w LIMIT 200 LOOP
       -- a word of the lists first, written as the lists write it (0184); else the rules as before
       v_lw := watch.fn_goods_word_from_list(d, g);
-      IF v_lw IS NOT NULL THEN ws := ws || d; rs := rs || v_lw; hows := hows || 'known';
+      IF v_lw IS NOT NULL THEN ws := ws || d; rs := rs || v_lw; hows := hows || 'known'::text;
       ELSE
         SELECT * INTO r FROM watch.fn_print_read(d, NULL, NULL, NULL);
         ws := ws || d; rs := rs || r.reading; hows := hows || COALESCE(r.how, '');

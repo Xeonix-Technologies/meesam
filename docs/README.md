@@ -2341,3 +2341,10 @@ slips in Meesam's own copy, both from the way the office's PDF is set: class 12'
 turn, and class 41's first two groups were joined. Both are corrected; the office's wording is unchanged and the list
 still has 337 groups. The agent's sheet itself is not loaded: its English is the office's 2017 translation for about
 211 groups and the agent's own for the rest, and waits for the Founder's ruling.
+
+### 10 Dec 2026: Türkiye's class 41 as the office's page shows it (migration 0193)
+
+The Founder's screenshots of the office's own page for the 2026 list show class 41 with 7 groups, the first one
+holding education and symposiums together. Migration 0192 had made them two on the strength of the 2024 file; that part
+is taken back. The page also confirms the office's wording of 09.12, 35.05 (with its blank and note), 37.01 and 45.10
+as Meesam holds them. The 2026 list has 336 groups, not 337.

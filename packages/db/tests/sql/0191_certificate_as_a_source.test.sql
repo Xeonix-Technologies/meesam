@@ -6,7 +6,7 @@ DO $$ BEGIN
   ASSERT watch.fn_print_word_from_text('ني?ين', 'شركة نيڤين زقزقزق') = 'نيڤين', 'one word of the text fits';
   ASSERT watch.fn_print_word_from_text('ا?دارة', 'خدمات إدارة الأعمال') = 'إدارة', 'a ? standing for nothing (the alef''s hamza): ' || COALESCE(watch.fn_print_word_from_text('ا?دارة', 'خدمات إدارة الأعمال'), '-');
   ASSERT watch.fn_print_word_from_text('ل?ستثمار', 'واحات للاستثمار') = 'للاستثمار', 'a ? standing for two letters (lam-alef)';
-  ASSERT watch.fn_print_word_from_text('ني?ين', 'نيڤين ونيفين') IS NULL, 'two different words fit: no answer';
+  ASSERT watch.fn_print_word_from_text('ني?ين', 'نيڤين نيفين') IS NULL, 'two different words fit: no answer';
   ASSERT watch.fn_print_word_from_text('ني?ين', 'قزقزقز') IS NULL, 'no word fits: no answer';
   ASSERT watch.fn_print_line_from_text('ني?ين زقزقزق ل?ستثمار', 'نيڤين زقزقزق للاستثمار ش.ذ.م.م') = 'نيڤين زقزقزق للاستثمار', 'a whole line, every damaged word found';
   ASSERT watch.fn_print_line_from_text('ني?ين زقزقزق ل?ستثمار', 'نيڤين زقزقزق') IS NULL, 'one damaged word not found: the line is not read from the text';

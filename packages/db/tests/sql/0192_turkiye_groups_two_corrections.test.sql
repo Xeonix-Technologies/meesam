@@ -6,7 +6,7 @@ DO $$ DECLARE n integer; a text; BEGIN
   SELECT body INTO a FROM registry.nice_list_group WHERE list_code = 'TR-TEBLIG-2026' AND class_number = 12 AND seq = 1;
   ASSERT a ~ '^Motorlu kara taşıtları' AND a ~ 'fren disk ve balataları' AND a ~ 'çekme olanlar dahil\)\.$', 'class 12, group 1 is whole: ' || right(a, 60);
   ASSERT (SELECT body FROM registry.nice_list_group WHERE list_code = 'TR-TEBLIG-2026' AND class_number = 12 AND seq = 2) ~ '^Bisikletler', 'class 12, group 2 is the bicycles';
-  ASSERT (SELECT count(*) FROM (SELECT class_number, seq FROM registry.nice_list_group WHERE list_code = 'TR-TEBLIG-2026' GROUP BY 1, 2 HAVING count(*) > 1) x) = 0
+  ASSERT (SELECT count(*) FROM (SELECT class_number, seq FROM registry.nice_list_group WHERE list_code = 'TR-TEBLIG-2026' GROUP BY 1, 2 HAVING count(*) > 1) x) = 0, 'no place is held twice';
 END $$;
 ROLLBACK;
 \echo ALL 0192 TESTS PASSED

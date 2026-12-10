@@ -41,7 +41,7 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 DO $$ BEGIN
-  ASSERT (SELECT m.goods_read FROM watch.published_mark m WHERE m.application_no = '1750002') = 'الخدماتزق القانونيةزق؛ تاجير العقاراتزق؛ القانونيةزق والمواد الغذائية', 'confirmed by the holder: the whole text as read';
+  ASSERT (SELECT m.goods_read FROM watch.published_mark m WHERE m.application_no = '1750002') = 'الخدماتزق القانونيةزق؛ تأجير العقاراتزق؛ القانونيةزق والمواد الغذائية', 'confirmed by the holder: the whole text as read';
 END $$;
 -- the lead types the word that waited: one reading for each word
 SELECT set_config('t175.lead', platform.fn_staff_invite('lead@x175.test', 'Lead OneSeventyFive', 'watch_lead')::text, false);

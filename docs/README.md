@@ -2267,3 +2267,8 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **In Meesam:** both lists as issued (`registry.nice_list_item`); the Arabic of the list in force; the lists' words as words printed whole; and the list as a source for goods readings under "no source, no correction": a whole item must read as an item of a list, not merely contain its words.
 - **Open:** (1) no re-use basis is recorded for holding the ministry's Arabic translation; (2) terms whose English changes on 1 Jan 2027 have no Arabic for the new wording; (3) the 546 lines read from the file alone have one reading, not two; (4) goods shown to accounts are still the print.
 
+### 10 Dec 2026: why the list settled few goods lines, and a view of a looser rule (migration 0182)
+- **Seen on staging (Founder's screenshot, 06:31):** names waiting 0; in use 96 (45 by a bulletin, 48 typed, 3 by the list); proposed 159; goods waiting 36. The list bore out 3 goods lines.
+- **Why so few:** the rule in force asks that the whole item printed with a "?" read as an item of a list. Applicants write most goods in their own words, so an item seldom equals a list item, even when each of its words is on the list.
+- **Founder: "Show me examples if the rule is loosened".** Built as a view on Operations Console → Reading ("Goods: see what a looser rule would accept"): the proposed goods lines, each damaged item as printed and as read, with the answer of the rule in force and of a looser rule (every word of the item is a word of a list), and the words no list has. The watch operations lead and System Administrators only. Nothing is accepted by it; loosening the rule itself needs his ruling.
+

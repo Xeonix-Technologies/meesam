@@ -612,6 +612,19 @@ export const listPrintFixes = (digits = "", all = false, goods = false) => read<
    WHERE CASE WHEN ${digits} <> '' THEN regexp_replace(COALESCE(m.application_no, ''), '[^0-9]', '', 'g') = ${digits}
               ELSE ${all} OR (f.state = 'waiting' AND (f.field = 'goods') = ${goods}) END      -- the list is of what waits; the read ones on request
    ORDER BY (f.state = 'waiting') DESC, f.created_at DESC, f.id LIMIT 60`);
+/**
+ * What a looser rule would accept for goods (migration 0182; Founder, 10 Dec 2026): the proposed goods lines, each
+ * item printed with a "?" as printed and as read, whether it is an item of a list (the rule in force) and whether
+ * every word of it is a word of a list (the looser rule). A view only: nothing is accepted or changed.
+ */
+export interface OpsGoodsTrialItem { printed: string; reads: string; item: boolean; words: boolean; missing: string[] }
+export interface OpsGoodsTrial { id: string; code: string; issue_no: string; application_no: string | null; page: string | null; issue_id: string; mark_id: string; items: OpsGoodsTrialItem[] }
+export const listGoodsTrial = (s: Session) => readAs<OpsGoodsTrial>(s, sql`
+  SELECT f.id, g.code::text, i.issue_no::text, m.application_no, m.extraction ->> 'page' AS page, m.issue_id, m.id AS mark_id,
+         watch.fn_print_goods_trial(f.mark_id, f.printed, f.reading) AS items
+    FROM watch.print_fix f JOIN watch.published_mark m ON m.id = f.mark_id JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
+   WHERE f.field = 'goods' AND f.state = 'proposed'
+   ORDER BY f.created_at DESC, f.id LIMIT 200`);
 /** How many lines were read, and how (rule, same word, Latin spelling, a word read before, a person), and how many wait. */
 export const countPrintFixes = () => read<{ state: string; how: string | null; source: string | null; goods: boolean; n: number }>(sql`
   SELECT f.state, f.how, f.source, (f.field = 'goods') AS goods, count(*)::int AS n FROM watch.print_fix f JOIN watch.published_mark m ON m.id = f.mark_id GROUP BY 1, 2, 3, 4`);

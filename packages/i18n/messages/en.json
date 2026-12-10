@@ -2574,7 +2574,20 @@
           "owner": "confirmed by the owner or agent"
         },
         "goodsWaiting": "Goods and services waiting for the list or the certificate: {n} (nothing to type)",
-        "namesWaiting": "Back to the names waiting"
+        "namesWaiting": "Back to the names waiting",
+        "trial": {
+          "show": "Goods: see what a looser rule would accept (a view only, nothing changes)",
+          "hide": "Hide the looser-rule view",
+          "title": "Proposed goods lines under two rules",
+          "sum": "{lines} proposed goods lines. Under the rule in force (the whole item is an item of the list) {strict} would be accepted. Under the looser rule (every word of the item is a word of the list) {loose} would be accepted. Nothing here is accepted or used.",
+          "none": "The items of this line could not be set side by side.",
+          "reads": "Meesam reads",
+          "itemYes": "Item of the list: yes",
+          "itemNo": "Item of the list: no",
+          "wordsYes": "Every word in the list: yes",
+          "wordsNo": "Every word in the list: no",
+          "missing": "Words no list has"
+        }
       }
     },
     "verify": {

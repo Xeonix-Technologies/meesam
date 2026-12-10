@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { findPublishedNumber, findPublishedWording, listIssues, listPrintFixes, countPrintFixes, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
+import { findPublishedNumber, findPublishedWording, listIssues, listPrintFixes, listGoodsTrial, countPrintFixes, listReadRuns, listReadTests, READ_LANGS, READ_MODELS } from "@/lib/ops";
 import { MarksTable } from "./marks";
 import { RunCard } from "./run-card";
 
@@ -20,9 +20,9 @@ const issueLabel = (i: { code: string; stream: string; issue_no: string; publish
  * stored issue are sent to the AI reader and what it read is shown here. Nothing is loaded among the published
  * marks and nothing reaches an account; the page exists to judge the reader before the reading stage is built.
  */
-export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string; mpall?: string; mpgoods?: string }> }) {
+export default async function OpsReading({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; number?: string; mark?: string; mp?: string; mpall?: string; mpgoods?: string; mptry?: string }> }) {
   const { locale } = await params;
-  const { saved, error, number, mark, mp, mpall, mpgoods } = await searchParams;
+  const { saved, error, number, mark, mp, mpall, mpgoods, mptry } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession();
@@ -38,7 +38,10 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
   const mpAll = mpall === "1";
   // goods wait for the list of goods and services or the certificate, not for typing: they are listed only when asked for
   const mpGoods = mpgoods === "1";
+  const mpTry = mptry === "1";
   const misprints = mayFindWords ? await listPrintFixes(mpDigits, mpAll, mpGoods) : [];
+  // what a looser rule would accept for goods (0182): the lead and System Administrators, a view only
+  const goodsTrial = mpTry && mayFindWords && session ? await listGoodsTrial(session).catch(() => null) : null;
   const misprintCounts: { state: string; how: string | null; source: string | null; goods: boolean; n: number }[] = mayFindWords ? await countPrintFixes() : [];
   const mpN = (state: string, source?: string) => misprintCounts.filter((c) => c.state === state && (source === undefined || c.source === source)).reduce((a, c) => a + c.n, 0);
   const mayOpenPage = lead || myRoles.includes("publication_reviewer");   // as the page route itself
@@ -114,6 +117,29 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
             {!mpDigits ? <p className="ms-cap"><a className="ms-link" href={`/${locale}/ops/reading${mpAll ? "" : "?mpall=1"}#misprints`}>{t(mpAll ? "ops.reading.misprints.onlyWaiting" : "ops.reading.misprints.showRead")}</a>
               {!mpAll ? <> · <a className="ms-link" href={`/${locale}/ops/reading${mpGoods ? "" : "?mpgoods=1"}#misprints`}>{t(mpGoods ? "ops.reading.misprints.namesWaiting" : "ops.reading.misprints.goodsWaiting", { n: misprintCounts.filter((c) => c.state === "waiting" && c.goods).reduce((a, c) => a + c.n, 0) })}</a></> : null}</p> : null}
             {!mpDigits && !mpAll && !mpGoods && misprints.length === 0 ? <p className="ms-sub" role="status">{t("ops.reading.misprints.noneWaiting")}</p> : null}
+            {mayFindWords && !mpDigits ? <p className="ms-cap"><a className="ms-link" href={`/${locale}/ops/reading${mpTry ? "" : "?mptry=1"}#misprints`}>{t(mpTry ? "ops.reading.misprints.trial.hide" : "ops.reading.misprints.trial.show")}</a></p> : null}
+            {mpTry && goodsTrial ? (
+              <div className="ms-note" role="status" style={{ marginBlockEnd: 12 }}>
+                <div className="ms-note__t">{t("ops.reading.misprints.trial.title")}</div>
+                <p className="ms-cap">{t("ops.reading.misprints.trial.sum", { lines: goodsTrial.length, strict: goodsTrial.filter((x) => x.items.length > 0 && x.items.every((i) => i.item)).length, loose: goodsTrial.filter((x) => x.items.length > 0 && x.items.every((i) => i.item || i.words)).length })}</p>
+                <ul className="ms-list">
+                  {goodsTrial.map((x) => (
+                    <li key={x.id}>
+                      <div><span className="num"><bdi dir="ltr">{x.code} {x.application_no ?? "—"}</bdi></span> · {t("news.issue", { no: x.issue_no })}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""}
+                        {mayOpenPage ? <> · <a className="ms-link" href={`/api/ops/page?issue=${x.issue_id}&mark=${x.mark_id}&locale=${locale}#view=FitH`} target="_blank" rel="noopener noreferrer">{t("ops.reading.misprints.openPage")}</a></> : null}</div>
+                      {x.items.length === 0 ? <div className="ms-cap">{t("ops.reading.misprints.trial.none")}</div> : x.items.map((i, k) => (
+                        <div key={k} style={{ marginBlockStart: 4 }}>
+                          <div>{t("ops.reading.misprints.printed")}: <bdi>{i.printed}</bdi></div>
+                          <div>{t("ops.reading.misprints.trial.reads")}: <bdi>{i.reads}</bdi></div>
+                          <div className="ms-cap"><b>{t(i.item ? "ops.reading.misprints.trial.itemYes" : "ops.reading.misprints.trial.itemNo")}</b> · <b>{t(i.item || i.words ? "ops.reading.misprints.trial.wordsYes" : "ops.reading.misprints.trial.wordsNo")}</b>
+                            {i.missing.length > 0 ? <> · {t("ops.reading.misprints.trial.missing")}: <bdi>{i.missing.join("، ")}</bdi></> : null}</div>
+                        </div>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <ul className="ms-list">
               {misprints.map((x) => (
                 <li key={x.id}>

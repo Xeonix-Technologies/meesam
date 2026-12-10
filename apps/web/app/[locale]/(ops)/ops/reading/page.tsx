@@ -148,6 +148,7 @@ export default async function OpsReading({ params, searchParams }: { params: Pro
                     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                       <div><b>{t(`ops.reading.misprints.state.${x.state}`)}</b> · <span className="num"><bdi dir="ltr">{x.code} {x.application_no ?? "—"}</bdi></span> · {t("news.issue", { no: x.issue_no })}{x.page ? ` · ${t("news.page", { n: x.page })}` : ""} · {t(`ops.reading.misprints.field.${x.field}`)}</div>
                       <div>{t("ops.reading.misprints.printed")}: <bdi>{x.printed}</bdi></div>
+                      {x.certificate_says && x.state === "waiting" ? <div>{t("ops.reading.misprints.certificateSays")}: <bdi>{x.certificate_says}</bdi></div> : null}
                       <div className="ms-cap">{x.how ? t(`ops.reading.misprints.how.${x.how}`) : t("ops.reading.misprints.how.none")}{x.source ? ` · ${t(`ops.reading.misprints.source.${x.source}`)}` : ""}{x.by_name ? ` · ${x.by_name}` : ""}{x.said !== null ? <> · {t("ops.reading.misprints.said")}{x.said ? <>: <bdi>{x.said}</bdi></> : null}</> : null}
                         {/* the page as the registry printed it, to check the word against (Founder, 7 Dec 2026) */}
                         {mayOpenPage ? <> · <a className="ms-link" href={`/api/ops/page?issue=${x.issue_id}&mark=${x.mark_id}&locale=${locale}#view=FitH`} target="_blank" rel="noopener noreferrer">{t("ops.reading.misprints.openPage")}</a></> : null}</div>

@@ -2321,3 +2321,15 @@ item is found in the ministry's Arabic lists (13th edition of 2026 first, then t
 and the wording is that number's term in WIPO's list in force. An item that is in no list stays as published and is
 marked so; Meesam translates nothing here. Open: Arabic as a language to read into (for bulletins of other
 registries), and the lists of other Arab registries where their Arabic differs from the UAE ministry's.
+
+### 10 Dec 2026: the certificate as a source for a reading (migration 0191)
+
+Founder ruling of 8 Dec 2026 ("no source, no correction"; the issued certificate is one of the sources). When a
+certificate is read, the owner's name and the goods it prints are kept with the reading. Where the registry printed the
+same number's applicant, wording or goods with a "?", Meesam looks for each damaged word in the certificate's own text:
+when every damaged word is found, the reading is in use with the source "certificate" and the holder is not asked.
+Where Meesam already holds a whole proposal and the certificate says something else, nothing is decided by Meesam: the
+line goes to the lead, who sees "The certificate of this number reads" beside it on the Reading page. The certificate
+must carry the record's own number. The registry's print and the trademark record are not changed. Ruling needed: a
+certificate uploaded in one account bears the reading out for every account holding that number, as the holder's "Yes,
+that is right" already does.

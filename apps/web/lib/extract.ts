@@ -35,7 +35,7 @@ Fields and formats:
 - mark_type: word, device or combined (word + figurative element).
 - mark_text_ar: the mark's Arabic wording as printed, or null. mark_text_en: the Latin-script wording, or null.
 - classes: array of Nice class numbers (integers 1..45).
-- goods: the goods/services specification as printed (one string; Arabic or English as printed; keep it short if very long).
+- goods: the goods/services specification as printed (one string; Arabic or English as printed, never translated; where it is very long, the first 1,500 characters exactly as printed).
 - application_no, registration_no: as printed (digits/characters only, no labels).
 - filing_date, acceptance_date, publication_date, opposition_end, registration_date, expiry_date, renewal_date: ISO dates YYYY-MM-DD; convert Hijri or dd/mm/yyyy as needed; null when absent.
 - owner_name: the proprietor as printed.

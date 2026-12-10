@@ -2587,7 +2587,8 @@
           "wordsYes": "Every word in the list: yes",
           "wordsNo": "Every word in the list: no",
           "missing": "Words no list has"
-        }
+        },
+        "certificateSays": "The certificate of this number reads"
       }
     },
     "verify": {

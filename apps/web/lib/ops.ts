@@ -602,9 +602,9 @@ export const findPublishedWording = (words: string) => read<FoundWording>(sql`
  * Administrator to type the word; the ones read are listed after them and can be corrected. The print is never rewritten.
  */
 export interface OpsPrintFix { id: string; code: string; issue_no: string; application_no: string | null; page: string | null; field: string; printed: string; reading: string;
-  how: string | null; state: string; source: string | null; said: string | null; by_name: string | null; issue_id: string; mark_id: string; waiting: number }
+  how: string | null; state: string; source: string | null; said: string | null; by_name: string | null; issue_id: string; mark_id: string; waiting: number; /** what a certificate of this number reads, where it differs from the reading held (migration 0191) */ certificate_says: string | null }
 export const listPrintFixes = (digits = "", all = false, goods = false) => read<OpsPrintFix>(sql`
-  SELECT f.id, g.code::text, i.issue_no::text, m.application_no, m.extraction ->> 'page' AS page, f.field, f.printed, f.reading, f.how, f.state, f.source,
+  SELECT f.id, g.code::text, i.issue_no::text, m.application_no, m.extraction ->> 'page' AS page, f.field, f.printed, f.reading, f.how, f.state, f.source, f.certificate_says,
          (SELECT string_agg(COALESCE(a.note, ''), ' · ') FROM watch.print_fix_answer a WHERE a.fix_id = f.id AND a.answer = 'not_right') AS said,
          (SELECT u.name FROM core.app_user u WHERE u.id = f.decided_by_user_id) AS by_name,
          m.issue_id, m.id AS mark_id, (count(*) FILTER (WHERE f.state = 'waiting') OVER ())::int AS waiting

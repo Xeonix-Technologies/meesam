@@ -75,6 +75,14 @@ export async function readCertificates(s: Session, recordId: string): Promise<Ce
         SELECT core.fn_certificate_reading_set(${d.id}::uuid, ${date}::date, ${filing}::date, ${applicationNo}::text, ${registrationNo}::text, ${f?.confidence ?? 0}::numeric, ${f?.source ?? null}::text, ${ex?.model ?? null}::text,
                                                ${ex?.usage?.input_tokens ?? null}::int, ${ex?.usage?.output_tokens ?? null}::int, ${registeredOn}::date,
                                                ${office}::text, ${classes}::smallint[], ${name(ex?.fields.mark_text_ar)}::text, ${name(ex?.fields.mark_text_en)}::text)`));
+      // the owner's name and the goods the certificate prints are a source for the readings of what the registry printed
+      // with a "?" under this number (Founder ruling 8 Dec 2026; migration 0191); a failure here leaves the reading as it is
+      try {
+        const long = (x: typeof f, max: number) => (x && typeof x.value === "string" && x.confidence >= minConfidence() ? x.value.trim().slice(0, max) || null : null);
+        await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_certificate_reading_text_set(${d.id}::uuid, ${long(ex?.fields.owner_name, 600)}::text, ${long(ex?.fields.goods, 8000)}::text)`));
+      } catch (e) {
+        console.error(JSON.stringify({ level: "warn", at: "certificate.text", record: recordId, document: d.id, message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
+      }
       if (date) out.read++; else out.unclear++;
     } catch (e) {
       // the reader did not answer: the certificate stays unread and can be read again

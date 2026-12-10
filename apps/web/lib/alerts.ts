@@ -16,7 +16,7 @@ export interface AlertRow {
   deadline: string | null; days_left: number | null; deadline_by_hand: boolean; record_id: string; registry_code: string; /** the registry where the trademark itself is filed */ home_code: string | null;
   mark_text: I18nText | null; number: string | null; record_classes: number[];
   pub_text: I18nText | null; pub_no: string | null; pub_classes: number[]; /** the registry printed the class label and left it blank */ pub_classes_blank: boolean; applicant_name: string | null; applicant_country: string | null; agent_name: string | null;
-  published_on: string; issue_no: string; /** found in an issue loaded as history (migration 0118): Very high only, never e-mailed */ past: boolean; score: number; goods: string | null;
+  published_on: string; issue_no: string; /** found in an issue loaded as history (migration 0118): Very high only, never e-mailed */ past: boolean; score: number; goods: string | null; /** the goods item by item in the official list's wording of the language asked for (migration 0190); t is null where the item is in no list */ goods_official: GoodsItem[] | null;
   /** translation into the reader's language, beside the registry's own text (migration 0080) */
   /** what the comparison of the two pictures found (migration 0143); null where the pictures were not matched */
   picture: { band: "very_high" | "high" | "medium"; siglip?: number; dino?: number; same?: boolean } | null;
@@ -30,9 +30,14 @@ export interface AlertRow {
 
 export const ALERT_VIEWS = ["open", "new", "all"] as const;
 export type AlertView = (typeof ALERT_VIEWS)[number];
+/** One item of published goods and services: p as published, t the official list's wording in the language asked for (null: in no list), no its basic number. */
+export type GoodsItem = { p: string; t: string | null; no: string | null };
+/** The languages WIPO's list of goods and services is held in (registry.nice_term), beside the registry's own. */
+export const GOODS_LANGS = ["en", "fr", "es"] as const;
 export const DISMISS_REASONS = ["not_similar", "different_goods", "same_owner", "coexistence", "other"] as const;
 
-export async function listAlerts(s: Session, view: AlertView, recordId?: string, sameClassOnly = false, lang = "en"): Promise<AlertRow[]> {
+export async function listAlerts(s: Session, view: AlertView, recordId?: string, sameClassOnly = false, lang = "en", goodsLang?: string): Promise<AlertRow[]> {
+  const gl = goodsLang && (GOODS_LANGS as readonly string[]).includes(goodsLang) ? goodsLang : null;
   const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
     SELECT a.id, a.risk_band::text AS band, a.status::text, a.dismiss_reason, a.created_at, a.opposition_deadline::text AS deadline,
            -- days remaining count to the end of the last day in the registry's own time zone
@@ -42,7 +47,7 @@ export async function listAlerts(s: Session, view: AlertView, recordId?: string,
            m.mark_text AS pub_text, m.application_no AS pub_no, m.classes::int[] AS pub_classes, COALESCE(m.extraction -> 'not_printed' ? 'classes', false) AS pub_classes_blank, m.applicant_name, m.applicant_country, m.agent_name,
            m.publication_date::text AS published_on, i.issue_no, i.past, c.score::float8 AS score, c.explanation ->> 'class' AS class_kind, c.class_overlap::int[] AS class_overlap,
            COALESCE(c.explanation -> 'reasons', '[]'::jsonb) AS reasons, c.picture, c.logo, c.meaning, (m.extraction ? 'image_key') AS pub_image,
-           (SELECT d.id FROM core.document d WHERE d.id = r.mark_image_doc_id AND d.removed_at IS NULL AND d.content_type LIKE 'image/%') AS own_image, m.extraction ->> 'goods' AS goods, CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t
+           (SELECT d.id FROM core.document d WHERE d.id = r.mark_image_doc_id AND d.removed_at IS NULL AND d.content_type LIKE 'image/%') AS own_image, m.extraction ->> 'goods' AS goods, CASE WHEN ${gl}::text IS NULL THEN NULL ELSE watch.fn_goods_official(COALESCE(m.goods_read, m.extraction ->> 'goods'), m.classes::int[], ${gl}::text) END AS goods_official, CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t
       FROM watch.alert a
       JOIN watch.candidate c ON c.id = a.candidate_id
       JOIN watch.published_mark m ON m.id = c.published_mark_id AND m.registry_id = a.registry_id

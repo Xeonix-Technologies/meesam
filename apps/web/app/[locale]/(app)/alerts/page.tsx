@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
-import { ALERT_VIEWS, DISMISS_REASONS, listAlerts, pendingIssues, type AlertRow, type AlertView } from "@/lib/alerts";
+import { ALERT_VIEWS, DISMISS_REASONS, GOODS_LANGS, listAlerts, pendingIssues, type AlertRow, type AlertView } from "@/lib/alerts";
 import { Empty, MarkName, PageHead } from "@/components/ms";
 import { OtherAccount } from "@/components/OtherAccount";
+import { GoodsOfficial } from "@/components/GoodsOfficial";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +17,9 @@ const BAND: Record<string, string> = { very_high: "flag flag-red", high: "flag f
  * says a mark is likely to be confused with another; the decision to act is the reader's.
  * The registry's own wording is shown as published (R5: what a registry publishes is kept apart from what an account enters).
  */
-export default async function Alerts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ view?: string; saved?: string; error?: string; for?: string; record?: string; cls?: string }> }) {
+export default async function Alerts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ view?: string; saved?: string; error?: string; for?: string; record?: string; cls?: string; gl?: string }> }) {
   const { locale } = await params;
-  const { view: viewRaw, saved, error, for: forAccount, record, cls } = await searchParams;
+  const { view: viewRaw, saved, error, for: forAccount, record, cls, gl: glRaw } = await searchParams;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -27,7 +28,10 @@ export default async function Alerts({ params, searchParams }: { params: Promise
   const t = translator(locale);
   const view: AlertView = (ALERT_VIEWS as readonly string[]).includes(viewRaw ?? "") ? (viewRaw as AlertView) : "open";
   const recordId = record && /^[0-9a-f-]{36}$/.test(record) ? record : undefined;
-  const [alerts, pending] = await Promise.all([listAlerts(session, view, recordId, cls === "same", locale), pendingIssues(session)]);
+  const gl = (GOODS_LANGS as readonly string[]).includes(glRaw ?? "") ? glRaw : undefined;
+  const [alerts, pending] = await Promise.all([listAlerts(session, view, recordId, cls === "same", locale, gl), pendingIssues(session)]);
+  // the same list with the goods in another language of the official list (migration 0190); everything else stays
+  const goodsHref = (l: string | undefined, id: string) => `/${locale}/alerts?view=${view}${cls === "same" ? "&cls=same" : ""}${recordId ? `&record=${recordId}` : ""}${l ? `&gl=${l}` : ""}#a-${id}`;
   const canAct = session.role !== "viewer";
   const reasonText = (a: AlertRow) => {
     return a.reasons.map((r) => t(`alerts.reasons.${r.code}${(r as { weak?: boolean }).weak ? "_weak" : ""}`, { script: r.script ? t(`alerts.script.${r.script}`) : "", pct: typeof r.score === "number" ? Math.round(r.score * 100) : 0, word: r.word ?? "" }));
@@ -89,12 +93,18 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                     {a.applicant_name ? <div className="ms-cap">{t("alerts.applicant")}: <span dir="auto">{a.applicant_name}</span>{a.applicant_country ? <span className="num"> · {a.applicant_country}</span> : null}{a.t?.applicant_name ? <div className="tr-line" dir="auto">{a.t.applicant_name}</div> : null}</div> : null}
                     {a.agent_name ? <div className="ms-cap">{t("alerts.agent")}: <span dir="auto">{a.agent_name}</span>{a.t?.agent_name ? <div className="tr-line" dir="auto">{a.t.agent_name}</div> : null}</div> : null}
                     {a.goods ? (
-                      <details className="al-goods"><summary>{t("alerts.goods")}</summary>
+                      <details className="al-goods" id={`a-${a.id}`} open={!!gl}><summary>{t("alerts.goods")}</summary>
+                        <div className="gl-row">
+                          <Link href={goodsHref(undefined, a.id)} scroll={false} className={gl ? "gl-btn" : "gl-btn gl-btn--on"} aria-current={gl ? undefined : "true"}>{t("goodsOfficial.asPublished")}</Link>
+                          {GOODS_LANGS.map((l) => <Link key={l} href={goodsHref(l, a.id)} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
+                        </div>
+                        {gl && a.goods_official ? <GoodsOfficial items={a.goods_official} lang={gl} t={t} /> : <>
                         <p className="ms-cap" dir="auto">{a.goods}</p>
                         {a.t?.goods ? <p className="ms-cap tr-line" dir="auto">{a.t.goods}</p> : null}
+                        </>}
                       </details>
                     ) : null}
-                    {a.t && (a.t.applicant_name || a.t.agent_name || a.t.goods) ? <div className="ms-cap al-trnote">{t("alerts.translationNote")}</div> : null}
+                    {a.t && (a.t.applicant_name || a.t.agent_name || (a.t.goods && !gl)) ? <div className="ms-cap al-trnote">{t("alerts.translationNote")}</div> : null}
                   </section>
                 </div>
                 <div className="al-why">

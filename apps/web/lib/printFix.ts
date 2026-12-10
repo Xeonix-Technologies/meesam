@@ -41,3 +41,18 @@ export async function recordMarkEmail(s: Session, recordId: string): Promise<str
     return null;
   }
 }
+
+/**
+ * A trademark's goods and services as the registry published them, and, when a language is asked for, each item in
+ * the official list's own wording of that language (migration 0190; Founder, 10 Dec 2026: "using the official list,
+ * not our translation"). An item that is in no list comes back as published. A failure shows nothing.
+ */
+export async function recordPublishedGoods(s: Session, recordId: string, lang: string | null): Promise<{ goods: string; issue_no: string | null; published_on: string | null; items: { p: string; t: string | null; no: string | null }[] | null } | null> {
+  try {
+    const l = lang && /^[a-z]{2}$/.test(lang) ? lang : null;
+    return rows<{ g: { goods: string; issue_no: string | null; published_on: string | null; items: { p: string; t: string | null; no: string | null }[] | null } | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT watch.fn_record_published_goods(${recordId}::uuid, ${l}::text) AS g`)))[0]?.g ?? null;
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "goods.official", message: (e as Error).message }));
+    return null;
+  }
+}

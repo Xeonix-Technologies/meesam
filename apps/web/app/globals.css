@@ -537,6 +537,16 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 .al-goods { margin-block-start: 6px; } .al-goods summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); }
 .al-goods p { max-block-size: 12em; overflow: auto; margin-block: 4px; line-height: 1.6; }
 .al-trnote { margin-block-start: 6px; font-style: italic; }
+/* goods and services in another language of the official list (migration 0190): small language buttons, then one
+   line per item; an item that is in no list stays as published, marked */
+.gl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 6px; }
+.gl-btn { font-size: 12px; line-height: 1; padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink-muted); text-decoration: none; }
+.gl-btn--on { background: var(--surface-sunken); color: var(--ink); font-weight: 600; }
+.gl-list { list-style: none; margin: 0; padding: 0; max-block-size: 16em; overflow-y: auto; font-size: 13px; line-height: 1.6; }
+.gl-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding-block: 2px; overflow-wrap: anywhere; }
+.gl-no, .gl-tag { font-size: 11px; color: var(--ink-muted); }
+.gl-kept { color: var(--ink-muted); }
+.gl-note { margin-block-start: 6px; font-style: italic; }
 
 /* reviewer queue: the translation of a field in its own box under the registry's text, so the two never mix */
 .tr-under { display: flex; gap: 10px; align-items: baseline; margin-block-start: 6px; padding: 8px 12px; border-radius: 10px; background: var(--surface-sunken); border-inline-start: 3px solid var(--line-strong); font-size: 14px; line-height: 1.6; }

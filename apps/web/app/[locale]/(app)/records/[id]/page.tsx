@@ -16,9 +16,10 @@ import { listDirectory } from "@/lib/appointments";
 import { appUrl } from "@/lib/mail";
 import { timerLabel } from "@/lib/timers";
 import { getRecord } from "@/lib/records";
-import { otherMatches, recordNews, recordWatch } from "@/lib/alerts";
+import { GOODS_LANGS, otherMatches, recordNews, recordWatch } from "@/lib/alerts";
+import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
-import { listPrintFixes, recordMarkEmail } from "@/lib/printFix";
+import { listPrintFixes, recordMarkEmail, recordPublishedGoods } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
@@ -40,9 +41,9 @@ const TABLE_NAMES: Record<string, true> = { record: true, record_class: true, re
 const EVENTS = ["accepted", "office_action", "response_filed", "published", "opposed", "appealed", "registered", "declaration_of_use", "recordal", "renewed", "challenged", "enforcement", "refused", "withdrawn", "cancelled", "expired"];
 
 /** Trademark record (Owner 3.4 / Agency 3.4; Pilot Prototype screen 4), laid out per item 37 as amended by item 42. */
-export default async function RecordPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ tab?: string; error?: string; saved?: string; created?: string; for?: string }> }) {
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ tab?: string; error?: string; saved?: string; created?: string; for?: string; gl?: string }> }) {
   const { locale, id } = await params;
-  const { tab: tabRaw, error, saved, created, for: forAccount } = await searchParams;
+  const { tab: tabRaw, error, saved, created, for: forAccount, gl: glRaw } = await searchParams;
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -67,6 +68,9 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   // a "?" the registry printed inside an Arabic word: Meesam's reading, for the holder to approve (Founder, 7 Dec 2026)
   const printFixes = tab === "mark" || tab === "overview" ? (await listPrintFixes(session, id)).filter((f) => f.answer === null) : [];
   const printedEmail = tab === "mark" ? await recordMarkEmail(session, id) : null;
+  // the goods and services the registry published for this trademark, readable in the official list's other languages (migration 0190)
+  const gl = (GOODS_LANGS as readonly string[]).includes(glRaw ?? "") ? glRaw : undefined;
+  const pubGoods = tab === "mark" ? await recordPublishedGoods(session, id, gl ?? null) : null;
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -519,6 +523,15 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         );
       })() : null}
 
+      {pubGoods ? (
+        <details className="al-goods no-print" id="published-goods" open={!!gl}><summary>{t("goodsOfficial.title", { issue: pubGoods.issue_no ?? "—", date: pubGoods.published_on ? formatDate(pubGoods.published_on, locale) : "—" })}</summary>
+          <div className="gl-row">
+            <Link href={`/${locale}/records/${id}?tab=mark#published-goods`} scroll={false} className={gl ? "gl-btn" : "gl-btn gl-btn--on"} aria-current={gl ? undefined : "true"}>{t("goodsOfficial.asPublished")}</Link>
+            {GOODS_LANGS.map((l) => <Link key={l} href={`/${locale}/records/${id}?tab=mark&gl=${l}#published-goods`} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
+          </div>
+          {gl && pubGoods.items ? <GoodsOfficial items={pubGoods.items} lang={gl} t={t} /> : <p className="ms-cap" dir="auto">{pubGoods.goods}</p>}
+        </details>
+      ) : null}
       {printedEmail ? <p className="ms-cap no-print">{t("markEmail.record")}: <bdi dir="ltr">{printedEmail}</bdi></p> : null}
       {printFixes.map((f) => (
         <div key={f.fix_id} className="ms-note ms-note--warn no-print" role="status"><div>

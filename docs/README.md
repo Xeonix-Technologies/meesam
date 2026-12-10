@@ -2311,3 +2311,13 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **Loaded as issued:** 2026, 337 groups; 2024, 335 groups. Eleven classes differ between the two (1, 7, 9, 10, 11, 12, 17, 21, 25, 35, 41). The articles of the 2024 communiqué (its legal text) were not loaded, only the list.
 - **Use:** none yet. Other registries are out of the pilot (ruling of 9 Dec); the list is kept for when Türkiye's bulletins are watched, where published goods follow these groups.
 
+### 10 Dec 2026: published goods in the official list's other languages (migration 0190)
+
+Founder, 10 Dec 2026: next to the trade mark, small buttons, one per language; a French owner or agent whose mark was
+published in Arabic clicks FR and reads the goods and services in French, "using the official list. Not our
+translation". On an alert's "Goods or services as published" and on a trademark's Mark tab, the buttons "As
+published", EN, FR, ES show each item of the published goods in the official list's own wording of that language: the
+item is found in the ministry's Arabic lists (13th edition of 2026 first, then the 10th), which gives its basic number,
+and the wording is that number's term in WIPO's list in force. An item that is in no list stays as published and is
+marked so; Meesam translates nothing here. Open: Arabic as a language to read into (for bulletins of other
+registries), and the lists of other Arab registries where their Arabic differs from the UAE ministry's.

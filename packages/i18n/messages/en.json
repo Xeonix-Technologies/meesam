@@ -3709,5 +3709,17 @@
   },
   "markEmail": {
     "record": "E-mail the registry printed with this trademark"
+  },
+  "goodsOfficial": {
+    "title": "Goods and services as published (issue {issue}, {date})",
+    "asPublished": "As published",
+    "lang": {
+      "en": "English",
+      "fr": "French",
+      "es": "Spanish"
+    },
+    "number": "The item's number in the official list",
+    "kept": "not in the official list, shown as published",
+    "note": "{found} of {all} items are items of the official list of goods and services and are shown in the list's own {language} wording. This is not a translation by Meesam. The registry's own text is the official one."
   }
 }

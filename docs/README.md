@@ -2333,3 +2333,11 @@ line goes to the lead, who sees "The certificate of this number reads" beside it
 must carry the record's own number. The registry's print and the trademark record are not changed. Ruling needed: a
 certificate uploaded in one account bears the reading out for every account holding that number, as the holder's "Yes,
 that is right" already does.
+
+### 10 Dec 2026: two corrections to Türkiye's 2026 groups (migration 0192)
+
+Comparing the office's 2026 list as held with the Turkish-English sheet of the Founder's Turkish agent showed two
+slips in Meesam's own copy, both from the way the office's PDF is set: class 12's first group was cut in two at a page
+turn, and class 41's first two groups were joined. Both are corrected; the office's wording is unchanged and the list
+still has 337 groups. The agent's sheet itself is not loaded: its English is the office's 2017 translation for about
+211 groups and the agent's own for the rest, and waits for the Founder's ruling.

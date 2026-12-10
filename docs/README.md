@@ -2305,3 +2305,9 @@ Founder, 27 Nov 2026, on the five open points of the note above:
 - **Not loaded:** the top structure and the list's texts (the 2027 list is held already from its revision file, 0023); the fixed texts (WIPO's own page labels), except the two labels used in the notes. There is no Arabic for 2027: the ministry's list is the 2026 one.
 - **Open:** which version a page shows on and after 1 Jan 2027 is not built; nothing reads these tables yet.
 
+### 10 Dec 2026: Türkiye's goods and services list in Turkish (migration 0189)
+- **Founder:** "I just added files in Turkish": "2026 Sınıflandırma Tebliği Mal Ve Hizmet Listesi.pdf" (27 pages) and "Mal ve Hizmet Sınıflandırma Listesi_2024.doc" (the 2024 communiqué with its annexed list).
+- **What they are:** the Turkish office's own list: for each of the 45 classes, the groups of goods or services an application in Türkiye is written with. It is not a Turkish translation of WIPO's alphabetical list, and its groups carry no basic numbers.
+- **Loaded as issued:** 2026, 337 groups; 2024, 335 groups. Eleven classes differ between the two (1, 7, 9, 10, 11, 12, 17, 21, 25, 35, 41). The articles of the 2024 communiqué (its legal text) were not loaded, only the list.
+- **Use:** none yet. Other registries are out of the pilot (ruling of 9 Dec); the list is kept for when Türkiye's bulletins are watched, where published goods follow these groups.
+

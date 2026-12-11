@@ -159,7 +159,8 @@
     "title": "Reset your password",
     "body": "Enter your e-mail; if it belongs to an account we will send a reset link.",
     "sent": "If that address belongs to an account, a reset link is on its way.",
-    "submit": "Send reset link"
+    "submit": "Send reset link",
+    "bodyFilled": "No e-mail has been sent yet. Check the address below and press “Send reset link”; if it belongs to an account we will send the link."
   },
   "reset": {
     "title": "Choose a new password",

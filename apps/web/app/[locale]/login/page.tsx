@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { isLocale, translator } from "@meesam/i18n";
 import { AuthShell } from "@/components/AuthShell";
 import { Field } from "@/components/Field";
+import { ForgotLink } from "@/components/ForgotLink";
 import { getSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function Login({ params, searchParams }: { params: Promise<
         <Field label={t("common.email")} name="email"><input id="email" name="email" type="email" required dir="ltr" autoComplete="email" defaultValue={email} /></Field>
         <Field label={t("common.password")} name="password"><input id="password" name="password" type="password" required autoComplete="current-password" /></Field>
         <div className="actions">
-          <Link href={`/${locale}/forgot-password`} className="muted">{t("login.forgot")}</Link>
+          <ForgotLink href={`/${locale}/forgot-password`} label={t("login.forgot")} />
           <button type="submit" className="button">{t("nav.login")}</button>
         </div>
       </form>

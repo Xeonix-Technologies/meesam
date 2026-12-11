@@ -35,13 +35,19 @@ export async function publicPrices(): Promise<PublicPrices> {
 }
 
 /** Feedback from a signed-in user (ruling R11; migration 0077). At most 10 an hour per account. */
-export async function addFeedback(s: Session, body: string, page: string | null, locale: string): Promise<"ok" | "limit"> {
+export async function addFeedback(s: Session, body: string, page: string | null, locale: string): Promise<"limit" | { id: string }> {
   return withAccount(db(), { accountId: s.accountId, userId: s.userId }, async (tx) => {
     const ok = (await tx.execute(sql`SELECT platform.fn_rate_hit(${`feedback:${s.accountId}`}, 10, interval '1 hour') AS ok`)) as unknown as Array<{ ok: boolean }>;
     if (ok[0]?.ok === false) return "limit";
-    await tx.execute(sql`SELECT platform.fn_feedback_add(${body}, ${page}, ${locale})`);
-    return "ok";
+    const r = (await tx.execute(sql`SELECT platform.fn_feedback_add(${body}, ${page}, ${locale}) AS id`)) as unknown as Array<{ id: string }>;
+    return { id: String(r[0]!.id) };
   });
+}
+
+/** The screenshots sent with a feedback note (migration 0199): where each is kept. Only the note's own writer, once. */
+export async function attachToFeedback(s: Session, id: string, files: Array<{ key: string; name: string; type: string; size: number }>): Promise<boolean> {
+  const r = (await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`SELECT platform.fn_feedback_attach(${id}::uuid, ${JSON.stringify(files)}::jsonb) AS ok`))) as unknown as Array<{ ok: boolean }>;
+  return Boolean(r[0]?.ok);
 }
 
 /**

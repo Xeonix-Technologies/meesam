@@ -1572,7 +1572,9 @@
       "when": "When",
       "who": "From",
       "text": "Message",
-      "signedOut": "From the Contact form, signed out"
+      "signedOut": "From the Contact form, signed out",
+      "openShot": "Open the screenshot",
+      "shot": "Screenshot {n}"
     },
     "certificates": {
       "title": "Certificates",
@@ -3612,8 +3614,15 @@
     "errors": {
       "length": "Write between 5 and 4,000 characters.",
       "limit": "You have sent several messages in the last hour. Please try again later.",
-      "generic": "That could not be sent. Please try again."
-    }
+      "generic": "That could not be sent. Please try again.",
+      "shotsCount": "Three screenshots at most. Nothing was sent.",
+      "shotsSize": "A screenshot is larger than 5 MB. Nothing was sent.",
+      "shotsType": "A file is not a PNG, JPG or WebP picture. Nothing was sent."
+    },
+    "shots": "Screenshots (optional)",
+    "shotsHint": "Drop up to 3 screenshots here, choose them, or paste one with Ctrl+V. PNG, JPG or WebP, up to 5 MB each.",
+    "shotsWaiting": "{n} picture(s) ready to send:",
+    "savedNoShots": "Thank you. Your note was saved, but the screenshots could not be stored. Please send them again with a short note."
   },
   "publications": {
     "title": "Publications",
@@ -3796,7 +3805,9 @@
     },
     "number": "The item's number in the official list",
     "kept": "not in the official list, shown as published",
-    "note": "{found} of {all} items are items of the official list of goods and services and are shown in the list's own {language} wording. This is not a translation by Meesam. The registry's own text is the official one."
+    "note": "{found} of {all} items are items of the official list of goods and services and are shown in the list's own {language} wording. This is not a translation by Meesam. The registry's own text is the official one.",
+    "readIn": "Read the goods in:",
+    "asFiled": "As filed"
   },
   "confirmBackup": {
     "ok": {

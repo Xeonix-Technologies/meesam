@@ -19,7 +19,7 @@ import { getRecord } from "@/lib/records";
 import { GOODS_LANGS, otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
-import { listPrintFixes, recordMarkEmail, recordPublishedGoods } from "@/lib/printFix";
+import { listPrintFixes, recordMarkEmail, ownGoodsOfficial, recordPublishedGoods } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
 import { bestMarkImage } from "@/lib/markImage";
 import { DOC_TYPES } from "@/lib/upload";
@@ -75,6 +75,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   // the goods and services the registry published for this trademark, readable in the official list's other languages (migration 0190)
   const gl = (GOODS_LANGS as readonly string[]).includes(glRaw ?? "") ? glRaw : undefined;
   const pubGoods = tab === "mark" ? await recordPublishedGoods(session, id, gl ?? null) : null;
+  // the record's own goods in the official list's wording of the language chosen (Founder, 11 Dec 2026: the buttons were looked for beside the goods read from the certificate)
+  const ownGoods: Awaited<ReturnType<typeof ownGoodsOfficial>> = tab === "mark" && gl ? await ownGoodsOfficial(session, r.classes.map((c) => ({ id: c.id, number: c.number, goods: c.terms?.map((x) => x.ar ?? x.en ?? "").filter(Boolean).join("; ") ?? "" })), gl) : {};
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -593,6 +595,14 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               </div>
             </Panel>
             <Panel title={t("record.classesTitle")} sub={r.can_edit ? t("record.classesEditSub") : undefined}>
+              {r.classes.some((c) => c.terms?.length) ? (
+                <div className="gl-row no-print" id="own-goods">
+                  <span className="ms-cap">{t("goodsOfficial.readIn")}</span>
+                  <Link href={`/${locale}/records/${id}?tab=mark#own-goods`} scroll={false} className={gl ? "gl-btn" : "gl-btn gl-btn--on"} aria-current={gl ? undefined : "true"}>{t("goodsOfficial.asFiled")}</Link>
+                  {GOODS_LANGS.map((l) => <Link key={l} href={`/${locale}/records/${id}?tab=mark&gl=${l}#own-goods`} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
+                </div>
+              ) : null}
+              {gl ? r.classes.map((c) => ownGoods[c.id]?.length ? <div key={c.id}><div className="ms-cap"><b>{t("record.classNumber")} <span className="num">{c.number}</span></b></div><GoodsOfficial items={ownGoods[c.id]!} lang={gl} t={t} /></div> : null) : null}
               {r.can_edit ? (
                 <form method="post" action={`/api/records/${id}/classes`} className="form">
                   <input type="hidden" name="locale" value={locale} />

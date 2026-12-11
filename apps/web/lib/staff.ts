@@ -139,12 +139,19 @@ export const requestBackup = (by: Session, restoreTest: boolean) =>
 
 /** Feedback written by signed-in users (ruling R11; migration 0077), newest first. */
 export interface FeedbackItem { id: string; created_at: string; body: string; page: string | null; user_name: string | null; account_name: I18nText | null;
-  /** 'contact': a message from the public Contact form (0163), with its topic and the visitor's name and address */ kind: "feedback" | "contact"; topic: string | null; contact_name: string | null; contact_email: string | null }
+  /** 'contact': a message from the public Contact form (0163), with its topic and the visitor's name and address */ kind: "feedback" | "contact"; topic: string | null; contact_name: string | null; contact_email: string | null;
+  /** how many screenshots came with the note (migration 0199) */ shots: number }
 export async function listFeedback(): Promise<FeedbackItem[]> {
   return rows<FeedbackItem>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`
-    SELECT f.id, f.created_at, f.body, f.page, f.kind, f.topic, f.contact_name, f.contact_email, (SELECT u.name FROM core.app_user u WHERE u.id = f.user_id) AS user_name,
+    SELECT f.id, f.created_at, f.body, f.page, f.kind, f.topic, f.contact_name, f.contact_email, jsonb_array_length(f.attachments) AS shots, (SELECT u.name FROM core.app_user u WHERE u.id = f.user_id) AS user_name,
            (SELECT a.name FROM core.account a WHERE a.id = f.account_id) AS account_name
       FROM platform.feedback f ORDER BY f.created_at DESC LIMIT 200`)));
+}
+
+/** One screenshot of a feedback note, by its place in the note (1 to 3). */
+export async function feedbackAttachment(id: string, n: number): Promise<{ key: string; type: string } | null> {
+  const r = rows<{ a: { key?: string; type?: string } | null }>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT attachments -> ${n - 1} AS a FROM platform.feedback WHERE id = ${id}::uuid`)))[0]?.a;
+  return r?.key && r.type && /^image\/(png|jpeg|webp)$/.test(r.type) ? { key: r.key, type: r.type } : null;
 }
 
 /**

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
+import { FeedbackLink } from "@/components/FeedbackLink";
 import { LegalLinks } from "@/components/LegalLinks";
 import { anySharedIssue } from "@/lib/publications";
 import { activationCounts } from "@/lib/basket";
@@ -64,6 +65,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
               </span>
             </span>
           )}
+          <FeedbackLink locale={locale} label={t("feedback.title")} />
           <LangSwitch locale={locale} other={other} label={t("lang.switch")} fallback={`/${other}/${home}`} />
           <form method="post" action="/api/auth/logout">
             <input type="hidden" name="locale" value={locale} />

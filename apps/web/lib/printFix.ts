@@ -56,3 +56,22 @@ export async function recordPublishedGoods(s: Session, recordId: string, lang: s
     return null;
   }
 }
+
+/**
+ * A record's own goods, class by class, in the official list's wording of a language (migration 0190's
+ * watch.fn_goods_official; "using the official list, not our translation"). Keyed by the class row's id; a class
+ * with no goods, or a failure, gives nothing.
+ */
+export async function ownGoodsOfficial(s: Session, classes: Array<{ id: string; number: number; goods: string }>, lang: string): Promise<Record<string, { p: string; t: string | null; no: string | null }[]>> {
+  const out: Record<string, { p: string; t: string | null; no: string | null }[]> = {};
+  if (!/^[a-z]{2}$/.test(lang)) return out;
+  try {
+    for (const c of classes.filter((x) => x.goods.trim()).slice(0, 45)) {
+      const r = rows<{ g: { p: string; t: string | null; no: string | null }[] | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT watch.fn_goods_official(${c.goods}, ARRAY[${c.number}]::integer[], ${lang}) AS g`)))[0]?.g;
+      if (Array.isArray(r)) out[c.id] = r;
+    }
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "goods.official.own", message: (e as Error).message }));
+  }
+  return out;
+}

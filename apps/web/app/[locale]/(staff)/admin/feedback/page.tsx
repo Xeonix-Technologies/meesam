@@ -23,7 +23,13 @@ export default async function AdminFeedback({ params }: { params: Promise<{ loca
                 {f.kind === "contact"
                   ? <td><span className="flag flag-amber">{t(`contact.topics.${f.topic ?? "other"}`)}</span><div>{f.contact_name}</div><div className="ms-cap" dir="ltr">{f.contact_email}</div>{f.user_name ? <div className="ms-cap">{f.user_name} · {pickText(f.account_name, locale)}</div> : <div className="ms-cap">{t("admin.feedback.signedOut")}</div>}</td>
                   : <td>{f.user_name ?? "—"}<div className="ms-cap">{pickText(f.account_name, locale) || "—"}</div></td>}
-                <td dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{f.body}</td>
+                <td dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{f.body}
+                  {Number(f.shots) > 0 ? <div className="ms-row" style={{ gap: 8, marginBlockStart: 8, flexWrap: "wrap" }}>
+                    {Array.from({ length: Number(f.shots) }, (_, i) => (
+                      <a key={i} href={`/api/admin/feedback/${f.id}/${i + 1}`} target="_blank" rel="noreferrer" title={t("admin.feedback.openShot")}>
+                        <img src={`/api/admin/feedback/${f.id}/${i + 1}`} alt={t("admin.feedback.shot", { n: i + 1 })} style={{ maxInlineSize: 160, maxBlockSize: 110, border: "1px solid var(--line-strong)", borderRadius: 6, background: "#fff" }} />
+                      </a>))}
+                  </div> : null}</td>
               </tr>
             ))}
           </Table></div>

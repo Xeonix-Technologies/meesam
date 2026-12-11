@@ -2425,3 +2425,16 @@ filing and expiry dates two months early, shown as values to review with no word
 reader first judges the copy itself (`legible`); where it says the copy is poor, the entry takes nothing and asks for
 a clearer copy, and the certificate counts as "unclear" for activation. A single value the reader is not sure of
 (below `CERT_READ_MIN_CONFIDENCE`, 0.8) is no longer filled in the entry either, as was already the rule at activation.
+
+### 11 Dec 2026: three requests from the Founder's testing (migration 0199)
+
+1. "After I added a certificate, I didn't see the options of selecting different languages for the products and
+   services." The buttons existed only inside the closed box "Goods and services as published". They now also stand
+   at the top of the "Classes and goods" panel and show the record's own goods, class by class, in the official
+   list's wording (the same function, `watch.fn_goods_official`; still never a translation by Meesam).
+2. "Add option of dropping screenshots in the feedback." Up to three pictures (PNG, JPG, WebP; 5 MB each) dropped,
+   chosen or pasted on the Feedback page of a signed-in user; kept in the documents bucket, seen by System
+   Administrators on System Admin → Feedback. Not on the public Contact form.
+3. "Keep Facebook link visible and accessible in every page, not at the bottom." Read as the Feedback link (Meesam
+   has no Facebook link): it now stands in the top bar of every signed-in page, owner, agency and staff, and carries
+   the page it was pressed on. It also stays in the footer.

@@ -2417,3 +2417,11 @@ three (MILPA, IBEX, ohne) give one clean picture; one in another layout gives no
 pictures of a certificate are the office's own is profile data (`rules.certificate.picture`). The web image now
 carries poppler-utils. When it runs: after a certificate is read, and when a trademark with no image is opened by
 someone who may edit it.
+
+### 11 Dec 2026: a poor copy of a certificate is not read (test 22)
+
+Founder's test 22: a blurred, tilted copy of the IBEX certificate (489254) was read with class 42 for 43 and with the
+filing and expiry dates two months early, shown as values to review with no word that the copy was poor. Now the
+reader first judges the copy itself (`legible`); where it says the copy is poor, the entry takes nothing and asks for
+a clearer copy, and the certificate counts as "unclear" for activation. A single value the reader is not sure of
+(below `CERT_READ_MIN_CONFIDENCE`, 0.8) is no longer filled in the entry either, as was already the rule at activation.

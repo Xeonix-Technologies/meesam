@@ -679,7 +679,8 @@
       "readFailed": "The document could not be read; continue by hand (the file is kept).",
       "noReader": "Document reading is not active on this server; continue by hand.",
       "published": "Meesam found this number in the registry's bulletin and filled in what was published. Check each value; you can change any of them.",
-      "notPublished": "Meesam did not find this number in the bulletins it holds. Enter the details below."
+      "notPublished": "Meesam did not find this number in the bulletins it holds. Enter the details below.",
+      "poorCopy": "This copy is too unclear to read safely, so Meesam took nothing from it. Add a clearer copy (the original PDF, or a sharp, straight scan), or type the details yourself."
     },
     "readFrom": "Read from {file}",
     "readByAi": "Read by AI · review",

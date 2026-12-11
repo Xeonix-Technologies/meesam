@@ -19,6 +19,8 @@ export const EXTRACT_FIELDS = [
 export type ExtractField = (typeof EXTRACT_FIELDS)[number];
 export interface ExtractedField { value: string | number | number[] | null; source: string | null; confidence: number }
 export interface Extraction { fields: Partial<Record<ExtractField, ExtractedField>>; model: string; read_at: string; document_kind?: string | null; notes?: string | null;
+  /** false when the reader itself says the copy is too poor to read safely (blurred, low resolution, skewed): nothing is then taken from it (Founder's test 22, 11 Dec 2026) */
+  legible?: boolean;
   /** what the reading used, as the provider reports it (for the cost report) */
   usage?: { input_tokens: number | null; output_tokens: number | null } }
 export type Sources = Partial<Record<string, { file: string; quote: string | null; confidence: number }>>;
@@ -27,6 +29,7 @@ const SYSTEM = `You read trademark registry documents (certificates, filing rece
 
 const prompt = () => `Extract the fields below from the attached document. Return a single JSON object:
 {"document_kind": "<certificate|application_receipt|acceptance_notice|publication|renewal|power_of_attorney|other>",
+ "legible": <true|false>,
  "fields": { "<field>": {"value": <value or null>, "source": "<the exact short passage in the document the value came from, or null>", "confidence": <0..1>} },
  "notes": "<anything unusual, or null>"}
 Fields and formats:
@@ -39,7 +42,8 @@ Fields and formats:
 - application_no, registration_no: as printed (digits/characters only, no labels).
 - filing_date, acceptance_date, publication_date, opposition_end, registration_date, expiry_date, renewal_date: ISO dates YYYY-MM-DD; convert Hijri or dd/mm/yyyy as needed; null when absent.
 - owner_name: the proprietor as printed.
-Only include a field when the document states it; never infer dates from other dates. Use null when unsure and lower the confidence.`;
+Only include a field when the document states it; never infer dates from other dates. Use null when unsure and lower the confidence.
+legible: judge the copy itself before reading it. Set it to false when the page is blurred, of low resolution, skewed, cut off or faint, so that a digit of a number or a date could be mistaken for another (a 3 for a 2, a 6 for an 8). A sharp digital file or a clean scan is true. When legible is false, still report what you can make out, with low confidence: nothing will be used, and the user will be asked for a clearer copy.`;
 
 export function extractionConfigured(): boolean {
   return Boolean(process.env.AI_PROVIDER_KEY);
@@ -69,6 +73,7 @@ export async function readDocument(upload: Upload): Promise<Extraction | null> {
       type: "object",
       properties: {
         document_kind: { type: "string" },
+        legible: { type: "boolean" },
         fields: { type: "object", properties: Object.fromEntries(EXTRACT_FIELDS.map((f) => [f, field])) },
         notes: { type: ["string", "null"] },
       },
@@ -97,7 +102,7 @@ export async function readDocument(upload: Upload): Promise<Extraction | null> {
     throw new Error(`document reader: ${res.status} ${text.slice(0, 300)}`);
   }
   const json = (await res.json()) as { stop_reason?: string; content?: Array<{ type: string; text?: string; input?: unknown }>; usage?: { input_tokens?: number; output_tokens?: number } };
-  type Reply = { document_kind?: string; fields?: Record<string, ExtractedField>; notes?: string };
+  type Reply = { document_kind?: string; legible?: boolean; fields?: Record<string, ExtractedField>; notes?: string };
   let parsed = (json.content ?? []).find((c) => c.type === "tool_use")?.input as Reply | undefined;
   if (!parsed || typeof parsed !== "object") {
     // an answer given as text after all: read the JSON in it
@@ -112,7 +117,7 @@ export async function readDocument(upload: Upload): Promise<Extraction | null> {
     if (!x || x.value === null || x.value === undefined || x.value === "") continue;
     fields[f] = { value: x.value, source: typeof x.source === "string" ? x.source.slice(0, 300) : null, confidence: Number(x.confidence ?? 0.5) };
   }
-  return { fields, model, read_at: new Date().toISOString(), document_kind: parsed.document_kind ?? null, notes: parsed.notes ?? null,
+  return { fields, model, read_at: new Date().toISOString(), document_kind: parsed.document_kind ?? null, notes: parsed.notes ?? null, legible: parsed.legible !== false,
            usage: { input_tokens: json.usage?.input_tokens ?? null, output_tokens: json.usage?.output_tokens ?? null } };
 }
 
@@ -171,13 +176,19 @@ export function otherNumber(data: IntakeData, ex: Extraction | null | undefined)
   return { entry: String(data.application_no || data.registration_no), document: String(raw[0]) };
 }
 
+/** Below this the reader's own confidence in a value is too low to fill it in. Configuration (CERT_READ_MIN_CONFIDENCE), 0.8 where unset. */
+export const minReadConfidence = (): number => { const v = Number(process.env.CERT_READ_MIN_CONFIDENCE); return v > 0 && v <= 1 ? v : 0.8; };
+
 export function mergeExtraction(data: IntakeData, ex: Extraction, fileName: string): { data: IntakeData; sources: Sources; filled: string[] } {
   const d: IntakeData & { _sources?: Sources } = { ...data };
   const sources: Sources = { ...(d._sources ?? {}) };
   const filled: string[] = [];
+  // a copy the reader itself calls poor gives nothing (Founder's test 22, 11 Dec 2026: a blurred certificate was read with a
+  // wrong class and wrong dates); and a single value the reader is not sure of is left for the user to type
+  if (ex.legible === false) return { data: d, sources, filled };
   const take = (field: string, ok: boolean, assign: () => void) => {
     const f = ex.fields[field as ExtractField];
-    if (!f || !ok) return;
+    if (!f || !ok || f.confidence < minReadConfidence()) return;
     assign(); filled.push(field);
     sources[field] = { file: fileName, quote: f.source, confidence: f.confidence };
   };

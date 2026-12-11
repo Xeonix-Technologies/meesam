@@ -48,6 +48,8 @@ export async function uploadAndRead(s: Session, draft: Draft, file: File, docTyp
       await setDraftUploadExtraction(s, draft.id, stored.object_key, ex, "extracted", identified && identified !== provisional ? identified : undefined);
       return { step: 5, query: { notice: "otherNumber" } };
     }
+    // the reader says the copy is too poor to read safely: nothing is taken, a clearer copy is asked for
+    if (ex.legible === false) return { step: 5, query: { notice: "poorCopy" } };
     const merged = mergeExtraction(fresh?.data ?? draft.data, ex, stored.file_name);
     await replaceDraftData(s, draft.id, merged.data);
     await setDraftUploadExtraction(s, draft.id, stored.object_key, ex, "extracted", identified && identified !== provisional ? identified : undefined);

@@ -49,6 +49,8 @@ export async function readCertificates(s: Session, recordId: string): Promise<Ce
         await new Promise((r) => setTimeout(r, 3000));
         ex = await readDocument({ object_key: d.object_key, content_type: d.content_type ?? "" } as Upload);
       }
+      // a copy the reader itself calls poor is not read at all: the certificate is "unclear" and a clearer copy is asked for
+      if (ex && ex.legible === false) ex = { ...ex, fields: {} };
       step = "store";
       // a file type the reader cannot open (a word-processor file, say) is asked for again as a scan or PDF
       const f = ex?.fields.expiry_date;

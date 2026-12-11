@@ -186,6 +186,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
       <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={5} title={title} error={error}>
         <p className="lead">{t("intake.documents.leadFirst")}</p>
         {notice === "read" ? <p className="notice" role="status">{t("intake.notices.read", { n: noticeN ?? "0" })}</p> : null}
+        {notice === "poorCopy" ? <p className="error" role="alert">{t("intake.notices.poorCopy")}</p> : null}
         {notice === "readNothing" ? <p className="notice" role="status">{t("intake.notices.readNothing")}</p> : null}
         {notice === "readFailed" ? <p className="error" role="alert">{t("intake.notices.readFailed")}</p> : null}
         {notice === "noReader" ? <p className="muted small">{t("intake.notices.noReader")}</p> : null}

@@ -705,3 +705,16 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
 /* "Back" at the top of a staff page: a plain link-like button; its arrow turns with the reading direction */
 .back-btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 [dir="rtl"] .back-btn__arrow { display: inline-block; transform: scaleX(-1); }
+
+/* ---- the white background a login may choose on Settings (migration 0200; Founder, 11 Dec 2026) ----
+   The signed-in frame carries data-bg; the named colours are set again at the root so that the page itself,
+   and not only the frame, is white. It is a light look whatever the device prefers. Text, the top bar, the
+   buttons and the alert colours are Meesam's own, unchanged. */
+html:root:has([data-bg="white"]) {
+  color-scheme: light;
+  --canvas: #ffffff; --surface: #ffffff; --surface-sunken: #f2f3f5; --line: #dfe2e7; --line-strong: #7f8793;
+  --ink: #121a2b; --ink-muted: #5b6472; --accent: #121a2b; --on-accent: #ffffff; --accent-soft: #e9ebef; --link: #33507a;
+  --bar: #121a2b; --on-bar: #f5f2ea; --on-bar-muted: #a9b0bd; --copper: #b5532d;
+  --ok: #2e7550; --ok-soft: #e1efe6; --warn: #8a5800; --warn-soft: #f6ebd3; --danger: #b4232c; --danger-soft: #f6dedd;
+  --focus: var(--link); --shadow-menu: 0 1px 2px rgba(18,26,43,0.06), 0 8px 24px rgba(18,26,43,0.10);
+}

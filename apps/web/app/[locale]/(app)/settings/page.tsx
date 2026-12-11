@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { myBackup } from "@/lib/backup";
+import { myAppearance } from "@/lib/appearance";
 import { getAccountSettings } from "@/lib/account";
 import { directoryListed } from "@/lib/appointments";
 import { myTwoFactor, otpauthUri } from "@/lib/twofactor";
@@ -29,6 +30,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   const listed = a.kind === "agency_office" ? await directoryListed(session) : false;
   const tf = await myTwoFactor(session);
   const bk = await myBackup(session);
+  const look = await myAppearance(session);
   // calendar feed: the link is shown only right after it is made (the secret is not kept, only its hash)
   const cal = session.verificationStatus === "verified" ? await feedStatus(session) : null;
   const calToken = (await cookies()).get("ms_cal")?.value ?? null;
@@ -109,6 +111,18 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             </Field>
           </div>
           <div className="actions"><span /><button className="button" type="submit">{t("common.save")}</button></div>
+        </form>
+      </section>
+
+      {/* the page background of this login (migration 0200; Founder, 11 Dec 2026) */}
+      <section className="card" id="appearance">
+        <h2 className="heading">{t("settings.appearance.title")}</h2>
+        <p className="muted small">{t("settings.appearance.lead")}</p>
+        <form method="post" action="/api/account/appearance" className="ms-row" style={{ gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+          <input type="hidden" name="locale" value={locale} />
+          <label><input type="radio" name="appearance" value="default" defaultChecked={look !== "white"} /> {t("settings.appearance.default")}</label>
+          <label><input type="radio" name="appearance" value="white" defaultChecked={look === "white"} /> {t("settings.appearance.white")}</label>
+          <button type="submit" className="ms-btn ms-btn--sm">{t("common.save")}</button>
         </form>
       </section>
 

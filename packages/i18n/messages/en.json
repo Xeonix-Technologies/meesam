@@ -1217,7 +1217,8 @@
       "backupSet": "Saved. Meesam sent a confirmation link to the backup address; it is used once you press the link.",
       "backupRemoved": "The backup address was removed.",
       "backupSame": "That address is already your confirmed backup.",
-      "worksAgain": "Thank you. Meesam will write to your main address again."
+      "worksAgain": "Thank you. Meesam will write to your main address again.",
+      "appearance": "Saved. The background is changed."
     },
     "errors": {
       "required": "This field is required.",
@@ -1325,6 +1326,12 @@
       "bouncedBackup": "E-mail to {main} has been coming back undelivered since {date}. Your notices and alerts go to {backup} for now.",
       "bouncedNoBackup": "E-mail to {main} has been coming back undelivered since {date}, and you have no confirmed backup address. Meesam cannot reach you by e-mail: add a backup address below.",
       "worksAgain": "My main address works again"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "lead": "The background of Meesam's pages for your login, on any device you sign in on.",
+      "default": "Default (Meesam's warm background)",
+      "white": "White"
     }
   },
   "filing": {

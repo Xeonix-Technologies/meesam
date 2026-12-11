@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
+import { myAppearance } from "@/lib/appearance";
 import { FeedbackLink } from "@/components/FeedbackLink";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -28,7 +29,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
   const t = translator(locale);
   const other: Locale = locale === "ar" ? "en" : "ar";
   return (
-    <div className="app ms-shell">
+    <div className="app ms-shell" data-bg={await myAppearance(session)}>
       <header className="ms-top">
         <Link href={`/${locale}/admin`} className="ms-word brand-link" aria-label={t("admin.title")}><Logo tone="reversed" height={22} /></Link>
         <span className="staff-badge">{t("admin.title")}</span>

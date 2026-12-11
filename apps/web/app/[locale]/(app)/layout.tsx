@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
+import { myAppearance } from "@/lib/appearance";
 import { FeedbackLink } from "@/components/FeedbackLink";
 import { LegalLinks } from "@/components/LegalLinks";
 import { anySharedIssue } from "@/lib/publications";
@@ -44,7 +45,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
   const instructions = session.verificationStatus === "verified" ? await pendingInstructionCount(session).catch(() => 0) : 0;
   const badge = <RequestsBadge label={t("dashboard.pendingKinds.appointments", { n: "{n}" })} />;
   return (
-    <div className="app ms-shell">
+    <div className="app ms-shell" data-bg={await myAppearance(session)}>
       <header className="ms-top">
         <Link href={`/${locale}`} className="ms-word brand-link" aria-label={t("brand")}><Logo tone="reversed" height={22} /></Link>
         <span className="ms-top__sp" />

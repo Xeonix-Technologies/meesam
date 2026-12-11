@@ -2438,3 +2438,10 @@ a clearer copy, and the certificate counts as "unclear" for activation. A single
 3. "Keep Facebook link visible and accessible in every page, not at the bottom." Read as the Feedback link (Meesam
    has no Facebook link): it now stands in the top bar of every signed-in page, owner, agency and staff, and carries
    the page it was pressed on. It also stays in the footer.
+
+### 11 Dec 2026: a white background by choice (migration 0200)
+
+Founder: "option of changing the background colour for the user to select either the current default or normal
+white"; ruled per login, staff pages too. Settings → Appearance. White changes the page and panel backgrounds and
+the lines only; the public site and the pages before sign-in keep the default. Found while building: the design
+tokens also carry a dark set that follows a device set to dark; the white choice is a light look on any device.

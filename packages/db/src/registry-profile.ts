@@ -71,4 +71,6 @@ export interface RegistryProfileRules {
   publication_streams?: string[];
   /** one_number: the registry keeps the application's number on the certificate; there is no separate registration number (migration 0197) */
   numbers?: { one_number?: boolean };
+  /** which picture of the registry's certificate file is the mark: the page, and the sizes of the office's own pictures to pass over (migration 0198) */
+  certificate?: { picture?: { page?: number; skip?: Array<[number, number]>; min?: [number, number] } };
 }

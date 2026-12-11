@@ -1162,7 +1162,9 @@
     "bulletinPicture": "The picture the registry printed for this number.",
     "useBulletinPicture": "Use this picture",
     "bulletinImageTitle": "This image is the picture the registry printed",
-    "bulletinImageBody": "It is enough to activate the trademark. For a sharper watch, add your own clear image of the mark when you have one:"
+    "bulletinImageBody": "It is enough to activate the trademark. For a sharper watch, add your own clear image of the mark when you have one:",
+    "certificateImageTitle": "This image was taken from the certificate",
+    "certificateImageBody": "Meesam took the mark's picture from its certificate. It is enough to activate the trademark; you can replace it with your own file at any time:"
   },
   "settings": {
     "title": "Account",

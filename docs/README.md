@@ -2404,3 +2404,16 @@ Founder, scenario 3: "Why am I asked for a registration number?" and "I couldn't
 the application's number on the certificate, so the profile now says so (`rules.numbers.one_number`) and the advisory
 check asks for no second number. To be confirmed by the Founder as a fact of the registry. The Portfolio line of a mark
 that is not active links to the note that lists what it still needs, and the empty image box says it is needed.
+
+### 11 Dec 2026: the mark's image from three sources (migration 0198)
+
+Founder: "The image can be taken from 3 sources, Meesam uses the best one: image added, bulletin, certificate."
+Built: the holder's own image is always the one in use. Where there is none, Meesam takes by itself the better of
+the picture inside the mark's certificate (taken out of the file as it is) and the picture the registry printed,
+the one with more picture points, the certificate's when equal; it is filed as IMG, marked with its source, and the
+page says where it came from. This replaces the button of 30 Nov ("Use this picture") as the usual way; the button
+stays for the case where the automatic step found nothing. Tried on four UAE certificates of the Founder's own:
+three (MILPA, IBEX, ohne) give one clean picture; one in another layout gives none, and nothing is guessed. Which
+pictures of a certificate are the office's own is profile data (`rules.certificate.picture`). The web image now
+carries poppler-utils. When it runs: after a certificate is read, and when a trademark with no image is opened by
+someone who may edit it.

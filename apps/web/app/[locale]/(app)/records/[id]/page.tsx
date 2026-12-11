@@ -21,6 +21,7 @@ import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
 import { listPrintFixes, recordMarkEmail, recordPublishedGoods } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
+import { bestMarkImage } from "@/lib/markImage";
 import { DOC_TYPES } from "@/lib/upload";
 import { Field } from "@/components/Field";
 import { Btn, Due, Empty, MarkName, Panel, Table } from "@/components/ms";
@@ -50,8 +51,11 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   if (session.verificationStatus !== "verified") redirect(`/${locale}/verification`);
   // a link from an e-mail names the account it was sent to; if another account is signed in here, say so
   if (forAccount && forAccount !== session.accountId) return <OtherAccount locale={locale} name={pickText(session.accountName, locale) || session.userName} email={session.email} />;
-  const r = await getRecord(session, id);
-  if (!r) notFound();
+  const first = await getRecord(session, id);
+  if (!first) notFound();
+  // no image yet: Meesam takes the best picture it can find by itself, from the certificate or the bulletin (Founder ruling 11 Dec 2026)
+  const took = first.can_edit && !first.mark_image_doc_id && !first.terminal ? await bestMarkImage(session, id).catch(() => null) : null;
+  const r = took ? ((await getRecord(session, id)) ?? first) : first;
   const t = translator(locale);
   // before activation only the mark's name is shown, with the three tabs activation needs (Founder ruling 27 Nov 2026)
   const inactive = !r.activated_at && !r.terminal;
@@ -214,6 +218,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       {error && !error.startsWith("instr") ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`record.errors.${error}`)}</div></div> : null}
       {/* the image is the registry's own print, taken with the user's approval: it serves activation, and the holder is asked each time for a better one for the watch (Founder ruling 30 Nov 2026) */}
       {r.can_edit && r.mark_image_doc_id && r.documents.find((x) => x.id === r.mark_image_doc_id)?.source === "registry_bulletin" ? <div className="ms-note ms-note--info"><div><div className="ms-note__t">{t("record.bulletinImageTitle")}</div><div>{t("record.bulletinImageBody")} <Link href={href("mark")} className="ms-link">{t("record.tabs.mark")}</Link></div></div></div> : null}
+      {r.can_edit && r.mark_image_doc_id && r.documents.find((x) => x.id === r.mark_image_doc_id)?.source === "certificate" ? <div className="ms-note ms-note--info"><div><div className="ms-note__t">{t("record.certificateImageTitle")}</div><div>{t("record.certificateImageBody")} <Link href={href("mark")} className="ms-link">{t("record.tabs.mark")}</Link></div></div></div> : null}
       {r.paid_state === "read_only_unpaid" ? <div className="ms-note ms-note--info"><div><div className="ms-note__t">{t("record.banners.unpaidTitle")}</div><div>{t("record.banners.unpaidBody")}</div></div></div> : null}
       {/* loaded in bulk and not active yet (Founder ruling 27 Nov 2026; migration 0104): what is missing, or the way to the basket */}
       {!r.activated_at && !r.terminal ? (

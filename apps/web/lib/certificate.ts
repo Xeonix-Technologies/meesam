@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { withAccount } from "@meesam/db";
 import { db } from "./db";
 import { checkOnDocument, extractionConfigured, readDocument } from "./extract";
+import { bestMarkImage } from "./markImage";
 import { updateCertificate, type Upload } from "./records";
 import type { Session } from "./session";
 
@@ -92,6 +93,8 @@ export async function readCertificates(s: Session, recordId: string): Promise<Ce
     }
   }
   if (out.read) out.filled = await fillFromCertificate(s, recordId);
+  // the certificate's own picture of the mark may now be the best image Meesam has (Founder ruling 11 Dec 2026)
+  if (out.read) await bestMarkImage(s, recordId).catch((e) => console.error(JSON.stringify({ level: "warn", at: "certificate.picture", record: recordId, message: (e as Error).message })));
   return out;
 }
 

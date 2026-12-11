@@ -93,7 +93,7 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
     if (hidden(r)) return (
       <tr key={r.record_id} className={child ? "ag-child" : undefined}>
         <td><Link href={`/${locale}/records/${r.record_id}`} className="ms-link"><MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /></Link><div className="ms-cap num">{r.registration_no ?? r.application_no ?? ""}</div></td>
-        <td colSpan={5} className="ms-cap">{t("record.activation.rowNote")}</td>
+        <td colSpan={5} className="ms-cap">{t("record.activation.rowNote")} {r.activation_requested_at ? null : <Link href={`/${locale}/records/${r.record_id}#activation`} className="ms-link">{t("record.activation.rowOpen")}</Link>}</td>
         <td>{party(r) ? pickText(party(r), locale) : t("portfolio.self")}</td>
         <td><span className="ms-price__state ms-price__state--loaded">{t(r.activation_requested_at ? "record.activation.chipBasket" : "record.activation.chip")}</span></td>
         <td><span className="ms-cap">{t("common.off")}</span></td>

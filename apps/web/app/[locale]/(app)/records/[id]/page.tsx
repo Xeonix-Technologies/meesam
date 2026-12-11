@@ -217,7 +217,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       {r.paid_state === "read_only_unpaid" ? <div className="ms-note ms-note--info"><div><div className="ms-note__t">{t("record.banners.unpaidTitle")}</div><div>{t("record.banners.unpaidBody")}</div></div></div> : null}
       {/* loaded in bulk and not active yet (Founder ruling 27 Nov 2026; migration 0104): what is missing, or the way to the basket */}
       {!r.activated_at && !r.terminal ? (
-        <div className={`ms-note ms-note--${r.activation_requested_at || act.ready ? "info" : "warn"}`}><div>
+        <div id="activation" className={`ms-note ms-note--${r.activation_requested_at || act.ready ? "info" : "warn"}`}><div>
           <div className="ms-note__t">{t(r.activation_requested_at ? "record.activation.inBasketTitle" : act.ready ? "record.activation.readyTitle" : "record.activation.title")}</div>
           {/* the number became active on another holder's trademark (migration 0111): this copy cannot be activated */}
           {act.number_taken ? <div style={{ margin: "6px 0", fontWeight: 600, fontSize: "1.05em", lineHeight: 1.5 }}>{t("record.activation.numberTaken")}</div> : null}
@@ -565,6 +565,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                     <ImageDrop action={`/api/records/${id}/image`} locale={locale} accept=".png,.jpg,.jpeg,.webp" busyHint={t("common.dropBusy")} hint={t(r.mark_image_doc_id ? "record.imageDropReplace" : "record.imageDrop")}>
                       {r.mark_image_doc_id ? <img src={`/api/documents/${r.mark_image_doc_id}?inline=1`} alt={title} /> : null}
                     </ImageDrop>
+                    {inactive && !r.mark_image_doc_id ? <div className="ms-cap" style={{ fontWeight: 600, marginBlock: 6 }}>{t("record.activation.imageNeeded")}</div> : null}
                     {/* no image yet and the registry printed one for this number: take it, or add a better one above (Founder, 30 Nov 2026) */}
                     {!r.mark_image_doc_id && bulletinPicture ? (
                       <form method="post" action={`/api/records/${id}/image`} className="ms-stack" style={{ gap: 6, maxWidth: 220, marginBlock: 8 }}>

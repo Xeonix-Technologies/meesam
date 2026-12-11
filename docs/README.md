@@ -2397,3 +2397,10 @@ address, used only for notifications and alerts". Until now Meesam did not notic
 Not built: a way to change a login's main address (today the account's administrator removes the user and invites the
 new address; a single-user account cannot). Also that day, the worker's e-mails (alerts, reminders, bulletin news) got
 the layout the web's e-mails received in the morning: the button where the text points, other links pressable.
+
+### 11 Dec 2026: one number per mark at the UAE; the way to activation (migration 0197)
+
+Founder, scenario 3: "Why am I asked for a registration number?" and "I couldn't find how to activate". The UAE prints
+the application's number on the certificate, so the profile now says so (`rules.numbers.one_number`) and the advisory
+check asks for no second number. To be confirmed by the Founder as a fact of the registry. The Portfolio line of a mark
+that is not active links to the note that lists what it still needs, and the empty image box says it is needed.

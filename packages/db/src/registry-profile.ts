@@ -69,4 +69,6 @@ export interface RegistryProfileRules {
   foreign_applicant_route?: I18nText;
   fee_basis?: "per_class" | "per_mark";
   publication_streams?: string[];
+  /** one_number: the registry keeps the application's number on the certificate; there is no separate registration number (migration 0197) */
+  numbers?: { one_number?: boolean };
 }

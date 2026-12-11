@@ -1116,7 +1116,9 @@
       "numberTaken": "This number is now on an active trademark in Meesam, so this copy cannot be activated. If the trademark is your client's, ask the owner to send it to you from their account. Your administrator can remove this copy at the foot of the page.",
       "needConfirm": "Confirm what the certificate says: check the box below and tick it.",
       "correctionOpen": "A correction you sent is held. Activation waits until you withdraw it or add another certificate.",
-      "numberMissing": "This trademark has no application number yet. Enter the number on the Details tab; it can then be activated."
+      "numberMissing": "This trademark has no application number yet. Enter the number on the Details tab; it can then be activated.",
+      "rowOpen": "See what it still needs to be activated",
+      "imageNeeded": "Needed to activate this trademark. Once it is added, the note at the top of this page shows the next step."
     },
     "removeAdminOnly": "A document is removed by the account's administrator.",
     "validFromCertificate": "read from the certificate",

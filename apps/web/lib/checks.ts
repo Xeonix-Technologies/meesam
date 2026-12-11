@@ -111,7 +111,9 @@ export function runChecks(data: IntakeData, rules: RegistryProfileRules | null, 
   if (reachedAtLeast(stage, "filed") && !filing) w.push({ code: "missing_for_stage", field: "filing_date" });
   // publication matters while the opposition window can still run; for a registered or renewed mark it is history (Founder, 16 Nov 2026)
   if ((stage === "published" || stage === "fee_paid") && !publication) w.push({ code: "missing_for_stage", field: "publication_date" });
-  if (reachedAtLeast(stage, "registered") && !data.registration_no) w.push({ code: "missing_for_stage", field: "registration_no" });
+  // a registry that gives a mark one number for life (the UAE: migration 0197) has no second number to ask for
+  const oneNumber = Boolean((rules as { numbers?: { one_number?: boolean } } | null)?.numbers?.one_number) && Boolean(data.application_no);
+  if (reachedAtLeast(stage, "registered") && !data.registration_no && !oneNumber) w.push({ code: "missing_for_stage", field: "registration_no" });
   if (reachedAtLeast(stage, "registered") && !registration) w.push({ code: "missing_for_stage", field: "registration_date" });
   if (reachedAtLeast(stage, "registered") && !expiry) w.push({ code: "missing_for_stage", field: "expiry_date" });
 

@@ -122,8 +122,11 @@
       "generic": "Something went wrong. Please try again.",
       "fixField": "Please check the highlighted field.",
       "consent": "Please tick the box to accept the terms before continuing.",
-      "throttled": "Too many accounts were created from this network in the last hour. Please try again later."
-    }
+      "throttled": "Too many accounts were created from this network in the last hour. Please try again later.",
+      "backupSame": "The backup address must differ from your main address."
+    },
+    "backupEmail": "Backup e-mail",
+    "backupHint": "Not required. Used for notices and alerts only if your main address stops receiving."
   },
   "checkEmail": {
     "title": "Check your e-mail",
@@ -268,7 +271,15 @@
     "calendarFeed": "Calendar feed",
     "alertsSee": "See the alerts",
     "quickAdd": "Add a trademark: drop its registration certificate here, or its application receipt if it is not registered yet, or choose the file.",
-    "quickAddByHand": "No certificate at hand? Type the details instead"
+    "quickAddByHand": "No certificate at hand? Type the details instead",
+    "backup": {
+      "ask": "Add a backup e-mail address, so that alerts still reach you if your main address fails.",
+      "add": "Add it in Settings",
+      "waiting": "Your backup address {backup} is waiting for confirmation: press the link Meesam sent to it.",
+      "open": "Open Settings",
+      "bouncedBackup": "E-mail to {main} is coming back undelivered. Your notices and alerts go to {backup} for now.",
+      "bouncedNoBackup": "E-mail to {main} is coming back undelivered and you have no confirmed backup address. Meesam cannot reach you by e-mail."
+    }
   },
   "stages": {
     "pre_filing": "Pre-filing",
@@ -480,6 +491,18 @@
       "feedback": "a feedback note from a signed-in user",
       "body": "Hello {name},\n\nMeesam received {what}. It waits in System Admin, under Feedback:\n{link}\n\nThe writer's name, address and words are shown there, not in this e-mail.\n\nMeesam",
       "button": "Open Feedback"
+    },
+    "viaBackup": "Sent to your backup address because your main address is not receiving Meesam's e-mails.",
+    "backupConfirm": {
+      "subject": "Confirm your backup e-mail for Meesam",
+      "body": "Hello,\n\nThis address was given as the backup e-mail for the Meesam login {main}. Meesam writes to it only if the main address stops receiving.\n\nConfirm that this address is yours:\n{link}\n\nThe link is valid for seven days. If you did not ask for this, ignore this message: the address will not be used.\n\nMeesam",
+      "button": "Confirm this address"
+    },
+    "backupTakesOver": {
+      "subject": "Your main e-mail address is not receiving Meesam's e-mails",
+      "body": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Settings:\n{link}\n\nMeesam",
+      "bodySubject": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Its subject was: “{subject}”. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Settings:\n{link}\n\nMeesam",
+      "button": "Open Settings"
     }
   },
   "portfolio": {
@@ -1185,7 +1208,11 @@
       "twofactor": "Two-step sign-in updated.",
       "calendarOn": "Calendar feed link created.",
       "calendarOff": "Calendar feed switched off. The link no longer works.",
-      "notifications": "Notification choices saved."
+      "notifications": "Notification choices saved.",
+      "backupSet": "Saved. Meesam sent a confirmation link to the backup address; it is used once you press the link.",
+      "backupRemoved": "The backup address was removed.",
+      "backupSame": "That address is already your confirmed backup.",
+      "worksAgain": "Thank you. Meesam will write to your main address again."
     },
     "errors": {
       "required": "This field is required.",
@@ -1198,7 +1225,11 @@
       "imageType": "The image must be PNG, JPG or WebP.",
       "vault": "The file could not be stored. Please try again.",
       "calendar": "The calendar feed could not be changed. Please try again.",
-      "notifications": "Your notification choices could not be saved. Please try again."
+      "notifications": "Your notification choices could not be saved. Please try again.",
+      "backupBad": "Enter a valid e-mail address.",
+      "backupSame": "The backup address must differ from your main address.",
+      "backupMail": "The address was saved, but the confirmation e-mail could not be sent. Press “Save and send the link again”.",
+      "backupLimit": "Too many confirmation e-mails in a short time. Please try again in an hour."
     },
     "noLogo": "No logo yet",
     "logoWhy": "Your logo appears in the top bar and, later, on reports and on documents Meesam prepares for you. It is seen only by your own users.",
@@ -1276,6 +1307,19 @@
       "importantDigest": "Put them in my daily summary",
       "routine": "Send me a daily summary of changes the other side made to my trademarks",
       "when": "The daily summary is sent in the morning, Gulf time, only on days when there is something to report."
+    },
+    "backup": {
+      "title": "Backup e-mail",
+      "lead": "A second address of yours. Meesam uses it for notices and alerts only if your main address stops receiving, so that nothing is missed. While the main address does not receive, the password-reset link and the sign-in code are sent there too.",
+      "field": "Backup e-mail address",
+      "hint": "Not required. It must differ from your main address.",
+      "confirmed": "Confirmed.",
+      "waiting": "Waiting: press the link Meesam sent to this address.",
+      "sameDomain": "Note: both addresses are on the same domain. If that domain fails, both stop receiving.",
+      "saveResend": "Save and send the link again",
+      "bouncedBackup": "E-mail to {main} has been coming back undelivered since {date}. Your notices and alerts go to {backup} for now.",
+      "bouncedNoBackup": "E-mail to {main} has been coming back undelivered since {date}, and you have no confirmed backup address. Meesam cannot reach you by e-mail: add a backup address below.",
+      "worksAgain": "My main address works again"
     }
   },
   "filing": {
@@ -1420,6 +1464,12 @@
       "errors": {
         "noteRequired": "A rejection needs a note telling the account what to correct.",
         "generic": "Something went wrong. Please try again."
+      },
+      "bouncing": {
+        "title": "Main addresses that do not receive",
+        "sub": "Logins whose main e-mail address came back undelivered. Where a backup is confirmed, notices and alerts go there.",
+        "backup": "backup in use",
+        "noBackup": "no confirmed backup"
       }
     },
     "staff": {
@@ -3742,5 +3792,15 @@
     "number": "The item's number in the official list",
     "kept": "not in the official list, shown as published",
     "note": "{found} of {all} items are items of the official list of goods and services and are shown in the list's own {language} wording. This is not a translation by Meesam. The registry's own text is the official one."
+  },
+  "confirmBackup": {
+    "ok": {
+      "title": "Backup e-mail confirmed",
+      "body": "Thank you. Meesam will write to this address only if your main address stops receiving."
+    },
+    "bad": {
+      "title": "This link cannot be used",
+      "body": "The link was already used or is more than seven days old. Log in and open Settings → Backup e-mail to send a new one."
+    }
   }
 }

@@ -13,6 +13,7 @@ import { FileDrop } from "@/components/FileDrop";
 import { filingRequestOn } from "@/lib/filing";
 import { countAgentMarks } from "@/lib/agentMarks";
 import { countSameMarks } from "@/lib/sameMark";
+import { myBackup } from "@/lib/backup";
 export const dynamic = "force-dynamic";
 
 const STAGES = [
@@ -31,6 +32,15 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   if (session.isStaff) redirect(`/${locale}/admin`);
   if (session.verificationStatus !== "verified") redirect(`/${locale}/verification`);
   const t = translator(locale);
+  // the backup e-mail (migration 0196): asked for until it is given; a warning while the main address does not receive
+  const bk = await myBackup(session);
+  const backupNote = bk.bounced_at
+    ? <div className="ms-note ms-note--warn" role="alert"><div className="ms-note__t">{t(bk.backup_email && bk.confirmed ? "dashboard.backup.bouncedBackup" : "dashboard.backup.bouncedNoBackup", { main: session.email, backup: bk.backup_email ?? "" })} <Link href={`/${locale}/settings#backup`} className="ms-link">{t("dashboard.backup.open")}</Link></div></div>
+    : !bk.backup_email
+      ? <p className="ms-sub">{t("dashboard.backup.ask")} <Link href={`/${locale}/settings#backup`} className="ms-link">{t("dashboard.backup.add")}</Link></p>
+      : !bk.confirmed
+        ? <p className="ms-sub">{t("dashboard.backup.waiting", { backup: bk.backup_email })} <Link href={`/${locale}/settings#backup`} className="ms-link">{t("dashboard.backup.open")}</Link></p>
+        : null;
   const isAgency = session.accountKind === "agency_office";
   const data = await dashboard(session);
   const unread = await unreadByRecord(session).catch(() => []);
@@ -93,7 +103,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
       <>
         {head}
         <Empty title={t("dashboard.emptyTitle")} body={t("dashboard.empty")} actions={<form method="post" action="/api/intake/start" encType="multipart/form-data" className="quick-add"><input type="hidden" name="locale" value={locale} /><FileDrop auto busyHint={t("common.dropBusy")} hint={t("dashboard.quickAdd")} name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /><p className="ms-cap"><a className="ms-link" href={`/${locale}/records/new`}>{t("dashboard.quickAddByHand")}</a></p></form>} />
-        <Panel title={t("dashboard.notices")}><p className="ms-sub">{t("dashboard.noticePilot")}</p></Panel>
+        <Panel title={t("dashboard.notices")}>{backupNote}<p className="ms-sub">{t("dashboard.noticePilot")}</p></Panel>
       </>
     );
   }
@@ -148,7 +158,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
               {data.pending.suggestions > 0 ? <div className="ag-line"><span>{t("dashboard.pendingKinds.suggestions", { n: data.pending.suggestions })}</span><Link href={`/${locale}/records`} className="ms-link">{t("dashboard.openPortfolio")}</Link></div> : null}
             </Panel>
           ) : null}
-          <Panel title={t("dashboard.notices")}><ul className="ms-list ms-sub"><li>{t("dashboard.noticePilot")}</li></ul></Panel>
+          <Panel title={t("dashboard.notices")}>{backupNote}<ul className="ms-list ms-sub"><li>{t("dashboard.noticePilot")}</li></ul></Panel>
         </div>
       </div>
 

@@ -2376,3 +2376,24 @@ entry already holds a number and an uploaded document states numbers of its own,
 is taken from the document. The certificate step says so, with both numbers, and offers two ways out: "It is for
 <document's number>: use this document" (the entry starts again from the document; who manages the mark and its client
 stay) or "Keep <entry's number> and remove this document". Advisory, as rule 6 asks: the user decides.
+
+### 11 Dec 2026: a backup e-mail address for each login (migration 0196)
+
+Founder: "for each e-mail in Meesam a backup e-mail is requested, for the case of a bounced e-mail from the main
+address, used only for notifications and alerts". Until now Meesam did not notice a bounce at all. Ruled the same day:
+
+1. Every login has its own backup address (each user of an account, staff logins too).
+2. It is asked at sign-up and on Settings and is not required; until it is given the Dashboard asks for it.
+3. It must differ from the main address; a note is shown when both are on one domain.
+4. It is used only after the link sent to it was pressed (seven days, single use).
+5. It is used only when the main address bounces. The worker asks the e-mail service every ten minutes which addresses
+   it has stopped delivering to; a send refused for that reason marks the address at once. The backup is told once,
+   with the subject of the message that came back; from then on Meesam's e-mails for that login go to the backup, each
+   opening with a line that says why, and Settings and the Dashboard say so. "My main address works again" takes the
+   mark off and asks the e-mail service to deliver to the address again.
+6. Option B: while Meesam itself has recorded the bounce, the reset link and the sign-in code go to the confirmed
+   backup too. In every other case the backup is never used for signing in.
+
+Not built: a way to change a login's main address (today the account's administrator removes the user and invites the
+new address; a single-user account cannot). Also that day, the worker's e-mails (alerts, reminders, bulletin news) got
+the layout the web's e-mails received in the morning: the button where the text points, other links pressable.

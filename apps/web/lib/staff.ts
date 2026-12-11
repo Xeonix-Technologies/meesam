@@ -162,3 +162,15 @@ export interface ReaderUsage { month: string; readings: number; checks: number; 
 export async function readerUsage(): Promise<ReaderUsage[]> {
   return rows<ReaderUsage>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT month::text, readings, checks, input_tokens::float8 AS input_tokens, output_tokens::float8 AS output_tokens, model FROM platform.fn_certificate_reader_usage()`)));
 }
+
+/** System Admin → Accounts: the logins whose main e-mail address does not receive, and whether a backup took over (migration 0196). */
+export interface BouncingLogin { account_name: Record<string, string>; user_name: string; email: string; bounced_at: string; note: string | null; has_backup: boolean }
+export async function listBouncing(): Promise<BouncingLogin[]> {
+  try {
+    return rows<BouncingLogin>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT * FROM platform.fn_staff_bouncing()`)));
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "staff.bouncing", message: (e as Error).message }));
+    return [];
+  }
+}
+

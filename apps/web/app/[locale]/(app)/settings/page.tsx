@@ -5,6 +5,7 @@ import { appUrl } from "@/lib/mail";
 import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
+import { myBackup } from "@/lib/backup";
 import { getAccountSettings } from "@/lib/account";
 import { directoryListed } from "@/lib/appointments";
 import { myTwoFactor, otpauthUri } from "@/lib/twofactor";
@@ -27,6 +28,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   if (!a) notFound();
   const listed = a.kind === "agency_office" ? await directoryListed(session) : false;
   const tf = await myTwoFactor(session);
+  const bk = await myBackup(session);
   // calendar feed: the link is shown only right after it is made (the secret is not kept, only its hash)
   const cal = session.verificationStatus === "verified" ? await feedStatus(session) : null;
   const calToken = (await cookies()).get("ms_cal")?.value ?? null;
@@ -107,6 +109,31 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             </Field>
           </div>
           <div className="actions"><span /><button className="button" type="submit">{t("common.save")}</button></div>
+        </form>
+      </section>
+
+      {/* the backup e-mail of this login (migration 0196; Founder rulings 11 Dec 2026) */}
+      <section className="card" id="backup">
+        <h2>{t("settings.backup.title")}</h2>
+        <p className="muted">{t("settings.backup.lead")}</p>
+        {bk.bounced_at ? (
+          <div className="ms-note ms-note--warn" role="alert">
+            <div className="ms-note__t">{t(bk.backup_email && bk.confirmed ? "settings.backup.bouncedBackup" : "settings.backup.bouncedNoBackup", { main: a.email, backup: bk.backup_email ?? "", date: formatDate(bk.bounced_at, locale) })}</div>
+            <form method="post" action="/api/account/backup" style={{ marginTop: 10 }}>
+              <input type="hidden" name="locale" value={locale} /><input type="hidden" name="works_again" value="1" />
+              <button type="submit" className="ms-btn ms-btn--quiet">{t("settings.backup.worksAgain")}</button>
+            </form>
+          </div>
+        ) : null}
+        <form method="post" action="/api/account/backup" className="form">
+          <input type="hidden" name="locale" value={locale} />
+          <div className="grid-2">
+            <Field label={t("settings.backup.field")} name="backup_email" required={false} error={err("backup_email")}
+                   hint={bk.backup_email ? t(bk.confirmed ? "settings.backup.confirmed" : "settings.backup.waiting") : t("settings.backup.hint")}>
+              <input id="backup_email" name="backup_email" type="email" dir="ltr" autoComplete="off" defaultValue={bk.backup_email ?? ""} />
+            </Field>
+          </div>
+          <div className="actions"><span className="muted small">{bk.backup_email && bk.backup_email.split("@")[1] === a.email.split("@")[1] ? t("settings.backup.sameDomain") : ""}</span><button className="button" type="submit">{t(bk.backup_email && !bk.confirmed ? "settings.backup.saveResend" : "common.save")}</button></div>
         </form>
       </section>
 

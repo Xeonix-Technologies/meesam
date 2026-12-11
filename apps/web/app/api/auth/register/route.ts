@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { EMAIL_RE, issueToken, localeOf, redirectTo, text } from "@/lib/auth";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { sendAccountExistsMail, sendVerifyMail } from "@/lib/mail";
+import { initBackup } from "@/lib/backup";
 import { recordConsent } from "@/lib/consent";
 import { signupOpen } from "@/lib/signup";
 
@@ -44,6 +45,10 @@ export async function POST(req: Request) {
   const uiLocale = text(form, "ui_locale") === "ar" ? "ar" : "en";
 
   if (!EMAIL_RE.test(email)) return fail("email", "email");
+  // the backup address is not required; when given it must be an address and differ from the main one (migration 0196)
+  const backupEmail = text(form, "backup_email", 254).toLowerCase();
+  if (backupEmail && !EMAIL_RE.test(backupEmail)) return fail("email", "backup_email");
+  if (backupEmail && backupEmail === email) return fail("backupSame", "backup_email");
   if (password.length < MIN_PASSWORD_LENGTH) return fail("password", "password");
   if (password !== password2) return fail("passwordMatch", "password2");
   if (!userName) return fail("required", kindKey === "individual" ? "name_en" : "user_name");
@@ -120,6 +125,7 @@ export async function POST(req: Request) {
     // the person did tick the box; a failed write must not lose the account, but it must be seen
     console.error(JSON.stringify({ level: "error", at: "auth.register.consent", message: (err as Error).message }));
   }
+  if (backupEmail) await initBackup(userId, backupEmail, email, uiLocale);
   const token = await issueToken(userId, "email_verify", "24 hours");
   try {
     await sendVerifyMail(email, userName, uiLocale, token);

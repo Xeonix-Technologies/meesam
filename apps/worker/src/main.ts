@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { createDb, migrate, withRole, type Db, type Job } from "@meesam/db";
-import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail } from "./mail.js";
+import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail, listInactiveBounces, sendBackupTakesOverMail, setMailRouter } from "./mail.js";
 import { runWatchFetch } from "./watch/fetch.js";
 import { runBackup } from "./backup.js";
 import { runReadTest } from "./watch/read.js";
@@ -65,6 +65,25 @@ const handlers: Record<string, Handler> = {
       try { await sendNewsMail(m); } catch (err) { bad += 1; log("error", "watch.news.mail", { account: m.account_id, message: cause(err) }); }
     }
     if (due.length) log("info", "watch.news.mails", { sent: due.length - bad, failed: bad });
+  },
+  // Bounced addresses (migration 0196; Founder rulings 11 Dec 2026): the e-mail service is asked which addresses it has
+  // stopped delivering to; each is kept once, the login's main address is marked, and its confirmed backup is told.
+  "mail.bounces": async (db) => {
+    if (!mailConfigured()) return;
+    const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const list = await listInactiveBounces(since);
+    let marked = 0;
+    for (const b of list) {
+      const detail = (b.Details ?? b.Description ?? b.Type ?? "").slice(0, 300);
+      const fresh = (await db.execute(sql`INSERT INTO platform.mail_bounce (bounce_id, email, kind, bounced_at, detail) VALUES (${b.ID}, ${b.Email}, ${b.Type}, ${b.BouncedAt}::timestamptz, ${detail}) ON CONFLICT (bounce_id) DO NOTHING RETURNING bounce_id`)) as unknown as unknown[];
+      if (!fresh.length) continue;
+      const told = (await db.execute(sql`SELECT name, locale, backup FROM core.sp_email_bounced(${b.Email}, ${b.BouncedAt}::timestamptz, ${detail}, ${b.ID})`)) as unknown as Array<{ name: string; locale: string; backup: string }>;
+      marked += 1;
+      for (const u of told) {
+        try { await sendBackupTakesOverMail({ backup: u.backup, name: u.name, locale: u.locale, main: b.Email, subject: b.Subject ?? null }); } catch (err) { log("error", "mail.bounces.notice", { message: cause(err) }); }
+      }
+    }
+    if (marked) log("info", "mail.bounces", { seen: list.length, fresh: marked });
   },
   // Nightly housekeeping: partitions ahead, stale running jobs back to the queue.
   "platform.housekeeping": async (db) => {
@@ -182,6 +201,7 @@ const schedule: Array<{ kind: string; everyMs: number; last: number }> = [
   { kind: "platform.backup", everyMs: 30 * 60 * 1000, last: 0 },
   { kind: "watch.alert_mail", everyMs: 10 * 60 * 1000, last: 0 },
   { kind: "watch.news_mail", everyMs: 10 * 60 * 1000, last: 0 },
+  { kind: "mail.bounces", everyMs: 10 * 60 * 1000, last: 0 },
 ];
 async function queueDue(conn: Db): Promise<void> {
   const now = Date.now();
@@ -329,6 +349,17 @@ async function boot(): Promise<void> {
       if (applied.length > 0) log("info", "migrate.applied", { applied });
       const conn = createDb("direct");
       db = conn;   // the recurring jobs are queued by the first tick (queueDue)
+      // e-mails for a login whose main address bounces go to its confirmed backup address (migration 0196)
+      setMailRouter({
+        route: async (to) => {
+          const r = (await withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT send_to, via_backup FROM core.fn_mail_to(${to})`))) as unknown as Array<{ send_to: string; via_backup: boolean }>;
+          return r[0]?.send_to ? { to: r[0].send_to, viaBackup: Boolean(r[0].via_backup) } : { to, viaBackup: false };
+        },
+        bounced: async (to, note) => {
+          const r = (await withRole(conn, "meesam_worker", (tx) => tx.execute(sql`SELECT backup FROM core.sp_email_bounced(${to}, now(), ${note}, NULL)`))) as unknown as Array<{ backup: string | null }>;
+          return r[0]?.backup ?? null;
+        },
+      });
       log("info", "worker.db", { connected: true, attempt });
       return;
     } catch (err) {

@@ -11,33 +11,96 @@ function appUrl(): string {
   return m ? m[0].replace(/\/+$/, "") : "http://localhost:3000";
 }
 
-async function sendMail(to: string, subject: string, text: string, html: string): Promise<void> {
-  const token = process.env.EMAIL_PROVIDER_KEY;
-  if (!token) throw new Error("EMAIL_PROVIDER_KEY not set");
-  const res = await fetch("https://api.postmarkapp.com/email", {
+/** Where a message for an address goes, and what to do when the e-mail service refuses it: set by main.ts, which holds the database (migration 0196). */
+type Router = { route: (to: string) => Promise<{ to: string; viaBackup: boolean }>; bounced: (to: string, note: string) => Promise<string | null> };
+let router: Router | null = null;
+export function setMailRouter(r: Router): void { router = r; }
+
+const viaBackupLine = (): string => `${translator("en")("mail.viaBackup")}\n${translator("ar")("mail.viaBackup")}`;
+function withBackupLine(html: string): string {
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const note = `<p style="background:#fbf3df;border:1px solid #e9d9a8;border-radius:8px;padding:10px 12px;font-size:13px">${esc(translator("en")("mail.viaBackup"))}<br><span dir="rtl">${esc(translator("ar")("mail.viaBackup"))}</span></p>`;
+  const at = html.indexOf('line-height:1.6">');
+  return at < 0 ? note + html : html.slice(0, at + 17) + note + html.slice(at + 17);
+}
+
+function postMail(token: string, to: string, subject: string, text: string, html: string): Promise<Response> {
+  return fetch("https://api.postmarkapp.com/email", {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json", "X-Postmark-Server-Token": token },
     body: JSON.stringify({ From: process.env.EMAIL_FROM ?? "Meesam <no-reply@meesam.ae>", To: to, Subject: subject, TextBody: text, HtmlBody: html, MessageStream: process.env.EMAIL_STREAM ?? "outbound" }),
   });
+}
+
+async function sendMail(to: string, subject: string, text: string, html: string): Promise<void> {
+  const token = process.env.EMAIL_PROVIDER_KEY;
+  if (!token) throw new Error("EMAIL_PROVIDER_KEY not set");
+  // a login whose main address bounces is written to at its confirmed backup address (migration 0196)
+  const r = router ? await router.route(to).catch(() => ({ to, viaBackup: false })) : { to, viaBackup: false };
+  const res = await postMail(token, r.to, subject, r.viaBackup ? `${viaBackupLine()}\n\n${text}` : text, r.viaBackup ? withBackupLine(html) : html);
+  if (res.ok) return;
+  const body = (await res.text()).slice(0, 200);
+  // the e-mail service has stopped delivering to this address: mark it and use the backup, if there is one
+  let inactive = false;
+  try { inactive = Number((JSON.parse(body) as { ErrorCode?: number }).ErrorCode) === 406; } catch { /* not JSON */ }
+  if (inactive && !r.viaBackup && router) {
+    const backup = await router.bounced(to, "the e-mail service refused the address at sending").catch(() => null);
+    if (backup) {
+      const again = await postMail(token, backup, subject, `${viaBackupLine()}\n\n${text}`, withBackupLine(html));
+      if (again.ok) return;
+    }
+  }
+  throw new Error(`mail provider returned ${res.status}: ${body}`);
+}
+
+/**
+ * To a backup address, once, when Meesam records that the login's main address bounces (Founder rulings 11 Dec 2026):
+ * what could not be delivered, and that notices and alerts come here until the main address works again.
+ */
+export async function sendBackupTakesOverMail(m: { backup: string; name: string; locale: string; main: string; subject: string | null }): Promise<void> {
+  const locale: Locale = m.locale === "ar" ? "ar" : "en";
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/settings#backup`;
+  const body = t(m.subject ? "mail.backupTakesOver.bodySubject" : "mail.backupTakesOver.body", { name: m.name, main: m.main, subject: m.subject ?? "", link });
+  const token = process.env.EMAIL_PROVIDER_KEY;
+  if (!token) throw new Error("EMAIL_PROVIDER_KEY not set");
+  const res = await postMail(token, m.backup, t("mail.backupTakesOver.subject"), body, mailHtml(locale, body, link, t("mail.backupTakesOver.button")));
   if (!res.ok) throw new Error(`mail provider returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+}
+
+/** The addresses the e-mail service has stopped delivering to, since a date (its bounce list; the key is the one already used for sending). */
+export async function listInactiveBounces(sinceDay: string): Promise<Array<{ ID: number; Email: string; Type: string; BouncedAt: string; Details?: string; Description?: string; Subject?: string }>> {
+  const token = process.env.EMAIL_PROVIDER_KEY;
+  if (!token) return [];
+  const res = await fetch(`https://api.postmarkapp.com/bounces?count=200&offset=0&inactive=true&fromdate=${encodeURIComponent(sinceDay)}`, { headers: { accept: "application/json", "X-Postmark-Server-Token": token } });
+  if (!res.ok) throw new Error(`bounce list returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const j = (await res.json()) as { Bounces?: Array<{ ID: number; Email: string; Type: string; BouncedAt: string; Details?: string; Description?: string; Subject?: string }> };
+  return j.Bounces ?? [];
 }
 
 function mailHtml(locale: Locale, text: string, link: string, button: string): string {
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const body = text
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(link.replace(/&/g, "&amp;"), "")
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const href = (x: string) => x.replace(/&/g, "&amp;").replace(/"/g, "%22");
+  const BUTTON = "\u0000button\u0000";
+  // The main link becomes the button, in the place where the text gives it (Founder, 11 Dec 2026: "log in here:" was
+  // followed by nothing, the button sitting far below); every other address in the text is a link that can be pressed.
+  const inBody = text.includes(link);
+  const body = esc(inBody ? text.replace(link, BUTTON) : text)
+    .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, (u) => `<a href="${href(u.replace(/&amp;/g, "&"))}" style="color:#121a2b;text-decoration:underline;word-break:break-all">${u}</a>`)
     .split("\n\n")
     .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
     .join("");
+  const buttonHtml = `<a href="${href(link)}" style="background:#121a2b;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block;margin:6px 0">${esc(button)}</a>`;
+  const placed = inBody ? body.replace(BUTTON, buttonHtml) : `${body}\n<p style="margin:24px 0 8px">${buttonHtml}</p>`;
+  // Brand header: the bilingual wordmark (reversed) on the ink band, the same in light and dark mail clients.
   const logo = `${appUrl()}/brand/meesam-reversed.png`;
   return `<!doctype html><html lang="${locale}" dir="${dir}"><body style="margin:0;padding:0;background:#f5f2ea;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#121a2b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f2ea"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e3ded2;border-radius:10px;overflow:hidden">
 <tr><td style="background:#121a2b;padding:18px 24px"><img src="${logo}" alt="ميسم Meesam" height="26" style="display:block;height:26px;width:auto;border:0"></td></tr>
-<tr><td style="padding:24px;font-size:15px;line-height:1.6">${body}
-<p style="margin:24px 0 8px"><a href="${link.replace(/&/g, "&amp;")}" style="background:#121a2b;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block">${button}</a></p>
-<p style="color:#6b7280;font-size:12px;margin:0;word-break:break-all">${link}</p></td></tr>
+<tr><td style="padding:24px;font-size:15px;line-height:1.6">${placed}
+<p style="color:#6b7280;font-size:12px;margin:16px 0 0;word-break:break-all">${esc(button)}: <a href="${href(link)}" style="color:#6b7280">${esc(link)}</a></p></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

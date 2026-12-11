@@ -1,4 +1,7 @@
+import { sql } from "drizzle-orm";
+import { withRole } from "@meesam/db";
 import { pickText, translator, type Locale } from "@meesam/i18n";
+import { db } from "./db";
 
 /**
  * System mail through Postmark (ruled 14 Nov 2026). Server token in EMAIL_PROVIDER_KEY (sealed),
@@ -6,21 +9,67 @@ import { pickText, translator, type Locale } from "@meesam/i18n";
  */
 export async function sendMail(to: string, subject: string, text: string, html?: string): Promise<void> {
   const token = process.env.EMAIL_PROVIDER_KEY;
-  const from = process.env.EMAIL_FROM ?? "Meesam <no-reply@meesam.ae>";
   if (!token) {
     console.log(JSON.stringify({ level: "warn", at: "mail.skipped", message: "mail not sent: EMAIL_PROVIDER_KEY is not set", subject }));
     return;
   }
-  const res = await fetch("https://api.postmarkapp.com/email", {
+  // a login whose main address bounces is written to at its confirmed backup address (migration 0196)
+  const route = await mailRoute(to);
+  const res = await postMail(token, route.to, subject, route.viaBackup ? `${viaBackupLine()}\n\n${text}` : text, route.viaBackup && html ? withBackupLine(html) : html);
+  if (res.ok) return;
+  const body = await res.text();
+  // the e-mail service no longer delivers to this address (it bounced before): mark it, and use the backup if there is one
+  if (!route.viaBackup && isInactiveRecipient(res.status, body)) {
+    const told = await markBounced(to, "the e-mail service refused the address at sending");
+    if (told) {
+      const again = await postMail(token, told, subject, `${viaBackupLine()}\n\n${text}`, html ? withBackupLine(html) : html);
+      if (again.ok) return;
+    }
+  }
+  console.error(JSON.stringify({ level: "error", at: "mail.failed", message: `mail refused by the e-mail service (${res.status}): ${body.slice(0, 300)}`, status: res.status }));
+  throw new Error(`mail provider returned ${res.status}`);
+}
+
+function postMail(token: string, to: string, subject: string, text: string, html?: string): Promise<Response> {
+  const from = process.env.EMAIL_FROM ?? "Meesam <no-reply@meesam.ae>";
+  return fetch("https://api.postmarkapp.com/email", {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json", "X-Postmark-Server-Token": token },
     body: JSON.stringify({ From: from, To: to, Subject: subject, TextBody: text, HtmlBody: html ?? textToHtml(text), MessageStream: process.env.EMAIL_STREAM ?? "outbound" }),
   });
-  if (!res.ok) {
-    const body = await res.text();
-    console.error(JSON.stringify({ level: "error", at: "mail.failed", message: `mail refused by the e-mail service (${res.status}): ${body.slice(0, 300)}`, status: res.status }));
-    throw new Error(`mail provider returned ${res.status}`);
-  }
+}
+
+/** Postmark's answer for an address it has stopped delivering to: HTTP 422 with ErrorCode 406 ("inactive recipient"). */
+function isInactiveRecipient(status: number, body: string): boolean {
+  if (status !== 422 && status !== 406) return false;
+  try { return Number((JSON.parse(body) as { ErrorCode?: number }).ErrorCode) === 406; } catch { return false; }
+}
+
+/** Where a message for this address goes (migration 0196). Any failure of the lookup sends to the address itself. */
+async function mailRoute(to: string): Promise<{ to: string; viaBackup: boolean }> {
+  try {
+    const r = (await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT send_to, via_backup FROM core.fn_mail_to(${to})`))) as unknown as Array<{ send_to: string; via_backup: boolean }>;
+    return r[0]?.send_to ? { to: r[0].send_to, viaBackup: Boolean(r[0].via_backup) } : { to, viaBackup: false };
+  } catch { return { to, viaBackup: false }; }
+}
+
+/** Marks a login's main address as not receiving; gives back its confirmed backup address, if it has one. */
+async function markBounced(email: string, note: string): Promise<string | null> {
+  try {
+    const r = (await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT backup FROM core.sp_email_bounced(${email}, now(), ${note}, NULL)`))) as unknown as Array<{ backup: string | null }>;
+    return r[0]?.backup ?? null;
+  } catch { return null; }
+}
+
+/** The line that opens a message sent to a backup address, in both languages (the reader's language is not known here). */
+function viaBackupLine(): string {
+  return `${translator("en")("mail.viaBackup")}\n${translator("ar")("mail.viaBackup")}`;
+}
+function withBackupLine(html: string): string {
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const note = `<p style="background:#fbf3df;border:1px solid #e9d9a8;border-radius:8px;padding:10px 12px;font-size:13px">${esc(translator("en")("mail.viaBackup"))}<br><span dir="rtl">${esc(translator("ar")("mail.viaBackup"))}</span></p>`;
+  const at = html.indexOf('line-height:1.6">');
+  return at < 0 ? note + html : html.slice(0, at + 17) + note + html.slice(at + 17);
 }
 
 function textToHtml(text: string): string {
@@ -87,6 +136,14 @@ export async function sendFeedbackNoticeMail(to: string, name: string, locale: L
   const what = kind === "contact" ? t("mail.feedbackNotice.contact", { topic: t(`contact.topics.${topic ?? "other"}`) }) : t("mail.feedbackNotice.feedback");
   const body = t("mail.feedbackNotice.body", { name, what, link });
   await sendMail(to, t("mail.feedbackNotice.subject"), body, mailHtml(locale, body, link, t("mail.feedbackNotice.button")));
+}
+
+/** The confirmation link for a backup address (migration 0196): sent to the backup address itself; seven days, single use. */
+export async function sendBackupConfirmMail(to: string, locale: Locale, token: string, main: string): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/confirm-backup?token=${encodeURIComponent(token)}`;
+  const body = t("mail.backupConfirm.body", { main, link });
+  await sendMail(to, t("mail.backupConfirm.subject"), body, mailHtml(locale, body, link, t("mail.backupConfirm.button")));
 }
 
 export async function sendResetMail(to: string, name: string, locale: Locale, token: string): Promise<void> {

@@ -84,6 +84,8 @@ export default async function Register({ params, searchParams }: { params: Promi
 
         {k === "individual" ? null : <Field label={t("common.name")} name="user_name" defaultValue={v("user_name")} error={err("user_name")} />}
         <Field label={t("common.email")} name="email" error={err("email")}><input id="email" name="email" type="email" required dir="ltr" autoComplete="email" defaultValue={v("email")} aria-invalid={inv("email")} /></Field>
+        {/* a backup address, used for notices and alerts only if the main one bounces (migration 0196); not required */}
+        <Field label={t("register.backupEmail")} name="backup_email" required={false} hint={t("register.backupHint")} error={err("backup_email")}><input id="backup_email" name="backup_email" type="email" dir="ltr" autoComplete="off" defaultValue={v("backup_email")} aria-invalid={inv("backup_email")} /></Field>
         <div className="grid-2">
           <Field label={t("common.password")} name="password" hint={t("register.passwordRule")} error={err("password")}><input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" aria-invalid={inv("password")} /></Field>
           <Field label={t("common.passwordAgain")} name="password2" error={err("password2")}><input id="password2" name="password2" type="password" required minLength={10} autoComplete="new-password" aria-invalid={inv("password2")} /></Field>

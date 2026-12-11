@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
-import { listAdminAccounts, type AdminAccount } from "@/lib/staff";
+import { listAdminAccounts, listBouncing, type AdminAccount } from "@/lib/staff";
 import { Empty, PageHead, Panel, Table } from "@/components/ms";
 import { COUNTRIES } from "@/components/countries";
 
@@ -13,6 +13,7 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const accounts = await listAdminAccounts();
+  const bouncing = await listBouncing();
   const pending = accounts.filter((a) => a.verification_status === "pending_review");
   const country = (code: string) => { const c = COUNTRIES.find((x) => x.code === code); return c ? (locale === "ar" ? c.ar : c.en) : code; };
   const tone = (s: string) => (s === "verified" ? "progress" : s === "rejected" ? "terminal" : "user");
@@ -30,6 +31,16 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
       <PageHead title={t("admin.accounts.title")} sub={t("admin.accounts.sub")} />
       {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`admin.accounts.saved.${saved}`)}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`admin.accounts.errors.${error}`)}</div></div> : null}
+
+      {bouncing.length ? (
+        <Panel title={`${t("admin.accounts.bouncing.title")} · ${bouncing.length}`} sub={t("admin.accounts.bouncing.sub")}>
+          <ul className="ms-list">
+            {bouncing.map((b) => (
+              <li key={b.email}><span>{pickText(b.account_name, locale) || b.user_name}</span> · <span className="num" dir="ltr">{b.email}</span> · <span className="ms-cap">{formatDate(b.bounced_at, locale)}{b.note ? ` · ${b.note}` : ""}</span> · <span className="ms-cap">{t(b.has_backup ? "admin.accounts.bouncing.backup" : "admin.accounts.bouncing.noBackup")}</span></li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
 
       <Panel title={`${t("admin.accounts.pending")} · ${pending.length}`}>
         {pending.length === 0 ? <Empty title={t("admin.accounts.pendingNone")} /> : pending.map((a) => (

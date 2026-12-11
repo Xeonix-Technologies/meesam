@@ -467,6 +467,18 @@
       "subject": "You already have a Meesam account",
       "body": "Hello,\n\nSomeone tried to create a Meesam account with this e-mail address. The address already has an account, so no new one was created.\n\nIf it was you, log in here:\n{link}\n\nIf you do not remember the password, choose a new one here:\n{forgot}\n\nIf it was not you, nothing has changed and you can ignore this message.\n\nMeesam",
       "button": "Log in"
+    },
+    "contactReceived": {
+      "subject": "We received your message",
+      "body": "Hello {name},\n\nYour message to Meesam arrived. Topic: {topic}.\n\nA member of Meesam's staff will reply to this e-mail address. In the meantime, how Meesam works is explained here:\n{link}\n\nIf you did not write to Meesam, someone entered your address by mistake and you can ignore this message.\n\nMeesam",
+      "button": "Open Help"
+    },
+    "feedbackNotice": {
+      "subject": "A new message waits in Feedback",
+      "contact": "a Contact form message (topic: {topic})",
+      "feedback": "a feedback note from a signed-in user",
+      "body": "Hello {name},\n\nMeesam received {what}. It waits in System Admin, under Feedback:\n{link}\n\nThe writer's name, address and words are shown there, not in this e-mail.\n\nMeesam",
+      "button": "Open Feedback"
     }
   },
   "portfolio": {

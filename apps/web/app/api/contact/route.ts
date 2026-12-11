@@ -2,7 +2,8 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession, requestMeta } from "@/lib/session";
 import { EMAIL_RE, withinLimits } from "@/lib/auth";
-import { addContact, CONTACT_TOPICS, type ContactTopic } from "@/lib/public";
+import { addContact, CONTACT_TOPICS, notifyStaffOfFeedback, type ContactTopic } from "@/lib/public";
+import { sendContactReceivedMail } from "@/lib/mail";
 
 export const runtime = "nodejs";
 
@@ -29,6 +30,11 @@ export async function POST(req: Request) {
   if (!(await withinLimits([[`contact:email:${email}`, 3, 60], [meta.ip ? `contact:ip:${meta.ip}` : null, 10, 60]]))) return go(req, back, { error: "limit" });
   try {
     await addContact({ name, email, topic: topicRaw as ContactTopic, body, locale }, await getSession().catch(() => null));
+    // the writer is told it arrived and the System Administrators that one waits (Founder, 11 Dec 2026); neither failing undoes the message
+    await Promise.allSettled([
+      sendContactReceivedMail(email, name, locale, topicRaw),
+      notifyStaffOfFeedback("contact", topicRaw),
+    ]);
     return go(req, back, { sent: "1" });
   } catch (e) {
     console.error(JSON.stringify({ level: "error", at: "contact", message: ((e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error).message ?? "").slice(0, 200) }));

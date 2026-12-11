@@ -66,6 +66,29 @@ export async function sendAccountExistsMail(to: string, locale: Locale): Promise
   await sendMail(to, t("mail.exists.subject"), body, mailHtml(locale, body, link, t("mail.exists.button")));
 }
 
+/**
+ * The Contact form (Founder, 11 Dec 2026): the person who wrote is told that the message arrived. The wording is fixed
+ * and never repeats the message, so the form cannot be used to send someone else a text of the sender's choosing.
+ */
+export async function sendContactReceivedMail(to: string, name: string, locale: Locale, topic: string): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/help`;
+  const body = t("mail.contactReceived.body", { name, topic: t(`contact.topics.${topic}`), link });
+  await sendMail(to, t("mail.contactReceived.subject"), body, mailHtml(locale, body, link, t("mail.contactReceived.button")));
+}
+
+/**
+ * A Contact message or a feedback note arrived (Founder, 11 Dec 2026): Meesam's System Administrators are told that
+ * one waits, with its kind and topic and the way to Feedback. The writer's name, address and words stay in Meesam.
+ */
+export async function sendFeedbackNoticeMail(to: string, name: string, locale: Locale, kind: "contact" | "feedback", topic: string | null): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/admin/feedback`;
+  const what = kind === "contact" ? t("mail.feedbackNotice.contact", { topic: t(`contact.topics.${topic ?? "other"}`) }) : t("mail.feedbackNotice.feedback");
+  const body = t("mail.feedbackNotice.body", { name, what, link });
+  await sendMail(to, t("mail.feedbackNotice.subject"), body, mailHtml(locale, body, link, t("mail.feedbackNotice.button")));
+}
+
 export async function sendResetMail(to: string, name: string, locale: Locale, token: string): Promise<void> {
   const t = translator(locale);
   const link = `${appUrl()}/${locale}/reset-password?token=${encodeURIComponent(token)}`;

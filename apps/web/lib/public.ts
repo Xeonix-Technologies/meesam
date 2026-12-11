@@ -56,3 +56,17 @@ export async function addContact(m: { name: string; email: string; topic: Contac
   if (s) await withAccount(db(), { accountId: s.accountId, userId: s.userId }, run);
   else await withRole(db(), "meesam_app", run);
 }
+
+/**
+ * Tells Meesam's System Administrators that a Contact message or a feedback note waits (migration 0194; Founder,
+ * 11 Dec 2026). A failure is logged and never shown to the writer: the message itself is already kept.
+ */
+export async function notifyStaffOfFeedback(kind: "contact" | "feedback", topic: string | null): Promise<void> {
+  try {
+    const staff = (await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT email, name, locale FROM platform.fn_feedback_notify_list()`))) as unknown as Array<{ email: string; name: string; locale: string }>;
+    const { sendFeedbackNoticeMail } = await import("@/lib/mail");
+    await Promise.allSettled(staff.map((u) => sendFeedbackNoticeMail(u.email, u.name, u.locale === "ar" ? "ar" : "en", kind, topic)));
+  } catch (e) {
+    console.error(JSON.stringify({ level: "warn", at: "feedback.notice", message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
+  }
+}

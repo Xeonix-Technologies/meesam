@@ -2348,3 +2348,11 @@ The Founder's screenshots of the office's own page for the 2026 list show class 
 holding education and symposiums together. Migration 0192 had made them two on the strength of the 2024 file; that part
 is taken back. The page also confirms the office's wording of 09.12, 35.05 (with its blank and note), 37.01 and 45.10
 as Meesam holds them. The 2026 list has 336 groups, not 337.
+
+### 11 Dec 2026: e-mails for the Contact form and for feedback (migration 0194)
+
+Found by the Founder in scenario 1: the Contact form saved a message and sent no e-mail to anyone. Now (his word,
+"build both"): the person who wrote receives "We received your message" with the topic, in fixed wording that never
+repeats the message; and Meesam's System Administrators receive "A new message waits in Feedback", for a Contact
+message and for a feedback note from a signed-in user, with the topic and a link, never the writer's name, address or
+words. A failed e-mail does not undo the message, which is kept as before.

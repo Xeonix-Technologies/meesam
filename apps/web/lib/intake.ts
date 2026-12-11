@@ -3,7 +3,7 @@ import { withAccount } from "@meesam/db";
 import { db } from "./db";
 import type { Session } from "./session";
 import { addDraftUpload, createDraft, getDraft, replaceDraftData, saveDraftStep, setDraftUploadExtraction } from "./records";
-import { extractionConfigured, mergeExtraction, readDocument } from "./extract";
+import { extractionConfigured, mergeExtraction, otherNumber, readDocument } from "./extract";
 import { readyForReview, type IntakeData } from "./checks";
 import { DOC_TYPES, storeUpload } from "./upload";
 
@@ -43,6 +43,11 @@ export async function uploadAndRead(s: Session, draft: Draft, file: File, docTyp
     if (!ex) { await setDraftUploadExtraction(s, draft.id, stored.object_key, null, "skipped"); return { step: 5, query: {} }; }
     const identified = given ?? KIND_TYPE[ex.document_kind ?? ""] ?? null;
     const fresh = await getDraft(s, draft.id);
+    // a document that states another mark's number fills nothing: the step says so and the user chooses (11 Dec 2026)
+    if (otherNumber(fresh?.data ?? draft.data, ex)) {
+      await setDraftUploadExtraction(s, draft.id, stored.object_key, ex, "extracted", identified && identified !== provisional ? identified : undefined);
+      return { step: 5, query: { notice: "otherNumber" } };
+    }
     const merged = mergeExtraction(fresh?.data ?? draft.data, ex, stored.file_name);
     await replaceDraftData(s, draft.id, merged.data);
     await setDraftUploadExtraction(s, draft.id, stored.object_key, ex, "extracted", identified && identified !== provisional ? identified : undefined);

@@ -2366,3 +2366,13 @@ address this browser is signed in as, and offers "Log out and continue", which r
 As a second line, a reset completed while another login is signed in signs that login out. Also that day: the address
 typed on the login page is carried to the reset page, which says that no e-mail was sent yet; in e-mails the button
 sits where the text points and other links can be pressed.
+
+### 11 Dec 2026: a document of another number is not mixed into an entry
+
+Found by the Founder in scenario 3: an entry begun with application number 488234 (the by-number form), then given the
+registration certificate of 485272, kept the name, class and dates published for 488234 and added the registration and
+expiry dates of 485272: one record made of two marks. Cause: a reading only filled the fields still empty. Now, when an
+entry already holds a number and an uploaded document states numbers of its own, none of which is the entry's, nothing
+is taken from the document. The certificate step says so, with both numbers, and offers two ways out: "It is for
+<document's number>: use this document" (the entry starts again from the document; who manages the mark and its client
+stay) or "Keep <entry's number> and remove this document". Advisory, as rule 6 asks: the user decides.

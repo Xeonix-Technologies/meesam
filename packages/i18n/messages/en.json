@@ -669,6 +669,11 @@
       "title": "Or start from the application number",
       "hint": "If the registry has published this number, Meesam fills in what it printed, for you to check.",
       "find": "Find and fill"
+    },
+    "otherNumber": {
+      "body": "“{file}” is a document of number {document}, but this entry is for number {entry}. Nothing was taken from it, so the two marks are not mixed. Which mark is this entry for?",
+      "useDocument": "It is for {document}: use this document",
+      "keepEntry": "Keep {entry} and remove this document"
     }
   },
   "checks": {

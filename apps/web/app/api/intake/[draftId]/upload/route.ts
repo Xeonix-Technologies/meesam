@@ -1,7 +1,7 @@
 import { isLocale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
 import { addDraftUpload, getDraft, removeDraftUpload, replaceDraftData, setDraftUploadExtraction } from "@/lib/records";
-import { extractionConfigured, mergeExtraction, readDocument } from "@/lib/extract";
+import { extractionConfigured, mergeExtraction, otherNumber, readDocument, type Extraction } from "@/lib/extract";
 import { readyForReview } from "@/lib/checks";
 import { storeUpload } from "@/lib/upload";
 import { uploadAndRead } from "@/lib/intake";
@@ -21,6 +21,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   const filing = draft.kind === "filing";
   const stepRaw = Number(form.get("return_step"));
   const back = filing ? `/${locale}/records/request/${draftId}/${[3, 6].includes(stepRaw) ? stepRaw : 6}` : `/${locale}/records/new/${draftId}/5`;
+
+  // "This entry is for the document's number": the entry starts again from that document. What was typed or proposed for
+  // the earlier number goes (it belongs to another mark); who manages the mark and its client stay (Founder's test, 11 Dec 2026).
+  const useDoc = form.get("use_document");
+  if (typeof useDoc === "string" && useDoc && !filing) {
+    const u = draft.uploads.find((x) => x.object_key === useDoc);
+    const ex = (u?.extracted ?? null) as Extraction | null;
+    if (u && ex && otherNumber(draft.data, ex)) {
+      const d = draft.data as Record<string, unknown>;
+      const kept: Record<string, unknown> = {};
+      for (const k of ["manager", "agency_account_id", "_one_manager", "client_name", "client_id"]) if (d[k] !== undefined) kept[k] = d[k];
+      const merged = mergeExtraction(kept as typeof draft.data, ex, u.file_name);
+      await replaceDraftData(auth.session, draftId, merged.data);
+      return go(req, `/${locale}/records/new/${draftId}/${readyForReview(merged.data) ? 6 : 5}`, { notice: "read", n: String(merged.filled.length) });
+    }
+    return go(req, back);
+  }
 
   const remove = form.get("remove");
   if (typeof remove === "string" && remove) {

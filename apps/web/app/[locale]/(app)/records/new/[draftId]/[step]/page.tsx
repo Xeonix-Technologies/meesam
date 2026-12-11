@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { getDraft, listNiceClasses, listRegistries, profileRules, saveDraftWarnings } from "@/lib/records";
 import { INTAKE_STAGES, reachedAtLeast, runChecks } from "@/lib/checks";
+import { otherNumber, type Extraction } from "@/lib/extract";
 import { Field } from "@/components/Field";
 import { WizardFrame } from "@/components/intake";
 import { FileDrop } from "@/components/FileDrop";
@@ -188,6 +189,25 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
         {notice === "readNothing" ? <p className="notice" role="status">{t("intake.notices.readNothing")}</p> : null}
         {notice === "readFailed" ? <p className="error" role="alert">{t("intake.notices.readFailed")}</p> : null}
         {notice === "noReader" ? <p className="muted small">{t("intake.notices.noReader")}</p> : null}
+        {/* a document that states another mark's number: nothing was taken from it; the user says which mark this entry is (11 Dec 2026) */}
+        {draft.uploads.map((u) => {
+          const clash = otherNumber(d, u.extracted as Extraction | null);
+          return clash ? (
+            <div key={`clash-${u.object_key}`} className="ms-note ms-note--warn" role="alert">
+              <div className="ms-note__t">{t("intake.otherNumber.body", { file: u.file_name, document: clash.document, entry: clash.entry })}</div>
+              <div className="ms-row" style={{ marginTop: 10 }}>
+                <form method="post" action={`/api/intake/${draftId}/upload`} className="inline">
+                  <input type="hidden" name="locale" value={locale} /><input type="hidden" name="use_document" value={u.object_key} />
+                  <button type="submit" className="ms-btn">{t("intake.otherNumber.useDocument", { document: clash.document })}</button>
+                </form>
+                <form method="post" action={`/api/intake/${draftId}/upload`} className="inline">
+                  <input type="hidden" name="locale" value={locale} /><input type="hidden" name="remove" value={u.object_key} />
+                  <button type="submit" className="ms-btn ms-btn--quiet">{t("intake.otherNumber.keepEntry", { entry: clash.entry })}</button>
+                </form>
+              </div>
+            </div>
+          ) : null;
+        })}
         {draft.uploads.length ? (
           <ul className="doc-list">
             {draft.uploads.map((u) => (

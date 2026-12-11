@@ -153,6 +153,24 @@ const STAGES = ["filed", "accepted", "published", "fee_paid", "registered", "ren
  * Merges what was read into the draft: only fields the user has not typed are filled (the user's own entry
  * always wins), and every filled field remembers its source for the review step.
  */
+/** A registry's number as it is compared: its letters and digits only, in one case ("2026/069321" and "2026 069321" are one number). */
+const numberKey = (v: unknown): string => (typeof v === "string" || typeof v === "number" ? String(v).toUpperCase().replace(/[^A-Z0-9\u0660-\u0669]/g, "") : "");
+
+/**
+ * The number of another mark (found by the Founder, 11 Dec 2026, scenario 3: an entry begun with number 488234 took the
+ * registration and expiry dates of a certificate of 485272, a record made of two marks). When the entry already holds
+ * a number and the document states numbers of its own, none of which is the entry's, the document is for another mark:
+ * the pair of numbers is returned and nothing is to be taken from it. Null when there is no such conflict.
+ */
+export function otherNumber(data: IntakeData, ex: Extraction | null | undefined): { entry: string; document: string } | null {
+  if (!ex?.fields) return null;
+  const mine = [data.application_no, data.registration_no].map(numberKey).filter(Boolean);
+  const raw = [ex.fields.application_no?.value, ex.fields.registration_no?.value].filter((v) => numberKey(v));
+  if (!mine.length || !raw.length) return null;
+  if (raw.some((v) => mine.includes(numberKey(v)))) return null;
+  return { entry: String(data.application_no || data.registration_no), document: String(raw[0]) };
+}
+
 export function mergeExtraction(data: IntakeData, ex: Extraction, fileName: string): { data: IntakeData; sources: Sources; filled: string[] } {
   const d: IntakeData & { _sources?: Sources } = { ...data };
   const sources: Sources = { ...(d._sources ?? {}) };

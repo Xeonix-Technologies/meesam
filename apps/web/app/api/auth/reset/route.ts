@@ -3,6 +3,7 @@ import { withRole } from "@meesam/db";
 import { db } from "@/lib/db";
 import { consumeToken, localeOf, redirectTo, text } from "@/lib/auth";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { destroySession, getSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -19,5 +20,8 @@ export async function POST(req: Request) {
   if (!userId) return redirectTo(req, back, { error: "bad" });
   const hash = await hashPassword(password);
   await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT core.sp_set_password(${userId}::uuid, ${hash})`));
+  // a browser still signed in as another login is signed out, so the login page opens and not that other account
+  const session = await getSession().catch(() => null);
+  if (session && session.userId !== userId) await destroySession();
   return redirectTo(req, `/${locale}/login`, { reset: "1" });
 }

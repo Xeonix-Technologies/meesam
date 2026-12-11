@@ -47,6 +47,16 @@ export async function consumeToken(token: string, purpose: "email_verify" | "pas
   return rows[0]?.user_id ?? null;
 }
 
+/**
+ * Whose link is this (migration 0195)? The login a still-good link belongs to, without using the link up; null for a
+ * link that is used, out of date or unknown.
+ */
+export async function tokenUser(token: string, purpose: "email_verify" | "password_reset" | "invite"): Promise<string | null> {
+  if (!token) return null;
+  const rows = (await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT core.fn_token_user(${sha256(token)}, ${purpose}::core.token_purpose) AS user_id`))) as unknown as Array<{ user_id: string | null }>;
+  return rows[0]?.user_id ?? null;
+}
+
 /** Is the user's account verified? Used by the e-mail confirmation page (an invited owner is verified at that step). */
 export async function accountVerifiedOf(userId: string): Promise<boolean> {
   const rows = (await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT core.fn_user_account_verified(${userId}::uuid) AS ok`))) as unknown as Array<{ ok: boolean }>;

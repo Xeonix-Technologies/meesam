@@ -2356,3 +2356,13 @@ Found by the Founder in scenario 1: the Contact form saved a message and sent no
 repeats the message; and Meesam's System Administrators receive "A new message waits in Feedback", for a Contact
 message and for a feedback note from a signed-in user, with the topic and a link, never the writer's name, address or
 words. A failed e-mail does not undo the message, which is kept as before.
+
+### 11 Dec 2026: a reset link opened while signed in as another account (migration 0195)
+
+Found by the Founder in scenario 2: a password-reset link for account B, opened in a browser signed in as account A,
+showed the reset form, changed B's password and then opened A. Now the reset page first asks whose link it is. If it
+belongs to another login than the one signed in, it changes nothing, says "This link is for another account" with the
+address this browser is signed in as, and offers "Log out and continue", which returns to the same link signed out.
+As a second line, a reset completed while another login is signed in signs that login out. Also that day: the address
+typed on the login page is carried to the reset page, which says that no e-mail was sent yet; in e-mails the button
+sits where the text points and other links can be pressed.

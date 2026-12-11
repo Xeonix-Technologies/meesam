@@ -1741,7 +1741,9 @@
     "title": "This link is for another account",
     "body": "The e-mail you opened was sent to a different Meesam account. This browser is signed in as {name} ({email}). Log out, then log in with the account the e-mail was sent to.",
     "logout": "Log out and switch account",
-    "stay": "Stay in this account"
+    "stay": "Stay in this account",
+    "reset": "This password-reset link was sent to a different Meesam account. This browser is signed in as {email}. Nothing has been changed. To choose the new password, log out first; the same link then opens again.",
+    "logoutContinue": "Log out and continue"
   },
   "pass": {
     "title": "Owner pass",

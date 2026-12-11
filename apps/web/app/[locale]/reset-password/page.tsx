@@ -2,12 +2,34 @@ import { notFound } from "next/navigation";
 import { isLocale, translator } from "@meesam/i18n";
 import { AuthShell } from "@/components/AuthShell";
 import { Field } from "@/components/Field";
+import { tokenUser } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 
 export default async function Reset({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ token?: string; error?: string }> }) {
   const { locale } = await params;
   const { token = "", error } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
+  // A reset link for one login, opened in a browser signed in as another (Founder's test, 11 Dec 2026): nothing is
+  // changed here; the page says whose browser this is and offers to log out and come back to this same link.
+  const session = await getSession().catch(() => null);
+  const owner = session && token ? await tokenUser(token, "password_reset").catch(() => null) : null;
+  if (session && owner && owner !== session.userId) {
+    return (
+      <AuthShell locale={locale} path="/reset-password" title={t("otherAccount.title")}>
+        <p className="error" role="alert">{t("otherAccount.reset", { email: session.email })}</p>
+        <form method="post" action="/api/auth/logout" className="form">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value="reset" />
+          <input type="hidden" name="token" value={token} />
+          <div className="actions">
+            <a className="muted" href={`/${locale}/dashboard`}>{t("otherAccount.stay")}</a>
+            <button type="submit" className="button">{t("otherAccount.logoutContinue")}</button>
+          </div>
+        </form>
+      </AuthShell>
+    );
+  }
   const message = error === "bad" ? t("reset.bad") : error ? t(`register.errors.${error}`) : null;
   return (
     <AuthShell locale={locale} path="/reset-password" title={t("reset.title")}>

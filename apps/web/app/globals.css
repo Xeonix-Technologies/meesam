@@ -710,7 +710,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
    The signed-in frame carries data-bg; the named colours are set again at the root so that the page itself,
    and not only the frame, is white. It is a light look whatever the device prefers. Text, the top bar, the
    buttons and the alert colours are Meesam's own, unchanged. */
-html:root:has([data-bg="white"]) {
+html:root[data-bg="white"], html:root:has([data-bg="white"]) {
   color-scheme: light;
   --canvas: #ffffff; --surface: #ffffff; --surface-sunken: #f2f3f5; --line: #dfe2e7; --line-strong: #7f8793;
   --ink: #121a2b; --ink-muted: #5b6472; --accent: #121a2b; --on-accent: #ffffff; --accent-soft: #e9ebef; --link: #33507a;

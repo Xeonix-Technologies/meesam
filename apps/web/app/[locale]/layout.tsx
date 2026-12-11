@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, localeMeta, locales, translator } from "@meesam/i18n";
+import { getSession } from "@/lib/session";
+import { myAppearance } from "@/lib/appearance";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -19,8 +21,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const meta = localeMeta[locale];
+  // a signed-in login's own background is kept on every page it opens, the public ones too (Founder, 11 Dec 2026:
+  // "I changed the background to white and when I went to the home page it was still the default")
+  const session = await getSession().catch(() => null);
+  const bg = session ? await myAppearance(session) : undefined;
   return (
-    <html lang={meta.htmlLang} dir={meta.dir}>
+    <html lang={meta.htmlLang} dir={meta.dir} data-bg={bg === "white" ? "white" : undefined}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

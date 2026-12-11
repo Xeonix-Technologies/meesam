@@ -32,7 +32,8 @@ DO $$ DECLARE r record; m record; refused boolean := false; BEGIN
   ASSERT refused, 'the main address is refused as its own backup';
   ASSERT core.fn_backup_email_set('other@x196.test', '\x019604') = 'set', 'a new address is set';
   ASSERT NOT (SELECT confirmed FROM core.fn_backup_email_mine()), 'and waits for its own confirmation';
-  ASSERT core.fn_backup_email_set('', NULL) = 'removed' AND (SELECT backup_email FROM core.fn_backup_email_mine()) IS NULL, 'taken away';
+  ASSERT core.fn_backup_email_set('', NULL) = 'removed', 'taken away';
+  ASSERT (SELECT backup_email FROM core.fn_backup_email_mine()) IS NULL, 'and no backup address is left';
 END $$;
 RESET ROLE;
 SET LOCAL ROLE meesam_worker;

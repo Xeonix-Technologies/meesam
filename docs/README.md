@@ -2483,3 +2483,14 @@ Meesam already read the name and had matched the line by that reading. The print
 column still shows the name as printed; under it the page now shows "Read by Meesam as: …" where a reading is in use
 (`watch.fn_same_mark_others.applicant_read`). No new ruling; the rules of 8 Dec ("no source, no correction") decide
 whether a reading is in use.
+
+### 12 Dec 2026: no alert for the account's own other application; "Account Settings" (migration 0205)
+
+Founder ruling, 12 Dec 2026 (scenario 5), option A: where the registry printed a mark with the same applicant and the
+same wording as a mark the account holds, the watch raises no alert; the number is shown only under "Other applications
+of your marks". One trigger on `watch.alert` applies it to every comparison (words, pictures, words in a logo, meaning).
+Alerts of this kind already raised and still new were taken off. The side menu item and the page it opens are now both
+called "Account Settings" (was "Account").
+
+Open, his words: "should we show all? we have to think of this" about the Publications page (which issues an account
+may see once a source is switched on). No change until he rules.

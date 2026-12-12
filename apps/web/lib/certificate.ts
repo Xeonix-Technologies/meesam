@@ -181,19 +181,40 @@ export async function withdrawCorrection(s: Session, correctionId: string): Prom
   await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_certificate_correction_withdraw(${correctionId}::uuid)`));
 }
 
+/** A date typed at entry that the certificate did not bear out: held, with the people to tell. */
+export type HeldAtEntry = { field: CorrectionField; value: string; alert: Array<{ email: string; name: string; locale: string; staff: boolean }> };
+
 /**
  * After the entry wizard created a record (Founder, 29 Nov 2026): the certificate read in the wizard becomes the
  * record's reading without a second reading, and the acceptance given on the review page ("I have reviewed every
  * field and accept the record as shown") is the tick, when what was accepted is what the certificate says. Where the
  * certificate changed something on the record, the tick is still asked for on the mark's page.
  */
-export async function settleAfterEntry(s: Session, recordId: string): Promise<void> {
+export async function settleAfterEntry(s: Session, recordId: string, typed?: { filing_date?: string | null; registration_date?: string | null; expiry_date?: string | null }): Promise<HeldAtEntry[]> {
+  const held: HeldAtEntry[] = [];
   try {
     const run = await readCertificates(s, recordId);
-    if (run.read === 0 || run.filled) return;
+    // A date the user changed on the review page, away from what the certificate says, was replaced by the
+    // certificate's date here without a word (Founder's scenario 4, 12 Dec 2026). It is a correction: checked, then
+    // accepted or held, and said so (ruling of 28 Nov 2026).
+    if (run.read > 0 && typed) {
+      const cert = await certificateDatesInUse(s, recordId).catch(() => null);
+      for (const f of ["filing_date", "registration_date", "expiry_date"] as const) {
+        const v = typed[f];
+        if (!cert || !v || !cert[f] || v === cert[f]) continue;
+        try {
+          const out = await correctCertificate(s, recordId, f, v);
+          if (out.state === "held") held.push({ field: f, value: v, alert: out.alert });
+        } catch (e) {
+          console.error(JSON.stringify({ level: "warn", at: "certificate.afterEntry.correction", record: recordId, field: f, message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
+        }
+      }
+    }
+    if (run.read === 0 || run.filled) return held;
     const n = ((await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT certificate_state, corrections_open FROM core.fn_activation_needs(${recordId}::uuid)`))) as unknown as Array<{ certificate_state: string | null; corrections_open: number }>)[0];
     if (n?.certificate_state === "match" && !n.corrections_open) await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_certificate_confirm(${recordId}::uuid)`));
   } catch (e) {
     console.error(JSON.stringify({ level: "warn", at: "certificate.afterEntry", record: recordId, message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
   }
+  return held;
 }

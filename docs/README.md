@@ -2462,3 +2462,7 @@ step put the certificate's date back without a word. Now, on a mark that is not 
 read, a date typed there that differs from the certificate's is treated as the correction it is (ruling of 28 Nov):
 checked, then accepted or held, with the same note and e-mails as "Something is not right? Send a correction".
 The record keeps the certificate's date meanwhile. An active mark's dates are typed as before.
+The same day the Founder showed where he had typed the date: on the entry's "Review and accept" page (Oro Selekt,
+462101: expiry typed 01 Oct 2030, certificate 01 Oct 2035). That path too replaced the typed date silently when the
+trademark was created. It now opens the same checked correction; a held one is said on the new trademark's page and
+by e-mail, and is listed on System Admin → Certificates.

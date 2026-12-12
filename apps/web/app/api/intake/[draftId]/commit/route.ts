@@ -1,6 +1,7 @@
-import { isLocale } from "@meesam/i18n";
+import { isLocale, pickText, type Locale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
-import { commitDraft, getDraft, numberProblem, saveDraftStep } from "@/lib/records";
+import { commitDraft, getDraft, getRecord, numberProblem, saveDraftStep } from "@/lib/records";
+import { sendCorrectionMail } from "@/lib/mail";
 import { settleAfterEntry } from "@/lib/certificate";
 
 export const runtime = "nodejs";
@@ -39,7 +40,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ draftId
   try {
     const recordId = await commitDraft(auth.session, draft, confirmations);
     // the certificate read in the wizard is the record's reading, and this page's acceptance is the tick (no second reading, no second tick)
-    await settleAfterEntry(auth.session, recordId);
+    const held = await settleAfterEntry(auth.session, recordId, { filing_date: draft.data.filing_date ?? null, registration_date: draft.data.registration_date ?? null, expiry_date: draft.data.expiry_date ?? null });
+    if (held.length) {
+      // a date changed on this page that the certificate does not bear out: the person and Meesam's administrators are told
+      const r = await getRecord(auth.session, recordId);
+      const mark = r ? pickText(r.mark_text, locale) || r.registration_no || r.application_no || "" : "";
+      await Promise.allSettled(held.flatMap((h) => h.alert.map((x) => sendCorrectionMail(x.email, x.name, (isLocale(x.locale) ? x.locale : "en") as Locale, x.staff ? "heldStaff" : "held",
+        { mark, field: h.field, value: h.value, note: "", path: x.staff ? "admin/certificates" : `records/${recordId}` }))));
+      return go(req, `/${locale}/records/${recordId}`, { created: "1", error: "certHeld" });
+    }
     return go(req, `/${locale}/records/${recordId}`, { created: "1" });
   } catch (err) {
     const e = err as Error & { cause?: { message?: string; code?: string } };

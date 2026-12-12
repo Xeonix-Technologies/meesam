@@ -132,6 +132,19 @@ export async function fillFromCertificate(s: Session, recordId: string): Promise
   }
 }
 
+/**
+ * The dates of the certificate in use, for a mark that is not active and whose certificate carries its own number
+ * (the case in which the record's dates are the certificate's). Null in every other case: the dates are then the
+ * user's to type on the Certificate tab.
+ */
+export async function certificateDatesInUse(s: Session, recordId: string): Promise<{ filing_date: string | null; registration_date: string | null; expiry_date: string | null } | null> {
+  const r = ((await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
+    SELECT c.filing_date::text, c.registration_date::text, c.expiry_date::text
+      FROM core.record r, core.fn_certificate_dates(r.id) c, core.fn_activation_needs(r.id) n
+     WHERE r.id = ${recordId}::uuid AND r.activated_at IS NULL AND r.removed_at IS NULL AND n.number_agrees IS TRUE AND c.expiry_date IS NOT NULL`))) as unknown as Array<{ filing_date: string | null; registration_date: string | null; expiry_date: string | null }>)[0];
+  return r ?? null;
+}
+
 /** The tick (migration 0113): what the certificate says is first carried to the record, then the reading in use is confirmed. */
 export async function confirmCertificate(s: Session, recordId: string): Promise<void> {
   await fillFromCertificate(s, recordId);

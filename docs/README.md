@@ -2453,3 +2453,12 @@ the confirmation link (24 hours; a link sent again starts its own). Every hour t
 waiting for their e-mail confirmation that hold no good link: the account leaves the staff's list and its address can
 sign up again; the rows are kept with the date and the reason, as for a removed user. The confirmation e-mail and
 the "Check your e-mail" page now say so.
+
+### 12 Dec 2026: a date typed on the Certificate tab that the certificate does not show (scenario 4)
+
+Founder: "When I changed the expiry date it accepted it on screen, but in the next step and the certificate
+information the one on the certificate showed." The Certificate tab saved the typed date and said "saved"; the next
+step put the certificate's date back without a word. Now, on a mark that is not active and whose own certificate was
+read, a date typed there that differs from the certificate's is treated as the correction it is (ruling of 28 Nov):
+checked, then accepted or held, with the same note and e-mails as "Something is not right? Send a correction".
+The record keeps the certificate's date meanwhile. An active mark's dates are typed as before.

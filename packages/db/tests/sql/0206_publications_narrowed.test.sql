@@ -17,14 +17,15 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
   SELECT registry_id, published_on, issue_id, x.no, jsonb_build_object('en', x.mark), '{35}', 'Holder 206 LLC', 'waived'::watch.verify_state, jsonb_build_object('file', 'accepted.pdf', 'page', x.page)
     FROM _t JOIN (VALUES ('T206-MINE', '2060001', 'Mine 206', '12'), ('T206-OLD', '2060009', 'Unrelated 206', '3')) x(issue, no, mark, page) ON x.issue = _t.issue_no;
 INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES ('00000000-0000-0000-0000-000000206f01', '00000000-0000-0000-0000-000000206a00', '{"en": "Mine 206"}', 'word');
-INSERT INTO core.record (id, mark_family_id, registry_id, application_no, entry_mode, paid_state, mark_text, activated_at)
-  SELECT '00000000-0000-0000-0000-000000206e01', '00000000-0000-0000-0000-000000206f01', registry_id, '2060001', 'bulk_import', 'paid', '{"en": "Mine 206"}', now() FROM _t LIMIT 1;
+INSERT INTO core.record (id, mark_family_id, registry_id, application_no, entry_mode, paid_state, mark_text)
+  SELECT '00000000-0000-0000-0000-000000206e01', '00000000-0000-0000-0000-000000206f01', registry_id, '2060001', 'bulk_import', 'paid', '{"en": "Mine 206"}' FROM _t LIMIT 1;
+UPDATE core.record SET activated_at = now() WHERE id = '00000000-0000-0000-0000-000000206e01';
 SET LOCAL ROLE meesam_app;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000206a00', true);
 DO $$ BEGIN
   ASSERT (SELECT is_current AND oppose_until IS NOT NULL AND items = '[]'::jsonb FROM watch.fn_account_issues() WHERE issue_no = 'T206-NOW'), 'a current issue is listed, with the last day to oppose';
   ASSERT (SELECT NOT is_current AND items -> 0 ->> 'kind' = 'own' AND items -> 0 ->> 'no' = '2060001' AND items -> 0 ->> 'file' = 'accepted.pdf' AND items -> 0 ->> 'page' = '12'
-            FROM watch.fn_account_issues() WHERE issue_no = 'T206-MINE'), 'an older issue that prints the account''s own mark is listed, with the file and the page';
+            FROM watch.fn_account_issues() WHERE issue_no = 'T206-MINE'), 'an older issue that prints the account''s own mark is listed, with the file and the page: ' || COALESCE((SELECT string_agg(issue_no || ' ' || items::text, '; ') FROM watch.fn_account_issues() WHERE issue_no LIKE 'T206-%'), 'none');
   ASSERT NOT EXISTS (SELECT 1 FROM watch.fn_account_issues() WHERE issue_no = 'T206-OLD'), 'an older issue that does not concern the account is not listed';
 END $$;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000206b00', true);

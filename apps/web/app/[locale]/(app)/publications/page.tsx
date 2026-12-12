@@ -36,7 +36,7 @@ export default async function Publications({ params }: { params: Promise<{ local
                   <td>{i.published_on ? formatDate(i.published_on, locale) : "—"}</td>
                   <td>{i.oppose_until ? <>{formatDate(i.oppose_until, locale)}{i.is_current ? null : <> <span className="ms-cap">({t("publications.ended")})</span></>}</> : "—"}</td>
                   <td>{i.items.length === 0 ? <span className="ms-cap">{t("publications.nothing")}</span> : i.items.map((x, k) => (
-                    <div key={k}><b>{t(`publications.kinds.${x.kind}`)}</b>: <bdi dir="auto">{[x.en, x.ar].filter(Boolean).join(" · ") || "—"}</bdi>{x.no ? <> · <bdi dir="ltr" className="num">{x.no}</bdi></> : null}{where(x) ? <span className="ms-cap"> · <bdi dir="auto">{where(x)}</bdi></span> : null}</div>
+                    <div key={k}><b>{t(`publications.kinds.${x.kind}`)}</b>: <bdi dir="auto">{[x.en, x.ar].filter(Boolean).join(" · ") || "—"}</bdi>{x.no ? <> · <bdi dir="ltr" className="num">{x.no}</bdi></> : null}{where(x) ? <span className="ms-cap"> · <bdi dir="auto">{where(x)}</bdi></span> : null}{x.mark && x.page ? <> · <a className="ms-link" href={`/api/publications/page?mark=${x.mark}&locale=${locale}`} target="_blank" rel="noopener noreferrer">{t("publications.seePage")}</a></> : null}</div>
                   ))}</td>
                 </tr>
               ))}

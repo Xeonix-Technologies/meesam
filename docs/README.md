@@ -2503,3 +2503,11 @@ of its active trademarks printed in it, one of its watch alerts from it, or a no
 these Meesam shows the file and the page. The download of the registry's whole file by an account is removed
 (`/api/publications/[id]` deleted); the page links to the registry's own publications page instead. This replaces the
 "download each file as published" of the ruling of 26 Nov 2026. Staff downloads in the Operations Console are unchanged.
+
+### 12 Dec 2026: Publications shows the page itself (migration 0207)
+
+Founder, on seeing 0206: "I thought the publications will show the page that are in related". Beside each of the
+account's own trademarks and alert marks on the Publications page there is now "See the page": the bulletin page(s) on
+which that mark is printed, cut by the worker as for the reviewers, opened in a new tab. Never the whole file, and only
+for a mark on the account's own list. A notice (registration, renewal and the like) has no cut page yet and keeps its
+file name and page number.

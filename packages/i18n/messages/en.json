@@ -3662,7 +3662,7 @@
   },
   "publications": {
     "title": "Publications",
-    "sub": "The registry's bulletins that matter to you: the issues still open to opposition, and any older issue that prints one of your trademarks or is the source of one of your watch alerts. For each of your marks Meesam shows the file and the page where it is.",
+    "sub": "The registry's bulletins that matter to you: the issues still open to opposition, and any older issue that prints one of your trademarks or is the source of one of your watch alerts. For each mark you can open the bulletin page it is printed on.",
     "none": "No publications to show yet",
     "noneBody": "An issue is listed while it is open to opposition, or when it concerns one of your trademarks.",
     "cols": {
@@ -3682,7 +3682,10 @@
     "wherePage": "page {page}",
     "source": "Source: {registry}. The bulletin itself is on",
     "sourceLink": "the registry's publications page",
-    "note": "This page is not a trademark search and Meesam does not hand out the registry's files. The registry's own publication prevails."
+    "note": "This page is not a trademark search. Meesam shows the page a mark is printed on, never the registry's whole file. The registry's own publication prevails.",
+    "seePage": "See the page",
+    "pageTitle": "Bulletin page",
+    "pageCutting": "Meesam is bringing the page from the bulletin. This page refreshes by itself in a few seconds."
   },
   "basket": {
     "title": "Basket",

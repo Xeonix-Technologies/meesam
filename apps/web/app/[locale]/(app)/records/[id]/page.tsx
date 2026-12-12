@@ -633,7 +633,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                   {GOODS_LANGS.map((l) => <Link key={l} href={`/${locale}/records/${id}?tab=mark&gl=${l}#own-goods`} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
                 </div>
               ) : null}
-              {gl ? r.classes.map((c) => ownGoods[c.id]?.length ? <div key={c.id}><div className="ms-cap"><b>{t("record.classNumber")} <span className="num">{c.number}</span></b></div><GoodsOfficial items={ownGoods[c.id]!} lang={gl} t={t} heading={(headings as Record<number, string>)[c.number] ?? null} classNumber={c.number} /></div> : null) : null}
+              {gl ? r.classes.map((c) => ownGoods[c.id]?.length ? <div key={c.id}><div className="ms-cap"><b>{t("record.classNumber")} <span className="num">{c.number}</span></b></div><GoodsOfficial items={ownGoods[c.id]!} lang={gl} t={t} heading={(headings as Record<number, string>)[c.number] ?? null} classNumber={c.number} own /></div> : null) : null}
               {r.can_edit ? (
                 <form method="post" action={`/api/records/${id}/classes`} className="form">
                   <input type="hidden" name="locale" value={locale} />

@@ -3840,12 +3840,15 @@
       "es": "Spanish"
     },
     "number": "The item's number in the official list",
-    "kept": "not in the official list, shown as published",
-    "note": "{found} of {all} items are items of the official list of goods and services and are shown in the list's own {language} wording. This is not a translation by Meesam. The registry's own text is the official one.",
+    "kept": "not an item of the official list; kept as published",
+    "note": "{found} of {all} items are worded as items of the official list and are shown in the list's own {language} wording. The others are kept as written. Meesam does not translate.",
     "readIn": "Read the goods in:",
     "asFiled": "As filed",
     "headingPart": "words of the class heading, not an item of the list",
-    "classHeading": "Heading of class {class} in the official list ({language}):"
+    "classHeading": "Heading of class {class} in the official list ({language}):",
+    "keptFiled": "not an item of the official list; kept as filed",
+    "noteAll": "All {all} items are items of the official list, shown in the list's own {language} wording. Meesam does not translate.",
+    "noteNone": "None of these {all} items is worded exactly as an item of the official list, so they are kept as written. Meesam does not translate them."
   },
   "confirmBackup": {
     "ok": {

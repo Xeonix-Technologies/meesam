@@ -10,7 +10,7 @@
 --     No official Arabic text carries the registry's wording (the ministry's own lists give the heading as one joined
 --     phrase), so a rendering is never worked out by Meesam: a person approves each one. Class 35 is approved by the
 --     Founder's own pairing of 12 Dec 2026.
---   * watch.fn_goods_official: an item that is an approved rendering shows the same part of that edition's heading in
+--   * watch.fn_goods_official: an item that is no item of the list and is an approved rendering shows the same part of that edition's heading in
 --     the language asked, marked with the edition ('e'). Official texts only; Meesam translates nothing.
 CREATE TABLE registry.nice_heading_edition (
   edition      text NOT NULL,
@@ -95,15 +95,6 @@ BEGIN
     n := n + 1; EXIT WHEN n > 400;
     v_key := watch.fn_goods_key(it); v_no := NULL; v_term := NULL; v_head := false; v_serv := false; v_ed := NULL;
     IF v_key IS NOT NULL AND it !~ '[?�]' THEN
-      -- a part of a class heading in the registry's own approved rendering: the same part of that edition's official heading
-      SELECT NULLIF(btrim(split_part(e.heading ->> p_lang, ';', r.part_no), E' \t.'), ''), r.edition INTO v_term, v_ed
-        FROM registry.nice_heading_rendering r
-        JOIN registry.nice_heading_edition e ON e.edition = r.edition AND e.class_number = r.class_number AND e.heading ? p_lang
-       WHERE r.key = v_key AND (COALESCE(cardinality(p_classes), 0) = 0 OR r.class_number = ANY (p_classes))
-       ORDER BY r.class_number LIMIT 1;
-      IF v_term IS NULL THEN v_ed := NULL; END IF;
-    END IF;
-    IF v_term IS NULL AND v_key IS NOT NULL AND it !~ '[?�]' THEN
       -- first the item as written; then, if it is not a list item, the item without the word "خدمات" before it
       FOR pass IN 1..2 LOOP
         k := CASE pass WHEN 1 THEN v_key WHEN 2 THEN CASE WHEN it ~ '^خدمات\s+\S' THEN watch.fn_goods_key(regexp_replace(it, '^خدمات\s+', '')) END END;
@@ -119,6 +110,15 @@ BEGIN
       END LOOP;
       IF v_term IS NULL THEN
         v_no := NULL;
+        -- not an item of the list: a part of a class heading in the registry's own approved rendering: the same part of that edition's official heading
+        SELECT NULLIF(btrim(split_part(e.heading ->> p_lang, ';', r.part_no), E' \t.'), ''), r.edition INTO v_term, v_ed
+          FROM registry.nice_heading_rendering r
+          JOIN registry.nice_heading_edition e ON e.edition = r.edition AND e.class_number = r.class_number AND e.heading ? p_lang
+         WHERE r.key = v_key AND (COALESCE(cardinality(p_classes), 0) = 0 OR r.class_number = ANY (p_classes))
+         ORDER BY r.class_number LIMIT 1;
+        IF v_term IS NULL THEN v_ed := NULL; END IF;
+      END IF;
+      IF v_term IS NULL THEN
         v_head := EXISTS (SELECT 1 FROM watch.nice_list_alt a WHERE a.key = v_key AND a.list_code LIKE '%-H');
       END IF;
     END IF;

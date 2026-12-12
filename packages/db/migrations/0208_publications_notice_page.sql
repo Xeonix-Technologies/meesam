@@ -44,7 +44,7 @@ $$;
 -- the worker records where it kept the cut page(s) of a notice
 CREATE FUNCTION watch.fn_notice_page_set(p_notice_id uuid, p_key text) RETURNS void
 LANGUAGE sql SECURITY DEFINER SET search_path = watch, public, pg_temp AS $$
-  UPDATE watch.published_notice SET source = source || jsonb_build_object('page_key', p_key) WHERE id = p_notice_id AND p_key ~ '^[^\s]{1,400}$'
+  UPDATE watch.published_notice SET source = source || jsonb_build_object('page_key', p_key) WHERE id = p_notice_id AND length(p_key) BETWEEN 1 AND 400 AND p_key !~ '\s'
 $$;
 REVOKE EXECUTE ON FUNCTION watch.fn_notice_page_set(uuid, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION watch.fn_notice_page_set(uuid, text) TO meesam_worker;

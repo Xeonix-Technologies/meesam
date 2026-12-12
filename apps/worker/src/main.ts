@@ -85,6 +85,12 @@ const handlers: Record<string, Handler> = {
     }
     if (marked) log("info", "mail.bounces", { seen: list.length, fresh: marked });
   },
+  // An account whose e-mail was not confirmed while its link was good is removed; its address can sign up again
+  // (migration 0201; Founder ruling 12 Dec 2026).
+  "accounts.unconfirmed": async (db) => {
+    const r = (await db.execute(sql`SELECT core.fn_sweep_unconfirmed_accounts() AS n`)) as unknown as Array<{ n: number }>;
+    if (Number(r[0]?.n) > 0) log("info", "accounts.unconfirmed", { removed: Number(r[0]!.n) });
+  },
   // Nightly housekeeping: partitions ahead, stale running jobs back to the queue.
   "platform.housekeeping": async (db) => {
     await db.execute(sql`SELECT platform.ensure_month_partitions('platform', 'audit_event', 12)`);
@@ -202,6 +208,7 @@ const schedule: Array<{ kind: string; everyMs: number; last: number }> = [
   { kind: "watch.alert_mail", everyMs: 10 * 60 * 1000, last: 0 },
   { kind: "watch.news_mail", everyMs: 10 * 60 * 1000, last: 0 },
   { kind: "mail.bounces", everyMs: 10 * 60 * 1000, last: 0 },
+  { kind: "accounts.unconfirmed", everyMs: 60 * 60 * 1000, last: 0 },
 ];
 async function queueDue(conn: Db): Promise<void> {
   const now = Date.now();

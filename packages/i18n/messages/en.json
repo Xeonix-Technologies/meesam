@@ -130,7 +130,7 @@
   },
   "checkEmail": {
     "title": "Check your e-mail",
-    "body": "We sent an e-mail to {email}. If this address is new to Meesam, open the link in it to confirm the address; the link is valid for 24 hours. If the address already has a Meesam account, the e-mail says how to log in.",
+    "body": "We sent an e-mail to {email}. If this address is new to Meesam, open the link in it to confirm the address; the link is valid for 24 hours, and an account not confirmed by then is removed (you can sign up again). If the address already has a Meesam account, the e-mail says how to log in.",
     "resend": "Send the link again"
   },
   "verifyEmail": {
@@ -295,7 +295,7 @@
   "mail": {
     "verify": {
       "subject": "Confirm your e-mail for Meesam",
-      "body": "Hello {name},\n\nConfirm your e-mail address to continue creating your Meesam account:\n{link}\n\nThe link is valid for 24 hours. If you did not create an account, ignore this message.\n\nMeesam",
+      "body": "Hello {name},\n\nConfirm your e-mail address to continue creating your Meesam account:\n{link}\n\nThe link is valid for 24 hours. If the address is not confirmed by then, the account is removed and you can sign up again. If you did not create an account, ignore this message.\n\nMeesam",
       "button": "Confirm e-mail"
     },
     "reset": {

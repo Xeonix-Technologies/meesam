@@ -2445,3 +2445,11 @@ Founder: "option of changing the background colour for the user to select either
 white"; ruled per login, staff pages too. Settings → Appearance. White changes the page and panel backgrounds and
 the lines only; the public site and the pages before sign-in keep the default. Found while building: the design
 tokens also carry a dark set that follows a device set to dark; the white choice is a light look on any device.
+
+### 12 Dec 2026: an account not confirmed in time is removed (migration 0201)
+
+Founder: "If not confirmed within the time mentioned in the e-mail the account is deleted." The time is the life of
+the confirmation link (24 hours; a link sent again starts its own). Every hour the worker removes the accounts still
+waiting for their e-mail confirmation that hold no good link: the account leaves the staff's list and its address can
+sign up again; the rows are kept with the date and the reason, as for a removed user. The confirmation e-mail and
+the "Check your e-mail" page now say so.

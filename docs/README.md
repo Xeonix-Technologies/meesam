@@ -2542,3 +2542,18 @@ part (`registry.nice_heading_rendering`). Class 35 of the UAE is approved by the
 headings were read from WIPO's files he downloaded (never committed as files); classes 5, 29 and 45 wait for a clean
 reading of the Spanish file. Open: a console page where the watch operations lead approves the other classes'
 renderings; the headings of other editions; Turkish and further languages (parked by the Founder until this page is right).
+
+### 12 Dec 2026: each office has its own wording of the list (Founder ruling, option B)
+
+Founder: "Did you noticed that each registry has it's own translation not the WIPO"; "Go for B and we will add more
+languages in the future". Recorded as a rule (CLAUDE.md, rule 13): a wording is held and shown with its office; for a
+language, the office of the owner's own country where held, otherwise that language's default office.
+Files he downloaded (read, not loaded, never committed as files):
+- German Patent and Trade Mark Office, 13th edition, version 2026: lists by class and alphabetical, class headings with
+  notes; 10,124 distinct basic numbers.
+- Japan Patent Office, 13th edition, version 2026, English beside Japanese with similar-group codes: 10,123 distinct
+  basic numbers.
+Terms of use as found: the JPO site's terms require the source to be cited when its content is used; no statement on
+re-use was found on the DPMA pages read (the classification page and the imprint); WIPO asks that its copyright be
+acknowledged where the Nice Classification is used on a site. Loading waits for the Founder's word after these facts.
+Turkish: no downloadable numbered list found; WIPO's Madrid Goods and Services Manager (an online tool) is the only lead.

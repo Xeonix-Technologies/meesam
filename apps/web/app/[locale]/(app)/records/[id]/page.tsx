@@ -38,7 +38,9 @@ const STAGES = [
 ] as const;
 const EVENT_STAGES: Record<number, string> = { 6: "recordal", 8: "challenged", 9: "enforcement" };
 const TABS = ["overview", "request", "mark", "certificate", "documents", "timeline", "messages", "agencies", "watch", "fee"] as const;
-const TABLE_NAMES: Record<string, true> = { record: true, record_class: true, record_event: true, document: true, timer: true, record_image: true, timer_ack: true };
+const TABLE_NAMES: Record<string, true> = { record: true, record_class: true, record_event: true, document: true, timer: true, record_image: true, timer_ack: true, certificate_reading: true, certificate_correction: true };
+/** the record's own fields a Timeline line names when they changed (Founder, 12 Dec 2026: "Timeline doesn't show which file") */
+const EDIT_FIELDS = ["application_no", "registration_no", "filing_date", "registration_date", "expiry_date", "stage"] as const;
 const EVENTS = ["accepted", "office_action", "response_filed", "published", "opposed", "appealed", "registered", "declaration_of_use", "recordal", "renewed", "challenged", "enforcement", "refused", "withdrawn", "cancelled", "expired"];
 
 /** Trademark record (Owner 3.4 / Agency 3.4; Pilot Prototype screen 4), laid out per item 37 as amended by item 42. */
@@ -144,9 +146,26 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const stageLabel = (n: number) => t(`stages.${STAGES[n - 1]}`);
 
   // timeline items: events plus audited edits, newest first
+  // what a Timeline line says of an edit: for a document its file and whether it was added or removed; for the record the fields that changed
+  const editLine = (e: (typeof r.edits)[number]): string => {
+    const before = e.changed?.before ?? null, after = e.changed?.after ?? null;
+    const plain = t("record.editOf", { table: TABLE_NAMES[e.table_name] ? t(`record.tables.${e.table_name}`) : e.table_name });
+    if (e.table_name === "document") {
+      const name = String((after ?? before)?.file_name ?? "").trim();
+      if (!name) return plain;
+      const type = String((after ?? before)?.doc_type ?? "");
+      const what = !before ? "added" : after && after.removed_at && !before.removed_at ? "removed" : !after ? "removed" : "changed";
+      return t(`record.editDoc.${what}`, { name, type });
+    }
+    if (e.table_name === "record" && before && after) {
+      const fields = EDIT_FIELDS.filter((f) => String(before[f] ?? "") !== String(after[f] ?? ""));
+      if (fields.length) return `${plain}: ${fields.map((f) => t(`record.editField.${f}`)).join(", ")}`;
+    }
+    return plain;
+  };
   const tl = [
     ...r.events.map((e) => ({ key: `e${e.id}`, date: e.event_date, sort: e.created_at, event: t(`events.${e.event_type}`) + (e.registry_status ? ` — ${e.registry_status}` : ""), by: e.created_by_account ? pickText(e.created_by_account, locale) : e.created_through ? t("record.handledThrough", { agency: pickText(e.created_through, locale) }) : "Meesam", stage: true, pending: e.source === "suggested" && !e.confirmed_at })),
-    ...r.edits.map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: t("record.editOf", { table: TABLE_NAMES[e.table_name] ? t(`record.tables.${e.table_name}`) : e.table_name }), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : "—", stage: false, pending: false })),
+    ...r.edits.map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: editLine(e), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : "—", stage: false, pending: false })),
     ...messages.map((m) => ({ key: `m${m.id}`, date: String(m.created_at).slice(0, 10), sort: String(m.created_at), event: `${t("record.messages.entry")}: ${m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body}`, by: `${m.author_name} · ${pickText(m.author_account, locale)}`, stage: false, pending: false })),
   ].sort((a, b) => (a.sort < b.sort ? 1 : -1));
   const Timeline = ({ items }: { items: typeof tl }) => (

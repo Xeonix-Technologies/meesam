@@ -280,7 +280,7 @@ export interface RecordDetail extends RecordState {
     source: string | null;
     /** a certificate's expiry date as Meesam read it (migration 0106), shown as its validity where none was typed */
     read_expiry: string | null }>;
-  edits: Array<{ id: string; table_name: string; account: I18nText | null; through: I18nText | null; created_at: string }>;
+  edits: Array<{ id: string; table_name: string; account: I18nText | null; through: I18nText | null; created_at: string; /** the row before and after the change, as the audit kept it */ changed: { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null } | null }>;
   rules: RegistryProfileRules | null;
   madrid: Row | null;
   agent_of_record: I18nText | null;
@@ -353,7 +353,7 @@ export async function getRecord(s: Session, id: string): Promise<RecordDetail | 
     const documents = rows(await tx.execute(sql`SELECT d.id, d.doc_type, d.file_name, d.object_key, d.valid_until, d.created_at, d.size_bytes, d.extracted ->> 'source' AS source,
                                                              (SELECT c.expiry_date FROM core.certificate_reading c WHERE c.document_id = d.id) AS read_expiry
                                                         FROM core.document d WHERE d.record_id = ${id}::uuid ORDER BY d.created_at DESC`));
-    const edits = rows(await tx.execute(sql`SELECT e.id, e.table_name, x.name AS account, x.through, e.created_at FROM core.record_edit e LEFT JOIN LATERAL core.fn_record_actor(e.record_id, e.account_id) x ON true WHERE e.record_id = ${id}::uuid ORDER BY e.created_at DESC LIMIT 50`));
+    const edits = rows(await tx.execute(sql`SELECT e.id, e.table_name, x.name AS account, x.through, e.created_at, e.changed FROM core.record_edit e LEFT JOIN LATERAL core.fn_record_actor(e.record_id, e.account_id) x ON true WHERE e.record_id = ${id}::uuid ORDER BY e.created_at DESC LIMIT 50`));
     return { ...(base as unknown as RecordState), classes, timers, events, documents, edits, rules: (base.rules as RegistryProfileRules) ?? null, madrid: (base.madrid as Row) ?? null, agent_of_record: (base.agent_of_record as I18nText) ?? null, can_edit: Boolean(base.can_edit), holds: Boolean(base.holds), mark_image_doc_id: (base.mark_image_doc_id as string | null) ?? null, registry_name: (base.registry_name as I18nText | null) ?? null, filing_request: (base.filing_request as Record<string, unknown> | null) ?? null } as unknown as RecordDetail;
   });
 }

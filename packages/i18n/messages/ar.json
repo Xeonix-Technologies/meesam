@@ -938,7 +938,9 @@
       "document": "المستندات",
       "timer": "المواعيد",
       "record_image": "صورة العلامة",
-      "timer_ack": "الإقرار بالعلم بالموعد"
+      "timer_ack": "الإقرار بالعلم بالموعد",
+      "certificate_reading": "قراءة الشهادة",
+      "certificate_correction": "تصحيح لقراءة الشهادة"
     },
     "holdingAgency": "الوكالة الحاملة",
     "agency": "الوكالة",
@@ -1165,7 +1167,20 @@
     "bulletinImageTitle": "هذه الصورة هي التي نشرها السجل",
     "bulletinImageBody": "تكفي لتفعيل العلامة. ولمراقبة أدق، أضف صورتك الواضحة للعلامة متى توفرت:",
     "certificateImageTitle": "أُخذت هذه الصورة من الشهادة",
-    "certificateImageBody": "أخذ ميسم صورة العلامة من شهادتها. تكفي لتفعيل العلامة؛ ويمكنك استبدالها بملفك في أي وقت:"
+    "certificateImageBody": "أخذ ميسم صورة العلامة من شهادتها. تكفي لتفعيل العلامة؛ ويمكنك استبدالها بملفك في أي وقت:",
+    "editDoc": {
+      "added": "أُضيف مستند: {name} ({type})",
+      "removed": "أُزيل مستند: {name} ({type})",
+      "changed": "حُدِّث مستند: {name} ({type})"
+    },
+    "editField": {
+      "application_no": "رقم الطلب",
+      "registration_no": "رقم التسجيل",
+      "filing_date": "تاريخ الإيداع",
+      "registration_date": "تاريخ التسجيل",
+      "expiry_date": "تاريخ الانتهاء",
+      "stage": "المرحلة"
+    }
   },
   "settings": {
     "title": "الحساب",

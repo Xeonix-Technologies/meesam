@@ -4,7 +4,7 @@
  * list's wording with its basic number; an item that is in no list stays as the registry published it, marked so,
  * and is never translated here.
  */
-export type GoodsOfficialItem = { p: string; t: string | null; no: string | null; /** a part of a class heading, not an item of the list (migration 0202) */ h?: boolean; /** found once the word "خدمات" before it was set aside (migration 0203) */ s?: boolean };
+export type GoodsOfficialItem = { p: string; t: string | null; no: string | null; /** a part of a class heading, not an item of the list (migration 0202) */ h?: boolean; /** found once the word "خدمات" before it was set aside (migration 0203) */ s?: boolean; /** a part of a class heading in the registry's approved rendering: the edition whose official heading it is shown from (migration 0209) */ e?: string | null };
 
 export function GoodsOfficial({ items, lang, t, heading, classNumber, own }: { items: GoodsOfficialItem[]; lang: string; t: (key: string, vars?: Record<string, string | number>) => string; /** the class heading as issued in this language, shown beside the items */ heading?: string | null; classNumber?: number; /** the record's own goods (as filed), not goods a registry published */ own?: boolean }) {
   const found = items.filter((x) => x.t).length;
@@ -18,7 +18,7 @@ export function GoodsOfficial({ items, lang, t, heading, classNumber, own }: { i
             <tr key={i} className={x.t ? undefined : "gl-kept"}>
               <td><bdi dir="auto">{x.p}</bdi></td>
               <td>{x.t ? <span lang={lang} dir="ltr">{x.t}</span> : <span className="gl-tag">{t(x.h ? "goodsOfficial.headingPartShort" : "goodsOfficial.ownWording")}</span>}</td>
-              <td className="num" title={t("goodsOfficial.number")}>{x.t && x.no ? x.no : dash}</td>
+              {x.t && x.e ? <td><span className="gl-tag">{t("goodsOfficial.fromHeading", { edition: x.e })}</span></td> : <td className="num" title={t("goodsOfficial.number")}>{x.t && x.no ? x.no : dash}</td>}
             </tr>
           ))}
         </tbody>

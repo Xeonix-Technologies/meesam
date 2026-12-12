@@ -3850,16 +3850,17 @@
       "es": "Spanish"
     },
     "number": "The item's number in the official list",
-    "note": "{found} of {all} items match an item of the official list word for word and are shown in the list's own {language} wording. The registry accepted the others in its own wording; Meesam does not translate them.",
+    "note": "{found} of {all} items are shown in the official {language} wording: an item of the list with its number, or a part of the class heading of the edition named. The registry accepted the others in its own wording; Meesam does not translate them.",
     "readIn": "Read the goods in:",
     "asFiled": "As filed",
-    "classHeading": "Heading of class {class} in the official list ({language}):",
-    "noteAll": "All {all} items are items of the official list, shown in the list's own {language} wording. Meesam does not translate.",
+    "classHeading": "Today's heading of class {class} in the official list ({language}):",
+    "noteAll": "All {all} items are shown in the official {language} wording: an item of the list with its number, or a part of the class heading of the edition named. Meesam does not translate.",
     "noteNone": "The registry accepted these {all} items in its own wording. None matches an item of the official list word for word, and Meesam does not translate them.",
     "colOfficial": "In the official list ({language})",
-    "colNo": "Item no.",
+    "colNo": "Source",
     "ownWording": "registry's own wording",
-    "headingPartShort": "part of the class heading"
+    "headingPartShort": "part of the class heading",
+    "fromHeading": "class heading, {edition}"
   },
   "confirmBackup": {
     "ok": {

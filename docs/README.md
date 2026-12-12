@@ -2525,3 +2525,20 @@ Founder: "Information in second screenshot should be arranged". The items under 
 columns on every row: the item as filed or as published; its wording in the official list in the language chosen, or
 the short mark "registry's own wording" / "part of the class heading"; and the item's number. The long explanation is
 said once, under the table. Nothing about what is matched has changed.
+
+### 12 Dec 2026: the parts of a class heading beside their official wording (migration 0209)
+
+Founder: the table under the language buttons showed only "publicité" in French while the box under it gave the whole
+French heading; the purpose of the languages is that an owner reads, in the official wording of his own language, what
+the goods of an Arabic certificate or publication are. Findings while building:
+- The certificate's four parts of class 35 follow the heading in force until 2020 (NCL 11-2018: "Advertising; business
+  management; business administration; office functions"); today's heading has three parts.
+- No official Arabic text carries the registry's four-part wording: the ministry's own lists (10th edition and the
+  13th of 2026) give the heading as one joined phrase. So an Arabic part cannot be proved word by word.
+- Pairing by position on the number of parts alone is unsafe: 32 of 45 headings differ between 2018 and 2026, often
+  with the same number of parts in another order (class 3), and any four custom items would be taken for the heading.
+Built instead: a wording is shown as a part of an official heading only when a person has approved that wording as that
+part (`registry.nice_heading_rendering`). Class 35 of the UAE is approved by the Founder's own pairing. The 2018
+headings were read from WIPO's files he downloaded (never committed as files); classes 5, 29 and 45 wait for a clean
+reading of the Spanish file. Open: a console page where the watch operations lead approves the other classes'
+renderings; the headings of other editions; Turkish and further languages (parked by the Founder until this page is right).

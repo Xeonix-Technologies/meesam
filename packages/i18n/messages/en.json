@@ -3808,7 +3808,8 @@
     },
     "remind": "The registry published {n} other application(s) of marks you hold that are not in Meesam yet.",
     "onRecord": "The registry also published this mark under {n} other number(s) that are not in your account.",
-    "open": "See them and add them"
+    "open": "See them and add them",
+    "readAs": "Read by Meesam as: {text}"
   },
   "misprint": {
     "title": {

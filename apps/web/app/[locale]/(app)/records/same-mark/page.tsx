@@ -43,7 +43,7 @@ export default async function SameMarkOthers({ params, searchParams }: { params:
                   <td><MarkName size="sm" runs={[m.mark_text_ar, m.mark_text_en]} /></td>
                   <td className="num"><bdi dir="ltr">{m.registry_code} · {m.application_no}</bdi></td>
                   <td className="num">{(m.classes ?? []).join(", ") || "—"}</td>
-                  <td dir="auto">{m.applicant ?? "—"}</td>
+                  <td dir="auto">{m.applicant ?? "—"}{m.applicant_read ? <div className="ms-cap" dir="auto">{t("sameMark.readAs", { text: m.applicant_read })}</div> : null}</td>
                   <td>{formatDate(m.publication_date, locale)} · {t("news.issue", { no: m.issue_no })}</td>
                   <td>{canChange ? <button type="submit" name="action" value={`not:${m.mark_id}`} formNoValidate className="ms-link" style={{ background: "none", border: 0, padding: 0, cursor: "pointer", font: "inherit" }}>{t("sameMark.notMine")}</button> : null}</td>
                 </tr>

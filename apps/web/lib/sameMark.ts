@@ -16,13 +16,13 @@ const ctx = (s: Session) => ({ accountId: s.accountId, userId: s.userId });
 
 export interface SameMark {
   record_id: string; mark_id: string; registry_code: string; application_no: string; mark_text_ar: string | null; mark_text_en: string | null; classes: number[] | null;
-  publication_date: string; issue_no: string; applicant: string | null; filing_date: string | null; goods: string | null;
+  publication_date: string; issue_no: string; applicant: string | null; filing_date: string | null; goods: string | null; applicant_read: string | null;
 }
 
 /** All of the account's, or those of one trademark. */
 export async function listSameMarks(s: Session, recordId?: string): Promise<SameMark[]> {
   return rows<SameMark>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-    SELECT record_id, mark_id, registry_code, application_no, mark_text_ar, mark_text_en, classes::int[] AS classes, publication_date::text, issue_no, applicant, filing_date::text, goods
+    SELECT record_id, mark_id, registry_code, application_no, mark_text_ar, mark_text_en, classes::int[] AS classes, publication_date::text, issue_no, applicant, filing_date::text, goods, applicant_read
       FROM watch.fn_same_mark_others(${recordId ?? null}::uuid) ORDER BY publication_date DESC, application_no LIMIT ${MAX_IMPORT_ROWS}::int`)));
 }
 

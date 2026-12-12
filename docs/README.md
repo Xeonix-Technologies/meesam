@@ -2475,3 +2475,11 @@ by e-mail, and is listed on System Admin → Certificates.
    says so on either wording box; it never blocks saving (rule 6).
 Still open: a mark that is not active has no place to add a publication date left out at entry (its Timeline tab
 appears only after activation).
+
+### 12 Dec 2026: the reading shown beside a misprinted applicant (scenario 5, step 11; migration 0204)
+
+On "Other applications of your marks" a line printed "واحات ل?ستثمار ش.ذ.م.م" showed its "?" and nothing else, although
+Meesam already read the name and had matched the line by that reading. The print is never rewritten (rule 13), so the
+column still shows the name as printed; under it the page now shows "Read by Meesam as: …" where a reading is in use
+(`watch.fn_same_mark_others.applicant_read`). No new ruling; the rules of 8 Dec ("no source, no correction") decide
+whether a reading is in use.

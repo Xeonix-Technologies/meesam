@@ -75,3 +75,18 @@ export async function ownGoodsOfficial(s: Session, classes: Array<{ id: string; 
   }
   return out;
 }
+
+/** The headings of some classes as issued in a language (migration 0202), keyed by class number. A failure gives none. */
+export async function classHeadings(s: Session, numbers: number[], lang: string): Promise<Record<number, string>> {
+  const out: Record<number, string> = {};
+  if (!/^[a-z]{2}$/.test(lang) || !numbers.length) return out;
+  try {
+    for (const n of [...new Set(numbers)].filter((x) => x >= 1 && x <= 45)) {
+      const h = rows<{ h: string | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT registry.fn_class_heading(${n}::integer, ${lang}::text) AS h`)))[0]?.h;
+      if (h) out[n] = h;
+    }
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "goods.heading", message: (e as Error).message }));
+  }
+  return out;
+}

@@ -3843,7 +3843,9 @@
     "kept": "not in the official list, shown as published",
     "note": "{found} of {all} items are items of the official list of goods and services and are shown in the list's own {language} wording. This is not a translation by Meesam. The registry's own text is the official one.",
     "readIn": "Read the goods in:",
-    "asFiled": "As filed"
+    "asFiled": "As filed",
+    "headingPart": "words of the class heading, not an item of the list",
+    "classHeading": "Heading of class {class} in the official list ({language}):"
   },
   "confirmBackup": {
     "ok": {

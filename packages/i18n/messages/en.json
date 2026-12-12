@@ -2934,7 +2934,7 @@
       "switch": "Show these bulletins to signed-in accounts",
       "basis": "Basis for showing this registry's bulletins to accounts",
       "placeholder": "For example: the ministry's agreement by e-mail of …; or the Founder's ruling of …",
-      "hint": "Signed-in owners and agencies will see the list of this registry's issues and may download each file as published. It is not a public page.",
+      "hint": "Signed-in owners and agencies will see this registry's issues that are open to opposition, and older issues that concern their own trademarks, with the file and page of each of their marks. No file is handed out. It is not a public page.",
       "issueHidden": "Left out of Publications",
       "issueShown": "Shown in Publications",
       "leaveOut": "Leave out",
@@ -3662,21 +3662,27 @@
   },
   "publications": {
     "title": "Publications",
-    "sub": "The bulletins Meesam holds, as the registry published them. Download any issue; the watch compares their marks with your trademarks for you.",
-    "none": "No publications are shown yet",
-    "noneBody": "When a registry's bulletins are made available here, they are listed newest first.",
+    "sub": "The registry's bulletins that matter to you: the issues still open to opposition, and any older issue that prints one of your trademarks or is the source of one of your watch alerts. For each of your marks Meesam shows the file and the page where it is.",
+    "none": "No publications to show yet",
+    "noneBody": "An issue is listed while it is open to opposition, or when it concerns one of your trademarks.",
     "cols": {
       "issue": "Issue",
       "date": "Published",
-      "read": "Read by Meesam",
-      "file": "File"
+      "until": "Open to opposition until",
+      "yours": "What concerns your trademarks"
     },
-    "read": "{marks} applications · {notices} other notices",
-    "notRead": "not read yet",
-    "download": "Download",
-    "source": "Source: {registry}. Each file is the registry's own, unchanged.",
+    "ended": "period ended",
+    "nothing": "Nothing of yours in this issue",
+    "kinds": {
+      "own": "Your trademark",
+      "alert": "Watch alert",
+      "notice": "Notice about your trademark"
+    },
+    "where": "{file}, page {page}",
+    "wherePage": "page {page}",
+    "source": "Source: {registry}. The bulletin itself is on",
     "sourceLink": "the registry's publications page",
-    "note": "This page is a list of bulletins, not a trademark search. The registry's own publication prevails."
+    "note": "This page is not a trademark search and Meesam does not hand out the registry's files. The registry's own publication prevails."
   },
   "basket": {
     "title": "Basket",

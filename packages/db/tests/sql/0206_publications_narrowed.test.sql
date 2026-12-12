@@ -1,0 +1,35 @@
+-- Tests for migration 0206: an account sees the current issues and the older ones that concern it, with the page; no more.
+BEGIN;
+SET client_min_messages = warning;
+INSERT INTO core.account (id, kind, name, country, verified_at, verification_method, verification_status) VALUES
+  ('00000000-0000-0000-0000-000000206a00', 'owner_company', '{"en": "Owner 206"}', 'AE', now(), 'staff', 'verified'),
+  ('00000000-0000-0000-0000-000000206b00', 'owner_company', '{"en": "Other Owner 206"}', 'AE', now(), 'staff', 'verified');
+UPDATE watch.publication_source s SET shown_to_accounts = true, active = true FROM registry.registry g WHERE g.id = s.registry_id AND g.code = 'AE' AND s.stream = 'national_bulletin';
+CREATE TEMP TABLE _t AS
+  WITH s AS (SELECT s.id, s.registry_id FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'AE' AND s.stream = 'national_bulletin'),
+       i AS (INSERT INTO watch.publication_issue (source_id, issue_no, published_on, object_key)
+             SELECT s.id, v.no, current_date - v.d, 'AE/national_bulletin/' || v.no || '.zip' FROM s, (VALUES ('T206-NOW', 5), ('T206-MINE', 200), ('T206-OLD', 300)) v(no, d) RETURNING id, issue_no, published_on)
+  SELECT i.id AS issue_id, i.issue_no, i.published_on, s.registry_id FROM i, s;
+GRANT SELECT ON _t TO PUBLIC;
+INSERT INTO watch.reuse_register (registry_id, may_store, may_show, may_derive) SELECT DISTINCT registry_id, true, true, true FROM _t
+  ON CONFLICT (registry_id) DO UPDATE SET may_store = true, may_show = true, may_derive = true;
+INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, application_no, mark_text, classes, applicant_name, verify_state, extraction)
+  SELECT registry_id, published_on, issue_id, x.no, jsonb_build_object('en', x.mark), '{35}', 'Holder 206 LLC', 'waived'::watch.verify_state, jsonb_build_object('file', 'accepted.pdf', 'page', x.page)
+    FROM _t JOIN (VALUES ('T206-MINE', '2060001', 'Mine 206', '12'), ('T206-OLD', '2060009', 'Unrelated 206', '3')) x(issue, no, mark, page) ON x.issue = _t.issue_no;
+INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES ('00000000-0000-0000-0000-000000206f01', '00000000-0000-0000-0000-000000206a00', '{"en": "Mine 206"}', 'word');
+INSERT INTO core.record (id, mark_family_id, registry_id, application_no, entry_mode, paid_state, mark_text, activated_at)
+  SELECT '00000000-0000-0000-0000-000000206e01', '00000000-0000-0000-0000-000000206f01', registry_id, '2060001', 'bulk_import', 'paid', '{"en": "Mine 206"}', now() FROM _t LIMIT 1;
+SET LOCAL ROLE meesam_app;
+SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000206a00', true);
+DO $$ BEGIN
+  ASSERT (SELECT is_current AND oppose_until IS NOT NULL AND items = '[]'::jsonb FROM watch.fn_account_issues() WHERE issue_no = 'T206-NOW'), 'a current issue is listed, with the last day to oppose';
+  ASSERT (SELECT NOT is_current AND items -> 0 ->> 'kind' = 'own' AND items -> 0 ->> 'no' = '2060001' AND items -> 0 ->> 'file' = 'accepted.pdf' AND items -> 0 ->> 'page' = '12'
+            FROM watch.fn_account_issues() WHERE issue_no = 'T206-MINE'), 'an older issue that prints the account''s own mark is listed, with the file and the page';
+  ASSERT NOT EXISTS (SELECT 1 FROM watch.fn_account_issues() WHERE issue_no = 'T206-OLD'), 'an older issue that does not concern the account is not listed';
+END $$;
+SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000206b00', true);
+DO $$ BEGIN
+  ASSERT (SELECT array_agg(issue_no) FROM watch.fn_account_issues() WHERE issue_no LIKE 'T206-%') = ARRAY['T206-NOW'], 'another account sees the current issue only';
+END $$;
+ROLLBACK;
+\echo ALL 0206 TESTS PASSED

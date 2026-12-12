@@ -2494,3 +2494,12 @@ called "Account Settings" (was "Account").
 
 Open, his words: "should we show all? we have to think of this" about the Publications page (which issues an account
 may see once a source is switched on). No change until he rules.
+
+### 12 Dec 2026: the Publications page narrowed (migration 0206)
+
+Founder rulings, 12 Dec 2026: "should be narrow"; option C; "only show which page the mark is on". An account now sees
+the issues still inside the opposition period (from the registry's profile) and any older issue that concerns it: one
+of its active trademarks printed in it, one of its watch alerts from it, or a notice about its trademark. For each of
+these Meesam shows the file and the page. The download of the registry's whole file by an account is removed
+(`/api/publications/[id]` deleted); the page links to the registry's own publications page instead. This replaces the
+"download each file as published" of the ruling of 26 Nov 2026. Staff downloads in the Operations Console are unchanged.

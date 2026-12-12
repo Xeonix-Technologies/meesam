@@ -8,13 +8,21 @@ export type GoodsOfficialItem = { p: string; t: string | null; no: string | null
 
 export function GoodsOfficial({ items, lang, t, heading, classNumber, own }: { items: GoodsOfficialItem[]; lang: string; t: (key: string, vars?: Record<string, string | number>) => string; /** the class heading as issued in this language, shown beside the items */ heading?: string | null; classNumber?: number; /** the record's own goods (as filed), not goods a registry published */ own?: boolean }) {
   const found = items.filter((x) => x.t).length;
+  const dash = <span className="ms-cap">—</span>;
   return (
     <div className="gl-box">
-      <ul className="gl-list">
-        {items.map((x, i) => x.t
-          ? <li key={i} lang={lang} dir="ltr"><span>{x.t}</span>{x.no ? <span className="gl-no num" title={t("goodsOfficial.number")}>{x.no}</span> : null}<bdi className="gl-as ms-cap" lang="ar" dir="rtl" title={t("goodsOfficial.asWritten")}>{x.p}</bdi></li>
-          : <li key={i} className="gl-kept" dir="auto"><span>{x.p}</span><span className="gl-tag">{t(x.h ? "goodsOfficial.headingPart" : own ? "goodsOfficial.keptFiled" : "goodsOfficial.kept")}</span></li>)}
-      </ul>
+      <table className="gl-table">
+        <thead><tr><th scope="col">{t(own ? "goodsOfficial.asFiled" : "goodsOfficial.asPublished")}</th><th scope="col">{t("goodsOfficial.colOfficial", { language: t(`goodsOfficial.lang.${lang}`) })}</th><th scope="col">{t("goodsOfficial.colNo")}</th></tr></thead>
+        <tbody>
+          {items.map((x, i) => (
+            <tr key={i} className={x.t ? undefined : "gl-kept"}>
+              <td><bdi dir="auto">{x.p}</bdi></td>
+              <td>{x.t ? <span lang={lang} dir="ltr">{x.t}</span> : <span className="gl-tag">{t(x.h ? "goodsOfficial.headingPartShort" : "goodsOfficial.ownWording")}</span>}</td>
+              <td className="num" title={t("goodsOfficial.number")}>{x.t && x.no ? x.no : dash}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {heading ? <p className="gl-head" lang={lang} dir="ltr"><span className="ms-cap">{t("goodsOfficial.classHeading", { class: classNumber ?? "", language: t(`goodsOfficial.lang.${lang}`) })}</span> {heading}</p> : null}
       <p className="ms-cap gl-note">{t(found === 0 ? "goodsOfficial.noteNone" : found === items.length ? "goodsOfficial.noteAll" : "goodsOfficial.note", { found, all: items.length, language: t(`goodsOfficial.lang.${lang}`) })}</p>
     </div>

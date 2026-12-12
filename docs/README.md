@@ -2517,3 +2517,11 @@ file name and page number.
 Founder: "add related pages in issues 350 and 332". A "Notice about your trademark" line now has "See the page" too:
 the worker cuts the page(s) the notice is printed on and the account opens them, as for a mark. The line also shows the
 trademark's own name instead of a dash, and a notice is listed only for a trademark that is active and not removed.
+
+### 12 Dec 2026: goods beside the official list, arranged as a table
+
+Founder: "Information in second screenshot should be arranged". The items under the language buttons were a loose list
+(one item on one line, the next on two, notes beside or under the text). They are now one table with the same three
+columns on every row: the item as filed or as published; its wording in the official list in the language chosen, or
+the short mark "registry's own wording" / "part of the class heading"; and the item's number. The long explanation is
+said once, under the table. Nothing about what is matched has changed.

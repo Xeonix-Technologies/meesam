@@ -720,3 +720,11 @@ html:root[data-bg="white"], html:root:has([data-bg="white"]) {
 }
 .gl-head { margin-block: 6px 0; padding: 8px 10px; background: var(--surface-sunken); border-radius: var(--radius-md); }
 .gl-as { margin-inline-start: 10px; opacity: .8; }
+
+/* Goods beside the official list's wording: one table, the same three columns on every row (Founder, 12 Dec 2026) */
+.gl-table { inline-size: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; table-layout: fixed; }
+.gl-table th { text-align: start; font-size: 11px; font-weight: 600; color: var(--ink-muted); padding: 4px 8px; border-block-end: 1px solid var(--line-strong); }
+.gl-table td { text-align: start; vertical-align: top; padding: 6px 8px; border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+.gl-table th:nth-child(1), .gl-table td:nth-child(1) { inline-size: 42%; }
+.gl-table th:nth-child(3), .gl-table td:nth-child(3) { inline-size: 5.5em; white-space: nowrap; }
+.gl-table .gl-kept td:nth-child(1) { color: var(--ink); }

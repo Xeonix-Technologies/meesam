@@ -40,7 +40,9 @@ const EVENT_STAGES: Record<number, string> = { 6: "recordal", 8: "challenged", 9
 const TABS = ["overview", "request", "mark", "certificate", "documents", "timeline", "messages", "agencies", "watch", "fee"] as const;
 const TABLE_NAMES: Record<string, true> = { record: true, record_class: true, record_event: true, document: true, timer: true, record_image: true, timer_ack: true, certificate_reading: true, certificate_correction: true };
 /** the record's own fields a Timeline line names when they changed (Founder, 12 Dec 2026: "Timeline doesn't show which file") */
-const EDIT_FIELDS = ["application_no", "registration_no", "filing_date", "registration_date", "expiry_date", "stage"] as const;
+const EDIT_FIELDS = ["application_no", "registration_no", "filing_date", "registration_date", "expiry_date", "stage", "activation_requested_at", "activated_at", "mark_image_doc_id", "warnings", "priority_claimed", "registry_checked_at"] as const;
+/** of those, the ones whose old and new value are shown */
+const EDIT_VALUES = new Set<string>(["application_no", "registration_no", "filing_date", "registration_date", "expiry_date"]);
 const EVENTS = ["accepted", "office_action", "response_filed", "published", "opposed", "appealed", "registered", "declaration_of_use", "recordal", "renewed", "challenged", "enforcement", "refused", "withdrawn", "cancelled", "expired"];
 
 /** Trademark record (Owner 3.4 / Agency 3.4; Pilot Prototype screen 4), laid out per item 37 as amended by item 42. */
@@ -158,14 +160,23 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       return t(`record.editDoc.${what}`, { name, type });
     }
     if (e.table_name === "record" && before && after) {
-      const fields = EDIT_FIELDS.filter((f) => String(before[f] ?? "") !== String(after[f] ?? ""));
-      if (fields.length) return `${plain}: ${fields.map((f) => t(`record.editField.${f}`)).join(", ")}`;
+      const same = (x: unknown, y: unknown) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+      const show = (v: unknown) => (v == null || v === "" ? "—" : /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? formatDate(String(v).slice(0, 10), locale) : String(v));
+      const fields = EDIT_FIELDS.filter((f) => !same(before[f], after[f]));
+      if (fields.length) return `${plain}: ${fields.map((f) => (EDIT_VALUES.has(f) ? `${t(`record.editField.${f}`)} ${show(before[f])} → ${show(after[f])}` : t(`record.editField.${f}`))).join("; ")}`;
+    }
+    if (e.table_name === "timer") {
+      const row = after ?? before;
+      const name = row?.timer_type ? timerLabel(t, String(row.timer_type)) : "";
+      const due = row?.due_date ? formatDate(String(row.due_date).slice(0, 10), locale) : "—";
+      if (name) return t(`record.editTimer.${!before ? "set" : after && String(before.due_date ?? "") !== String(after.due_date ?? "") ? "moved" : "updated"}`, { name, date: due });
     }
     return plain;
   };
   const tl = [
     ...r.events.map((e) => ({ key: `e${e.id}`, date: e.event_date, sort: e.created_at, event: t(`events.${e.event_type}`) + (e.registry_status ? ` — ${e.registry_status}` : ""), by: e.created_by_account ? pickText(e.created_by_account, locale) : e.created_through ? t("record.handledThrough", { agency: pickText(e.created_through, locale) }) : "Meesam", stage: true, pending: e.source === "suggested" && !e.confirmed_at })),
-    ...r.edits.map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: editLine(e), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : "—", stage: false, pending: false })),
+    // a recorded event is its own line; the edit that created it would only repeat it
+    ...r.edits.filter((e) => !(e.table_name === "record_event" && !e.changed?.before)).map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: editLine(e), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : "—", stage: false, pending: false })),
     ...messages.map((m) => ({ key: `m${m.id}`, date: String(m.created_at).slice(0, 10), sort: String(m.created_at), event: `${t("record.messages.entry")}: ${m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body}`, by: `${m.author_name} · ${pickText(m.author_account, locale)}`, stage: false, pending: false })),
   ].sort((a, b) => (a.sort < b.sort ? 1 : -1));
   const Timeline = ({ items }: { items: typeof tl }) => (

@@ -1,6 +1,6 @@
 import { isLocale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
-import { addStageChange } from "@/lib/records";
+import { addStageChange, recheckRecord } from "@/lib/records";
 
 export const runtime = "nodejs";
 const EVENTS = ["filed", "formal_ok", "office_action", "response_filed", "accepted", "published", "opposed", "appealed", "registered", "declaration_of_use", "recordal", "renewal_window", "renewed", "expired", "challenged", "enforcement", "cancelled", "refused", "withdrawn"];
@@ -21,6 +21,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!EVENTS.includes(type) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return go(req, back, { error: "event", tab: "timeline" });
   try {
     await addStageChange(auth.session, id, type, date, number, status);
+    // the checks are looked at again: a date just recorded (the publication, say) answers the check that asked for it (Founder, 12 Dec 2026)
+    await recheckRecord(auth.session, id).catch((e) => console.error(JSON.stringify({ level: "warn", at: "record.event.recheck", message: (e as Error).message })));
   } catch (err) {
     console.error(JSON.stringify({ level: "error", at: "record.event", message: (err as Error).message }));
     return go(req, back, { error: "generic", tab: "timeline" });

@@ -957,7 +957,7 @@
       "closedTitle": "Closed record",
       "closedBody": "Kept in the portfolio, read-only and off the watch."
     },
-    "checksSub": "Advisory only: nothing is blocked. Fix the value on the Certificate tab, or confirm it is correct as it stands.",
+    "checksSub": "Advisory only: nothing is blocked. Fix the value where the link leads, or confirm it is correct as it stands.",
     "fixValue": "Fix the value",
     "confirmCheck": "Confirm as correct",
     "editMark": "Correct the mark details",
@@ -1182,7 +1182,18 @@
       "filing_date": "filing date",
       "registration_date": "registration date",
       "expiry_date": "expiry date",
-      "stage": "stage"
+      "stage": "stage",
+      "activation_requested_at": "activation requested",
+      "activated_at": "activated",
+      "mark_image_doc_id": "mark image",
+      "warnings": "checks",
+      "priority_claimed": "priority claim",
+      "registry_checked_at": "checked against the registry"
+    },
+    "editTimer": {
+      "set": "Deadline set: {name}, {date}",
+      "moved": "Deadline moved: {name}, now {date}",
+      "updated": "Deadline updated: {name}, {date}"
     }
   },
   "settings": {

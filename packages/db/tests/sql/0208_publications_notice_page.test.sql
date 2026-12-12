@@ -26,7 +26,8 @@ CREATE TEMP TABLE _n AS
   SELECT * FROM n;
 GRANT SELECT ON _n TO PUBLIC;
 INSERT INTO watch.record_news (record_id, account_id, registry_id, publication_date, part, number_key, notice_id)
-  SELECT '00000000-0000-0000-0000-000000208e01', '00000000-0000-0000-0000-000000208a00', registry_id, publication_date, 'registration', '2080001', id FROM _n;
+  SELECT '00000000-0000-0000-0000-000000208e01', '00000000-0000-0000-0000-000000208a00', registry_id, publication_date, 'registration', '2080001', id FROM _n
+  ON CONFLICT (record_id, account_id, part, publication_date, number_key) DO UPDATE SET notice_id = EXCLUDED.notice_id;   -- the notice's own trigger may already have linked it
 SET LOCAL ROLE meesam_app;
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-000000208a00', true);
 DO $$ DECLARE code text := ''; v jsonb; BEGIN

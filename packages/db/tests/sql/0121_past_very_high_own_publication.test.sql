@@ -28,7 +28,7 @@ DELETE FROM platform.notification WHERE kind = 'registry_news';
 -- (the others under another applicant's name: the same applicant and wording would be the holder's own, 0205)
 -- what the two issues publish: the holder's own applications, the same word, and a first word shared
 INSERT INTO watch.published_mark (issue_id, registry_id, publication_date, application_no, mark_text, classes, applicant_name, extraction)
-  SELECT t.issue_id, t.registry_id, t.published_on, v.no, jsonb_build_object('en', v.name), '{5}', CASE WHEN v.no LIKE 'OWN%' THEN 'Holder 121 LLC' ELSE 'Somebody Else LLC' END, jsonb_build_object('part', v.part, 'page', '12', 'file', 'accepted.pdf')
+  SELECT t.issue_id, t.registry_id, t.published_on, v.no, jsonb_build_object('en', v.name), '{5}', CASE WHEN v.no LIKE 'OWN%' THEN 'Somebody Else LLC' ELSE 'Another Applicant LLC' END, jsonb_build_object('part', v.part, 'page', '12', 'file', 'accepted.pdf')
     FROM _t t JOIN (VALUES ('T121-NOW', 'OWN121-1', 'quvento', 'accepted'), ('T121-NOW', 'N-1', 'quvento marine', 'accepted'),
                            ('T121-PAST', 'OWN121-1', 'quvento', 'madrid'), ('T121-PAST', 'OWN121-2', 'zzlater', 'accepted'),
                            ('T121-PAST', 'P-1', 'quvento', 'accepted'), ('T121-PAST', 'P-2', 'quvento marine', 'accepted')) v(issue, no, name, part) ON v.issue = t.issue_no;

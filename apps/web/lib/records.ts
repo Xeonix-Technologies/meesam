@@ -454,8 +454,8 @@ export async function setMarkImage(s: Session, recordId: string, documentId: str
 export async function confirmWarning(s: Session, recordId: string, code: string, field: string, note: string): Promise<void> {
   await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
     UPDATE core.record SET warnings = (
-      SELECT coalesce(jsonb_agg(CASE WHEN w->>'code' = ${code} AND w->>'field' = ${field}
-                                     THEN w || jsonb_build_object('confirmed_at', now(), 'confirmed_note', ${note}) ELSE w END), '[]'::jsonb)
+      SELECT coalesce(jsonb_agg(CASE WHEN w->>'code' = ${code}::text AND w->>'field' = ${field}::text
+                                     THEN w || jsonb_build_object('confirmed_at', now(), 'confirmed_note', ${note}::text) ELSE w END), '[]'::jsonb)
         FROM jsonb_array_elements(coalesce(warnings, '[]'::jsonb)) w)
      WHERE id = ${recordId}::uuid`));
 }

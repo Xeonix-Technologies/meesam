@@ -657,7 +657,9 @@
       "classes": "Classes",
       "application_no": "Application number",
       "registration_no": "Registration number",
-      "opposition_end": "Opposition window end"
+      "opposition_end": "Opposition window end",
+      "mark_text_ar": "Mark text (Arabic)",
+      "mark_text_en": "Mark text (Latin)"
     },
     "errors": {
       "required": "Please complete the required fields.",
@@ -711,7 +713,8 @@
     "class_out_of_range": "Class {class} is outside the Nice range 1–45.",
     "no_class": "No Nice class selected.",
     "missing_for_stage": "Not provided for the stage reached.",
-    "number_format": "The number does not match this registry's format."
+    "number_format": "The number does not match this registry's format.",
+    "wrong_script": "This wording is written in the other script. Move it to the other wording box, or confirm it is right as it stands."
   },
   "docTypes": {
     "APP": "Application as filed",

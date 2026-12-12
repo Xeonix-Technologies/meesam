@@ -2466,3 +2466,12 @@ The same day the Founder showed where he had typed the date: on the entry's "Rev
 462101: expiry typed 01 Oct 2030, certificate 01 Oct 2035). That path too replaced the typed date silently when the
 trademark was created. It now opens the same checked correction; a held one is said on the new trademark's page and
 by e-mail, and is listed on System Admin → Certificates.
+
+### 12 Dec 2026: two findings from scenario 5, step 4
+
+1. Confirming a check on a trademark's page ("Confirm as correct") answered with a bare error page (HTTP 500): the
+   note reached the database without its type. Fixed; a failure now returns to the page with a note.
+2. Latin letters typed as the Arabic wording were kept as Arabic with no word. A new advisory check, `wrong_script`,
+   says so on either wording box; it never blocks saving (rule 6).
+Still open: a mark that is not active has no place to add a publication date left out at entry (its Timeline tab
+appears only after activation).

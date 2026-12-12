@@ -105,6 +105,11 @@ export function runChecks(data: IntakeData, rules: RegistryProfileRules | null, 
   // classes
   for (const c of data.classes ?? []) if (!(c >= 1 && c <= 45)) w.push({ code: "class_out_of_range", field: "classes", params: { class: c } });
   if (!data.classes?.length) w.push({ code: "no_class", field: "classes" });
+  // the wording typed in the other script's box (Founder, 12 Dec 2026: Latin letters typed as the Arabic wording were kept as Arabic). Advisory, like every check.
+  const hasArabic = (v?: string | null) => /[\u0600-\u06FF\u0750-\u077F]/.test(v ?? "");
+  const hasLatin = (v?: string | null) => /[A-Za-z]/.test(v ?? "");
+  if (data.mark_text_ar && !hasArabic(data.mark_text_ar) && hasLatin(data.mark_text_ar)) w.push({ code: "wrong_script", field: "mark_text_ar" });
+  if (data.mark_text_en && hasArabic(data.mark_text_en) && !hasLatin(data.mark_text_en)) w.push({ code: "wrong_script", field: "mark_text_en" });
 
   // minimum data for the stage reached
   if (reachedAtLeast(stage, "filed") && !data.application_no) w.push({ code: "missing_for_stage", field: "application_no" });

@@ -2511,3 +2511,9 @@ account's own trademarks and alert marks on the Publications page there is now "
 which that mark is printed, cut by the worker as for the reviewers, opened in a new tab. Never the whole file, and only
 for a mark on the account's own list. A notice (registration, renewal and the like) has no cut page yet and keeps its
 file name and page number.
+
+### 12 Dec 2026: the page of a notice on Publications (migration 0208)
+
+Founder: "add related pages in issues 350 and 332". A "Notice about your trademark" line now has "See the page" too:
+the worker cuts the page(s) the notice is printed on and the account opens them, as for a mark. The line also shows the
+trademark's own name instead of a dash, and a notice is listed only for a trademark that is active and not removed.

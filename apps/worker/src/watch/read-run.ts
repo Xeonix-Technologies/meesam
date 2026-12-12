@@ -227,16 +227,20 @@ export function reviewPages(page: number, starts: number[], pageCount: number): 
  * read without opening the whole issue. Nothing is sent to the AI reader here.
  */
 export async function runMarkPages(conn: Db, job: Job, log: Log): Promise<void> {
-  const payload = job.payload as { issue_id?: string; from_mark?: string; limit?: number };
+  const payload = job.payload as { issue_id?: string; from_mark?: string; limit?: number; notice?: string };
   const issueId = String(payload.issue_id ?? "");
   const fromMark = payload.from_mark && /^[0-9a-f-]{36}$/.test(payload.from_mark) ? payload.from_mark : null;
+  // one notice's page(s), asked from an account's Publications page (migration 0208)
+  const notice = payload.notice && /^[0-9a-f-]{36}$/.test(payload.notice) ? payload.notice : null;
   const limit = Math.min(200, Math.max(1, Number(payload.limit ?? 25)));
   const q = <T>(query: ReturnType<typeof sql>) => withRole(conn, "meesam_worker", async (tx) => (await tx.execute(query)) as unknown as T[]);
   const issue = (await q<{ object_key: string | null; container: string | null; entry_start: string | null }>(sql`
     SELECT i.object_key, i.container, COALESCE(s.fetch_spec -> 'read' ->> 'entry_start', s.fetch_spec -> 'read' ->> 'entry_marker') AS entry_start
       FROM watch.publication_issue i JOIN watch.publication_source s ON s.id = i.source_id WHERE i.id = ${issueId}::uuid`))[0];
   // all marks of the issue that have no page yet; or, asked from the reviewer's queue, that mark and the ones after it
-  const marks = await q<{ id: string; page: number; page_to: number | null; file: string | null; part: string | null }>(fromMark ? sql`
+  const marks = await q<{ id: string; page: number; page_to: number | null; file: string | null; part: string | null }>(notice ? sql`
+    SELECT n.id, (n.source ->> 'page')::int AS page, CASE WHEN n.source ->> 'page_to' ~ '^[0-9]+$' THEN (n.source ->> 'page_to')::int END AS page_to, n.source ->> 'file' AS file, n.part FROM watch.published_notice n
+     WHERE n.issue_id = ${issueId}::uuid AND n.id = ${notice}::uuid AND n.source ->> 'page' ~ '^[0-9]+$' AND NOT (n.source ? 'page_key')` : fromMark ? sql`
     SELECT m.id, (m.extraction ->> 'page')::int AS page, CASE WHEN m.extraction ->> 'page_to' ~ '^[0-9]+$' THEN (m.extraction ->> 'page_to')::int END AS page_to, m.extraction ->> 'file' AS file, m.extraction ->> 'part' AS part FROM watch.published_mark m
      WHERE m.issue_id = ${issueId}::uuid AND m.extraction ->> 'page' ~ '^[0-9]+$' AND NOT (m.extraction ? 'page_key')
        AND (m.extraction ->> 'page')::int >= COALESCE((SELECT (x.extraction ->> 'page')::int FROM watch.published_mark x WHERE x.issue_id = ${issueId}::uuid AND x.id = ${fromMark}::uuid AND x.extraction ->> 'page' ~ '^[0-9]+$'), 0)
@@ -288,7 +292,8 @@ export async function runMarkPages(conn: Db, job: Job, log: Log): Promise<void> 
           await putObject(bucket, key, await readFile(file), "application/pdf");
           stored.add(key);
         }
-        await q(sql`SELECT watch.fn_mark_page_set(${issueId}::uuid, ${m.id}::uuid, ${key}, ${r.from}::int, ${r.to}::int)`);
+        if (notice) await q(sql`SELECT watch.fn_notice_page_set(${m.id}::uuid, ${key})`);
+        else await q(sql`SELECT watch.fn_mark_page_set(${issueId}::uuid, ${m.id}::uuid, ${key}, ${r.from}::int, ${r.to}::int)`);
         done += 1;
       } catch (e) {
         log("error", "mark_pages.one", { issue: issueId, page: m.page, message: (e as Error).message.slice(0, 300) });
@@ -296,6 +301,6 @@ export async function runMarkPages(conn: Db, job: Job, log: Log): Promise<void> 
     }
     log("info", "mark_pages.done", { issue: issueId, marks: marks.length, stored: done });
   } finally {
-    if (!fromMark) await rm(dir, { recursive: true, force: true });
+    if (!fromMark && !notice) await rm(dir, { recursive: true, force: true });
   }
 }

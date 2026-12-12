@@ -10,7 +10,7 @@ import type { Session } from "./session";
  * and any older issue that concerns it (its own trademark printed, one of its alerts, a notice about its trademark),
  * and for what concerns it the file and the page. The registry's file itself is not handed out. Not a search.
  */
-export interface IssueItem { kind: "own" | "alert" | "notice"; mark: string | null; no: string | null; en: string | null; ar: string | null; part: string | null; file: string | null; page: string | null }
+export interface IssueItem { kind: "own" | "alert" | "notice"; mark: string | null; notice: string | null; no: string | null; en: string | null; ar: string | null; part: string | null; file: string | null; page: string | null }
 export interface AccountIssue {
   id: string; registry_code: string; registry_name: I18nText; issue_no: string; published_on: string | null;
   oppose_until: string | null; is_current: boolean; location: string | null; items: IssueItem[];
@@ -24,3 +24,6 @@ export const anySharedIssue = async () => rows<{ any: boolean }>(await withRole(
 /** The cut page(s) of a mark on the account's own list: its key in the publications bucket, null while the worker cuts it; throws when the mark is not on the list. */
 export const accountMarkPage = async (s: Session, markId: string) => rows<{ key: string | null }>(await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
   SELECT watch.fn_account_mark_page(${markId}::uuid) AS key`)))[0]?.key ?? null;
+/** The same for a notice about one of the account's trademarks (migration 0208). */
+export const accountNoticePage = async (s: Session, noticeId: string) => rows<{ key: string | null }>(await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
+  SELECT watch.fn_account_notice_page(${noticeId}::uuid) AS key`)))[0]?.key ?? null;

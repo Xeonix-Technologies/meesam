@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isLocale, translator } from "@meesam/i18n";
-import { accountMarkPage } from "@/lib/publications";
+import { accountMarkPage, accountNoticePage } from "@/lib/publications";
 import { getObject, vaultConfig } from "@/lib/s3";
 import { getSession } from "@/lib/session";
 
@@ -18,9 +18,11 @@ export async function GET(req: Request) {
   if (!session.isStaff && session.verificationStatus !== "verified") return new NextResponse(null, { status: 404 });
   const q = new URL(req.url).searchParams;
   const mark = q.get("mark") ?? "";
-  if (!/^[0-9a-f-]{36}$/.test(mark)) return new NextResponse(null, { status: 404 });
+  const notice = q.get("notice") ?? "";
+  const uuid = /^[0-9a-f-]{36}$/;
+  if (!uuid.test(mark) && !uuid.test(notice)) return new NextResponse(null, { status: 404 });
   let key: string | null;
-  try { key = await accountMarkPage(session, mark); } catch { return new NextResponse(null, { status: 404 }); }
+  try { key = uuid.test(mark) ? await accountMarkPage(session, mark) : await accountNoticePage(session, notice); } catch { return new NextResponse(null, { status: 404 }); }
   if (!key) {
     const lr = q.get("locale") ?? ""; const locale = isLocale(lr) ? lr : "en"; const t = translator(locale);
     const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

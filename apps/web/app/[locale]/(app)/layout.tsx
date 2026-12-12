@@ -95,6 +95,8 @@ export default async function AppLayout({ children, params }: { children: ReactN
         {/* Founder ruling 19 Nov 2026: owners have Instructions in the menu too (the count is of instructions an office must answer) */}
         {session.verificationStatus === "verified" && !session.isStaff ? <NavLink href={`/${locale}/instructions`}><span>{t("nav.instructions")}</span><InstructionsBadge label={t("dashboard.pendingKinds.instructions", { n: "{n}" })} /></NavLink> : null}
         {session.verificationStatus === "verified" && isAdmin && session.accountKind !== "owner_individual" ? <NavLink href={`/${locale}/users`}>{t("nav.users")}</NavLink> : null}
+        {/* Settings was reached only by pressing one's own name in the top bar; the Founder could not find it (12 Dec 2026) */}
+        <NavLink href={`/${locale}/settings`}>{t("settings.title")}</NavLink>
         </>}
         {isStaff ? <Link href={`/${locale}/admin`} className="ms-nav__item nav-staff">{t("nav.systemAdmin")}</Link> : null}
       </nav>

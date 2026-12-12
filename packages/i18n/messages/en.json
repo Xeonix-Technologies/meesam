@@ -3848,7 +3848,8 @@
     "classHeading": "Heading of class {class} in the official list ({language}):",
     "keptFiled": "the registry's own wording; no item of the official list has these exact words",
     "noteAll": "All {all} items are items of the official list, shown in the list's own {language} wording. Meesam does not translate.",
-    "noteNone": "The registry accepted these {all} items in its own wording. None has the exact words of an item of the official list, so they are shown as written. Meesam does not translate them."
+    "noteNone": "The registry accepted these {all} items in its own wording. None has the exact words of an item of the official list, so they are shown as written. Meesam does not translate them.",
+    "asWritten": "as written"
   },
   "confirmBackup": {
     "ok": {

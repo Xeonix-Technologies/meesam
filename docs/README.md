@@ -2609,3 +2609,5 @@ marks), not Meesam's reminder dates.
 - Same day, scenario 5 step 11: adding the other applications of the same mark stopped at "Match your columns", which
   shows one example row, so he took it that only class 32 was added. The file is Meesam's own: the matching step is
   now skipped and the page opens on "Review and load" with every row listed (`lib/sameMark.ts`).
+- Same day: "Select all" above the tick boxes of "Other applications of your marks" and of an agency's own marks in
+  the bulletins (`components/TickAll.tsx`; Founder: "add 'select all' on top of the tick box's").

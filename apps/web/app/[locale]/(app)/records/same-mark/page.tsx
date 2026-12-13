@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TickAll } from "@/components/TickAll";
 import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
@@ -36,7 +37,7 @@ export default async function SameMarkOthers({ params, searchParams }: { params:
           {one ? <input type="hidden" name="record" value={one} /> : null}
           <Panel title={t("sameMark.count", { n: marks.length })} sub={t("sameMark.how")}
             actions={canChange ? <button type="submit" name="action" value="add" className="ms-btn ms-btn--sm">{t("sameMark.addChosen")}</button> : undefined}>
-            <Table head={["", t("portfolio.cols.mark"), t("intake.applicationNo"), t("news.fields.classes"), t("news.fields.applicant"), t("news.when"), ""]}>
+            <Table head={[canChange ? <TickAll key="all" name="m" label={t("common.selectAll")} /> : "", t("portfolio.cols.mark"), t("intake.applicationNo"), t("news.fields.classes"), t("news.fields.applicant"), t("news.when"), ""]}>
               {marks.map((m) => (
                 <tr key={m.mark_id}>
                   <td>{canChange ? <input type="checkbox" name="m" value={m.mark_id} aria-label={t("agentMarks.choose", { number: m.application_no })} /> : null}</td>

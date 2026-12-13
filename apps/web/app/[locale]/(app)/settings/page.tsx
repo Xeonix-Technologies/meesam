@@ -216,7 +216,14 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             <p>{t("settings.calendar.linkOnce")}</p>
             <div className="pass-code"><b className="num" dir="ltr" style={{ wordBreak: "break-all" }}>{calUrl}</b></div>
             <p className="muted small">{t("settings.calendar.how")}</p>
-            <p><a className="ms-link" href={calUrl.replace(/^https?:/, "webcal:")}>{t("settings.calendar.open")}</a></p>
+            {/* one press per calendar (Founder, 13 Dec 2026: Google, Samsung, Apple and Outlook users) */}
+            <p className="ms-row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <a className="ms-btn ms-btn--sm" target="_blank" rel="noopener noreferrer" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(calUrl.replace(/^https?:/, "webcal:"))}`}>{t("settings.calendar.google")}</a>
+              <a className="ms-btn ms-btn--sm" href={calUrl.replace(/^https?:/, "webcal:")}>{t("settings.calendar.apple")}</a>
+              <a className="ms-btn ms-btn--sm" target="_blank" rel="noopener noreferrer" href={`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(calUrl)}&name=Meesam`}>{t("settings.calendar.outlookCom")}</a>
+              <a className="ms-btn ms-btn--sm" target="_blank" rel="noopener noreferrer" href={`https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(calUrl)}&name=Meesam`}>{t("settings.calendar.office365")}</a>
+            </p>
+            <p className="muted small">{t("settings.calendar.samsung")}</p>
           </>
         ) : cal.created_at ? <p>{t("settings.calendar.on", { date: formatDate(cal.created_at, locale) })}{cal.last_read_at ? ` ${t("settings.calendar.lastRead", { date: formatDate(cal.last_read_at, locale) })}` : ""}</p> : null}
         <form method="post" action="/api/account/calendar" className="form">

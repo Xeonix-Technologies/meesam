@@ -468,6 +468,12 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               {saved?.startsWith("timer") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`record.ack.saved.${saved}`)}</div></div> : null}
               {openTimers.length === 0 ? <p className="ms-sub">{t("dashboard.none")}</p> : (
                 <div>
+                  {openTimers.some((x) => x.due_date && !x.awaiting_user_entry) ? (
+                    <p className="ms-row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                      <a href={`/api/calendar/record/${id}?locale=${locale}`} className="ms-btn ms-btn--sm">{t("calendar.addAll", { n: openTimers.filter((x) => x.due_date && !x.awaiting_user_entry).length })}</a>
+                      <span className="ms-cap">{t("calendar.feedHint")} <Link href={`/${locale}/settings#calendar`} className="ms-link">{t("calendar.feedLink")}</Link></span>
+                    </p>
+                  ) : null}
                   {openTimers.map((x) => (
                     <div key={x.id} className="ag-line">
                       {x.awaiting_user_entry ? (
@@ -481,7 +487,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                           ) : null}
                         </>
                       ) : <><Due t={t} what={timerLabel(t, x.timer_type)} date={x.due_date} dateLabel={fmt(x.due_date!)} />
-                          {x.family === "statutory" ? <a href={`/api/calendar/timer/${x.id}?locale=${locale}`} className="ms-link ms-cap">{t("calendar.add")}</a> : null}
+                          <a href={`/api/calendar/timer/${x.id}?locale=${locale}`} className="ms-link ms-cap">{t("calendar.add")}</a>
                           {x.family === "statutory" && x.timer_type !== "renewal_window" ? (() => {
                             const k = acks.get(x.id);
                             return (

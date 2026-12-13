@@ -43,6 +43,17 @@ export async function timerEvent(s: Session, timerId: string): Promise<CalEvent 
      WHERE t.id = ${timerId}::uuid AND t.due_date IS NOT NULL`)))[0] ?? null;
 }
 
+/** Every open dated line of one trademark's "Next dates", reminders included, for one calendar file (Founder, 13 Dec 2026: "why not add all at once to avoid missing dates"). */
+export async function recordEvents(s: Session, recordId: string): Promise<CalEvent[]> {
+  return rows<CalEvent>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
+    SELECT t.id AS timer_id, t.record_id, t.timer_type, t.due_date, COALESCE(p.rules -> 'calendar' ->> 'timezone', 'UTC') AS timezone,
+           r.mark_text, COALESCE(r.registration_no, r.application_no) AS number, g.code AS registry_code, t.updated_at
+      FROM core.timer t JOIN core.record r ON r.id = t.record_id JOIN registry.registry g ON g.id = r.registry_id
+      LEFT JOIN registry.registry_profile p ON p.registry_id = r.registry_id
+     WHERE t.record_id = ${recordId}::uuid AND t.state = 'open' AND t.due_date IS NOT NULL
+     ORDER BY t.due_date`)));
+}
+
 const ymd = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10)).replace(/-/g, "");
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const esc = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");

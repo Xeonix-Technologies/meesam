@@ -1324,13 +1324,18 @@
       "title": "Calendar feed",
       "sub": "A read-only feed of the next dates of your trademarks for your own calendar (Outlook, Google Calendar, Apple Calendar). Each date is the registry's own date, so it reads the same wherever you are. The feed updates by itself.",
       "linkOnce": "Your feed link. Copy it now: for your security it is shown only once.",
-      "how": "In your calendar program choose “subscribe” or “add calendar from URL” and paste the link. Anyone who has the link can see these dates, so do not share it. If it leaks, make a new link and the old one stops working.",
+      "how": "Press the button for your calendar, or copy the link and choose “subscribe” or “add calendar from URL” in your calendar program. Anyone who has the link can see these dates, so do not share it. If it leaks, make a new link and the old one stops working.",
       "open": "Open in my calendar program",
       "on": "Your calendar feed is on since {date}.",
       "lastRead": "Last read by a calendar on {date}.",
       "create": "Create my feed link",
       "replace": "Make a new link",
-      "off": "Switch the feed off"
+      "off": "Switch the feed off",
+      "google": "Add to Google Calendar",
+      "apple": "Add to Apple Calendar or another program",
+      "outlookCom": "Add to Outlook.com",
+      "office365": "Add to Outlook (Microsoft 365)",
+      "samsung": "Samsung Calendar shows the calendars of your Google account: add the feed to Google Calendar, then switch it on in Samsung Calendar. The feed holds the registry's dates of your active trademarks; Meesam's reminders reach you by e-mail."
     },
     "notify": {
       "title": "Notifications",
@@ -1965,7 +1970,10 @@
     "name": "Meesam deadlines",
     "note": "The day ends at 23:59 in the registry's time zone ({timezone}).",
     "check": "Meesam worked this date out from the registry's rules and the dates on the record. Check it against the registry.",
-    "add": "Add to calendar"
+    "add": "Add to calendar",
+    "addAll": "Add all {n} dates to my calendar",
+    "feedHint": "To keep the dates of all your trademarks up to date by themselves, use the",
+    "feedLink": "calendar feed"
   },
   "import": {
     "title": "Bulk import",

@@ -2572,3 +2572,17 @@ On the page: DE and JA buttons beside EN, FR and ES; a "Source:" line under the 
 its page. Terms of use as found on 12 Dec: JPO asks for the source to be cited (and for a note where content is edited:
 the line says "arranged by item number by Meesam"); nothing on re-use was found on DPMA's pages read. Not loaded: the
 Japanese class headings (a two-column bilingual layout, to be read with care) and the 2018 headings of both offices.
+
+### 13 Dec 2026: calendar, from scenario 5 step 6
+
+Founder, after subscribing the feed in Outlook (step passed): "Many people using Google calendar, or Samsung calendar,
+Apple calendar, let's offer other options"; "why I have to select the dates one by one and some don't have an option to
+add? why not add all at once to avoid missing dates".
+- Account Settings, Calendar feed: when the link is shown, one button per calendar (Google Calendar, Apple Calendar or
+  another program, Outlook.com, Outlook of Microsoft 365), and a line for Samsung Calendar (it shows the calendars of
+  the Google account). The buttons hand the feed link to the calendar chosen; nothing else.
+- A trademark's "Next dates": "Add all N dates to my calendar" gives one file with every open date of the mark,
+  reminders included (`/api/calendar/record/[id]`); every dated line, reminders too, now has its own "Add to calendar";
+  a line points to the feed for dates that keep themselves up to date.
+Unchanged, open for a ruling: the feed itself carries the registry's dates only (open statutory deadlines of active
+marks), not Meesam's reminder dates.

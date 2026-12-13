@@ -2614,3 +2614,6 @@ marks), not Meesam's reminder dates.
 - Same day: the side menu's trademarks carry their class ("Class 29"), and marks of one name stand together, the
   lowest class first (Founder, after three "Oro Selekt" lines appeared: "add the class next to each so I know which is
   which, and when you list them put the lower class number on top"; `listNavMarks`, `groupSameNames`).
+- Same day, scenario 6 step 3: an issue whose number was stored with Arabic words ("نشرة العلامات التجارية العدد 350")
+  scrambled the line "Published by AE, issue …, 15 Sept 2026" on an alert. The issue number is now set apart from the
+  text around it (Unicode isolates) on the alert and on the trademark's notices. The stored number itself is unchanged.

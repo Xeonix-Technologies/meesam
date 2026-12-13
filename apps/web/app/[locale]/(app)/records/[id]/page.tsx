@@ -752,7 +752,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                 {pubPages.map((pp) => (
                   <tr key={pp.mark_id}><td><span className="ms-tag ms-tag--solid num">PUB</span> {t("docTypes.PUB")}</td>
                     <td><a href={`/api/publications/page?mark=${pp.mark_id}&locale=${locale}`} target="_blank" rel="noopener noreferrer" className="ms-link">{t("record.pubPages.open")}</a></td>
-                    <td className="ms-cap"><span className="num">{r.registry_code}</span>{pp.issue_no ? <> · {t("news.issue", { no: pp.issue_no })}</> : null}{pp.page ? <> · {t("news.page", { n: pp.page })}</> : null}</td>
+                    <td className="ms-cap"><span className="num">{r.registry_code}</span>{pp.issue_no ? <> · {t("news.issue", { no: `\u2068${pp.issue_no}\u2069` })}</> : null}{pp.page ? <> · {t("news.page", { n: pp.page })}</> : null}</td>
                     <td>{pp.published_on ? fmt(pp.published_on) : "—"}</td></tr>
                 ))}
               </Table>
@@ -954,7 +954,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                   <td>{fmt(x.publication_date)}</td>
                   <td><b>{t(`news.parts.${x.part}`)}</b></td>
                   <td>{["change", "new_owner", "new_address", "licensee", "agent", "registration_no", "registered", "changed_on", "recorded_on", "classes", "applicant", "oppose_until"].map(line)}</td>
-                  <td className="ms-cap"><span className="num">{x.registry_code}</span>{x.issue_no ? <> · {t("news.issue", { no: x.issue_no })}</> : null}{x.page ? <> · {t("news.page", { n: x.page })}</> : null}</td>
+                  <td className="ms-cap"><span className="num">{x.registry_code}</span>{x.issue_no ? <> · {t("news.issue", { no: `\u2068${x.issue_no}\u2069` })}</> : null}{x.page ? <> · {t("news.page", { n: x.page })}</> : null}</td>
                 </tr>
               );
             })}

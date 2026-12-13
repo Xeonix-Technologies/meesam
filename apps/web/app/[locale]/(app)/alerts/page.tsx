@@ -86,7 +86,7 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                     <div className="ms-cap">{t("alerts.classes", { classes: a.record_classes.join(", ") || "—" })}</div>
                   </section>
                   <section>
-                    <div className="ms-cap">{t("alerts.published", { registry: a.registry_code, issue: a.issue_no, date: formatDate(a.published_on, locale) })}</div>
+                    <div className="ms-cap">{t("alerts.published", { registry: a.registry_code, issue: `\u2068${a.issue_no}\u2069`, date: formatDate(a.published_on, locale) })}</div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {a.pub_image ? <img className="al-pic" src={`/api/alerts/picture?alert=${a.id}`} alt={t("alerts.picturePublished")} loading="lazy" /> : null}
                     <MarkName size="sm" runs={[a.pub_text?.ar, a.pub_text?.en]} />

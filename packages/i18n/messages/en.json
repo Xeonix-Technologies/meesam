@@ -1331,11 +1331,15 @@
       "create": "Create my feed link",
       "replace": "Make a new link",
       "off": "Switch the feed off",
-      "google": "Add to Google Calendar",
-      "apple": "Add to Apple Calendar or another program",
-      "outlookCom": "Add to Outlook.com",
-      "office365": "Add to Outlook (Microsoft 365)",
-      "samsung": "Samsung Calendar shows the calendars of your Google account: add the feed to Google Calendar, then switch it on in Samsung Calendar. The feed holds the registry's dates of your active trademarks; Meesam's reminders reach you by e-mail."
+      "google": "Google Calendar",
+      "apple": "Apple Calendar (iPhone, iPad, Mac)",
+      "outlookCom": "Outlook.com",
+      "office365": "Outlook (Microsoft 365)",
+      "samsung": "Samsung Calendar shows the calendars of your Google account: add the feed to Google Calendar, then switch it on in Samsung Calendar. The feed holds the registry's dates of your active trademarks; Meesam's reminders reach you by e-mail.",
+      "choose": "My calendar",
+      "addFeed": "Add the feed",
+      "other": "Another calendar program",
+      "remove": "To remove the dates later: remove the calendar “Meesam deadlines” in your calendar program, or switch the feed off here. A date that is closed in Meesam leaves your calendar by itself."
     },
     "notify": {
       "title": "Notifications",
@@ -1973,7 +1977,8 @@
     "add": "Add to calendar",
     "addAll": "Add all {n} dates to my calendar",
     "feedHint": "To keep the dates of all your trademarks up to date by themselves, use the",
-    "feedLink": "calendar feed"
+    "feedLink": "calendar feed",
+    "fileNote": "The file is a copy: it does not change later, and you remove its dates in your calendar yourself (put it in a calendar of its own to remove them together)."
   },
   "import": {
     "title": "Bulk import",

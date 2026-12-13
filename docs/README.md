@@ -2586,3 +2586,7 @@ add? why not add all at once to avoid missing dates".
   a line points to the feed for dates that keep themselves up to date.
 Unchanged, open for a ruling: the feed itself carries the registry's dates only (open statutory deadlines of active
 marks), not Meesam's reminder dates.
+- Same day, from his test: the calendar buttons of the feed are one drop list with one button ("My calendar": Google,
+  Apple, Outlook.com, Outlook of Microsoft 365, another program), Apple apart from the other programs
+  (`components/CalendarPicker.tsx`); a line says how the dates are removed (remove the subscribed calendar or switch the
+  feed off); under "Add all dates" a line says the file is a copy the holder removes in the calendar himself.

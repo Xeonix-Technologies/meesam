@@ -471,7 +471,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                   {openTimers.some((x) => x.due_date && !x.awaiting_user_entry) ? (
                     <p className="ms-row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                       <a href={`/api/calendar/record/${id}?locale=${locale}`} className="ms-btn ms-btn--sm">{t("calendar.addAll", { n: openTimers.filter((x) => x.due_date && !x.awaiting_user_entry).length })}</a>
-                      <span className="ms-cap">{t("calendar.feedHint")} <Link href={`/${locale}/settings#calendar`} className="ms-link">{t("calendar.feedLink")}</Link></span>
+                      <span className="ms-cap">{t("calendar.fileNote")} {t("calendar.feedHint")} <Link href={`/${locale}/settings#calendar`} className="ms-link">{t("calendar.feedLink")}</Link>.</span>
                     </p>
                   ) : null}
                   {openTimers.map((x) => (

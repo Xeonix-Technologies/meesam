@@ -38,9 +38,9 @@ SELECT set_config('meesam.account_id', '', true);
 SELECT set_config('meesam.user_id', '', true);
 DO $$ BEGIN
   ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('wrong'::bytea))) = 0, 'a wrong secret gives nothing';
-  ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('secret-one'::bytea)) WHERE timer_id IS NOT NULL) = 1, 'only the open statutory date of the user''s own trademark';
+  ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('secret-one'::bytea)) WHERE timer_id IS NOT NULL) = 2, 'only the open dates of the user''s own trademark (its reminder too, since 0211)';
   ASSERT (SELECT timer_type = 'expiry' AND due_date = DATE '2030-05-01' AND timezone = 'Asia/Dubai' AND locale = 'ar' AND mark_text ->> 'en' = 'mine'
-            FROM core.fn_calendar_events(sha256('secret-one'::bytea)) WHERE timer_id IS NOT NULL), 'with the registry''s time zone and the reader''s language';
+            FROM core.fn_calendar_events(sha256('secret-one'::bytea)) WHERE timer_type = 'expiry'), 'with the registry''s time zone and the reader''s language';
 END $$;
 -- replacing the link ends the old one; switching off ends the feed
 SELECT set_config('meesam.account_id', '00000000-0000-0000-0000-0000000036a0', true);
@@ -48,7 +48,7 @@ SELECT set_config('meesam.user_id', '00000000-0000-0000-0000-0000000036c0', true
 SELECT core.fn_calendar_feed_set(sha256('secret-two'::bytea));
 DO $$ BEGIN
   ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('secret-one'::bytea))) = 0, 'the old link stops working';
-  ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('secret-two'::bytea)) WHERE timer_id IS NOT NULL) = 1, 'the new link works';
+  ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('secret-two'::bytea)) WHERE timer_id IS NOT NULL) = 2, 'the new link works';
   PERFORM core.fn_calendar_feed_off();
   ASSERT (SELECT count(*) FROM core.fn_calendar_events(sha256('secret-two'::bytea))) = 0, 'switched off';
 END $$;

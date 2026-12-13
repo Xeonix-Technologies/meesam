@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
+import { calendarMine } from "@/lib/calendar";
 import { dashboard } from "@/lib/records";
 import { unreadByRecord } from "@/lib/messages";
 import { cookies } from "next/headers";
@@ -43,6 +44,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
         : null;
   const isAgency = session.accountKind === "agency_office";
   const data = await dashboard(session);
+  const calMine = session.verificationStatus === "verified" ? await calendarMine(session) : null;
   const unread = await unreadByRecord(session).catch(() => []);
   // an owner pass opened before logging in or registering is still waiting in this browser
   const heldCode = isAgency ? null : (await cookies()).get("ms_pass_hold")?.value ?? null;
@@ -131,6 +133,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
 
       <div className="ms-grid2 dash-grid">
         <Panel title={t("dashboard.nextDates")} sub={t("dashboard.nextDatesSub")} actions={<><Link href={`/${locale}/settings#calendar`} className="ms-link">{t("dashboard.calendarFeed")}</Link> <Link href={`/${locale}/records`} className="ms-link">{t("dashboard.openPortfolio")}</Link></>}>
+          {calMine?.stale ? <div className="ms-note ms-note--warn" role="alert"><div className="ms-note__t">{t("calendar.stale")} <Link href={`/${locale}/settings#calendar`} className="ms-link">{t("calendar.openSettings")}</Link></div></div> : null}
           {data.nextDates.length === 0 ? <p className="ms-sub">{t("dashboard.none")}</p> : (
             <Table head={[t("portfolio.cols.mark"), t("dashboard.cols.registryStage"), t("dashboard.cols.due"), isAgency ? t("portfolio.cols.client") : t("dashboard.cols.with")]}>
               {data.nextDates.map((n) => {

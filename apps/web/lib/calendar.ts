@@ -54,6 +54,51 @@ export async function recordEvents(s: Session, recordId: string): Promise<CalEve
      ORDER BY t.due_date`)));
 }
 
+/** The calendars a login can choose on Account Settings (migration 0211; Founder, 13 Dec 2026). */
+export const CALENDAR_KINDS = ["google", "apple", "outlook_com", "office365", "other"] as const;
+export type CalendarKind = (typeof CALENDAR_KINDS)[number];
+export const isCalendarKind = (v: unknown): v is CalendarKind => typeof v === "string" && (CALENDAR_KINDS as readonly string[]).includes(v);
+export interface CalendarMine { kind: CalendarKind | null; created_at: string | null; last_read_at: string | null; stale: boolean }
+/** A feed is taken as not being read when the calendar has not asked for it for this many days (after it was made, or after its last reading). */
+const FEED_FIRST_READ_DAYS = 2;
+const FEED_QUIET_DAYS = 7;
+/** The login's own calendar: which one it chose, whether its feed is on and when a calendar last read it. Meesam knows nothing else about the calendar. */
+export async function calendarMine(s: Session): Promise<CalendarMine> {
+  const r = rows<{ kind: string | null; created_at: string | Date | null; last_read_at: string | Date | null }>(
+    await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT kind, created_at, last_read_at FROM core.fn_calendar_mine()`)))[0];
+  const iso = (v: string | Date | null | undefined) => (v ? new Date(v).toISOString() : null);
+  const created = iso(r?.created_at), read = iso(r?.last_read_at);
+  const age = (v: string) => (Date.now() - new Date(v).getTime()) / 86400000;
+  const stale = !!created && (read ? age(read) > FEED_QUIET_DAYS : age(created) > FEED_FIRST_READ_DAYS);
+  return { kind: isCalendarKind(r?.kind) ? r!.kind as CalendarKind : null, created_at: created, last_read_at: read, stale };
+}
+export const setCalendarKind = (s: Session, kind: CalendarKind) => withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_calendar_kind_set(${kind})`));
+
+/** Where the feed link is handed to the chosen calendar. Google and Outlook on the web take it on a page of their own; the others open the calendar program of the device. */
+export function feedAddUrl(kind: CalendarKind | null, url: string): string {
+  const webcal = url.replace(/^https?:/, "webcal:");
+  if (kind === "google") return `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
+  if (kind === "outlook_com") return `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Meesam`;
+  if (kind === "office365") return `https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Meesam`;
+  return webcal;
+}
+/** One date as the chosen calendar's own new-event page, already filled in; null where the calendar has no such page (then it is a file). */
+export function eventAddUrl(kind: CalendarKind | null | undefined, e: CalEvent, locale: Locale, base: string): string | null {
+  if (kind !== "google" && kind !== "outlook_com" && kind !== "office365") return null;
+  const t = translator(locale);
+  const start = ymd(e.due_date);
+  const next = ymd(new Date(Date.UTC(Number(start.slice(0, 4)), Number(start.slice(4, 6)) - 1, Number(start.slice(6, 8)) + 1)));
+  const dash = (v: string) => `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}`;
+  const title = `${timerLabel(t, e.timer_type)} — ${pickText(e.mark_text, locale) || e.number || "—"} (${e.registry_code}${e.number ? ` ${e.number}` : ""})`;
+  const body = `${t("calendar.note", { timezone: e.timezone })}\n${t("calendar.check")}\n${base}/${locale}/records/${e.record_id}`;
+  if (kind === "google") {
+    const q = new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${start}/${next}`, details: body });
+    return `https://calendar.google.com/calendar/render?${q.toString()}`;
+  }
+  const q = new URLSearchParams({ path: "/calendar/action/compose", rru: "addevent", subject: title, startdt: dash(start), enddt: dash(next), allday: "true", body });
+  return `https://${kind === "office365" ? "outlook.office.com" : "outlook.live.com"}/calendar/0/deeplink/compose?${q.toString()}`;
+}
+
 const ymd = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10)).replace(/-/g, "");
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const esc = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");

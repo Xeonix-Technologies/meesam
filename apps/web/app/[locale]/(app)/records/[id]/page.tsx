@@ -5,6 +5,7 @@ import { withAccount } from "@meesam/db";
 import { formatDate, formatDateTime, formatTime, isLocale, pickText, translator } from "@meesam/i18n";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { calendarMine } from "@/lib/calendar";
 import { holdingAgencies, listMessages, markThreadRead, unreadOnRecord } from "@/lib/messages";
 import { OtherAccount } from "@/components/OtherAccount";
 import { LocalTime } from "@/components/LocalTime";
@@ -140,6 +141,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const href = (x: string) => `/${locale}/records/${id}?tab=${x}`;
   const dateOrDash = (v: string | null | undefined) => (v ? formatDate(v, locale) : "—");
   const fmt = (v: string) => formatDate(v, locale);
+  const calMine = await calendarMine(session);
+  const webCal = calMine.kind === "google" || calMine.kind === "outlook_com" || calMine.kind === "office365";
 
   // stage bar state
   const current = (STAGES as readonly string[]).indexOf(r.stage) + 1; // 1..9
@@ -468,11 +471,19 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               {saved?.startsWith("timer") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`record.ack.saved.${saved}`)}</div></div> : null}
               {openTimers.length === 0 ? <p className="ms-sub">{t("dashboard.none")}</p> : (
                 <div>
+                  {/* the calendar, one arrangement (migration 0211; Founder, 13 Dec 2026): the feed is the way in, the file a copy */}
                   {openTimers.some((x) => x.due_date && !x.awaiting_user_entry) ? (
-                    <p className="ms-row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-                      <a href={`/api/calendar/record/${id}?locale=${locale}`} className="ms-btn ms-btn--sm">{t("calendar.addAll", { n: openTimers.filter((x) => x.due_date && !x.awaiting_user_entry).length })}</a>
-                      <span className="ms-cap">{t("calendar.fileNote")} {t("calendar.feedHint")} <Link href={`/${locale}/settings#calendar`} className="ms-link">{t("calendar.feedLink")}</Link>.</span>
-                    </p>
+                    <div className={`ms-note ${calMine.created_at && !calMine.stale ? "ms-note--ok" : "ms-note--warn"}`}>
+                      <div className="ms-note__t">
+                        {calMine.created_at
+                          ? calMine.stale ? t("calendar.stale") : calMine.last_read_at ? t("calendar.inFeed", { date: fmt(calMine.last_read_at) }) : t("calendar.inFeedNew")
+                          : t("calendar.feedOff")}
+                      </div>
+                      <p className="ms-row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                        {!calMine.created_at || calMine.stale ? <Link href={`/${locale}/settings#calendar`} className="ms-btn ms-btn--sm">{t(calMine.created_at ? "calendar.openSettings" : "calendar.putAll")}</Link> : null}
+                        <a href={`/api/calendar/record/${id}?locale=${locale}`} className="ms-link ms-cap">{t("calendar.asFile")}</a>
+                      </p>
+                    </div>
                   ) : null}
                   {openTimers.map((x) => (
                     <div key={x.id} className="ag-line">
@@ -487,7 +498,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                           ) : null}
                         </>
                       ) : <><Due t={t} what={timerLabel(t, x.timer_type)} date={x.due_date} dateLabel={fmt(x.due_date!)} />
-                          <a href={`/api/calendar/timer/${x.id}?locale=${locale}`} className="ms-link ms-cap">{t("calendar.add")}</a>
+                          <a href={`/api/calendar/timer/${x.id}?locale=${locale}`} {...(webCal ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="ms-link ms-cap">{t("calendar.add")}</a>
                           {x.family === "statutory" && x.timer_type !== "renewal_window" ? (() => {
                             const k = acks.get(x.id);
                             return (

@@ -1240,14 +1240,15 @@
       "totp": "Authenticator app set up. From now on Meesam asks for its code when you sign in.",
       "totpRemoved": "Authenticator app removed.",
       "twofactor": "Two-step sign-in updated.",
-      "calendarOn": "Calendar feed link created.",
+      "calendarOn": "Your feed link is ready. One step left: add it to your calendar.",
       "calendarOff": "Calendar feed switched off. The link no longer works.",
       "notifications": "Notification choices saved.",
       "backupSet": "Saved. Meesam sent a confirmation link to the backup address; it is used once you press the link.",
       "backupRemoved": "The backup address was removed.",
       "backupSame": "That address is already your confirmed backup.",
       "worksAgain": "Thank you. Meesam will write to your main address again.",
-      "appearance": "Saved. The background is changed."
+      "appearance": "Saved. The background is changed.",
+      "calendarKind": "Your calendar is saved."
     },
     "errors": {
       "required": "This field is required.",
@@ -1321,25 +1322,28 @@
       }
     },
     "calendar": {
-      "title": "Calendar feed",
-      "sub": "A read-only feed of the next dates of your trademarks for your own calendar (Outlook, Google Calendar, Apple Calendar). Each date is the registry's own date, so it reads the same wherever you are. The feed updates by itself.",
-      "linkOnce": "Your feed link. Copy it now: for your security it is shown only once.",
-      "how": "Press the button for your calendar, or copy the link and choose “subscribe” or “add calendar from URL” in your calendar program. Anyone who has the link can see these dates, so do not share it. If it leaks, make a new link and the old one stops working.",
-      "open": "Open in my calendar program",
+      "title": "Calendar",
+      "sub": "Choose your calendar once and Meesam keeps the dates of your active trademarks in it: the registry's dates and Meesam's reminders. Each date is the registry's own date, so it reads the same wherever you are. E-mail stays the reminder Meesam guarantees; your calendar refreshes at its own pace.",
+      "linkOnce": "Or copy the feed link. For your security it is shown only once.",
+      "how": "In another program choose “subscribe” or “add calendar from URL” and paste the link. Anyone who has the link can see these dates, so do not share it. If it leaks, make a new link and the old one stops working.",
       "on": "Your calendar feed is on since {date}.",
       "lastRead": "Last read by a calendar on {date}.",
-      "create": "Create my feed link",
+      "create": "Put my dates in my calendar",
       "replace": "Make a new link",
       "off": "Switch the feed off",
-      "google": "Google Calendar",
-      "apple": "Apple Calendar (iPhone, iPad, Mac)",
-      "outlookCom": "Outlook.com",
-      "office365": "Outlook (Microsoft 365)",
-      "samsung": "Samsung Calendar shows the calendars of your Google account: add the feed to Google Calendar, then switch it on in Samsung Calendar. The feed holds the registry's dates of your active trademarks; Meesam's reminders reach you by e-mail.",
+      "samsung": "Samsung Calendar shows the calendars of your Google account: switch the Meesam calendar on there after adding it to Google Calendar.",
       "choose": "My calendar",
-      "addFeed": "Add the feed",
-      "other": "Another calendar program",
-      "remove": "To remove the dates later: remove the calendar “Meesam deadlines” in your calendar program, or switch the feed off here. A date that is closed in Meesam leaves your calendar by itself."
+      "remove": "To remove the dates later: remove the calendar “Meesam deadlines” in your calendar program, or switch the feed off here. A date that is closed in Meesam leaves your calendar by itself.",
+      "lastStep": "One step left: hand the feed to your calendar.",
+      "addTo": "Add to {calendar}",
+      "notRead": "No calendar has read it yet.",
+      "kinds": {
+        "google": "Google Calendar",
+        "apple": "Apple Calendar (iPhone, iPad, Mac)",
+        "outlook_com": "Outlook.com",
+        "office365": "Outlook (Microsoft 365)",
+        "other": "Another calendar program"
+      }
     },
     "notify": {
       "title": "Notifications",
@@ -1975,10 +1979,13 @@
     "note": "The day ends at 23:59 in the registry's time zone ({timezone}).",
     "check": "Meesam worked this date out from the registry's rules and the dates on the record. Check it against the registry.",
     "add": "Add to calendar",
-    "addAll": "Add all {n} dates to my calendar",
-    "feedHint": "To keep the dates of all your trademarks up to date by themselves, use the",
-    "feedLink": "calendar feed",
-    "fileNote": "The file is a copy: it does not change later, and you remove its dates in your calendar yourself (put it in a calendar of its own to remove them together)."
+    "inFeed": "These dates are in your calendar through the feed, reminders included. Your calendar last read it on {date}.",
+    "inFeedNew": "Your calendar feed is on; your calendar has not read it yet. The dates appear after its first reading.",
+    "feedOff": "These dates are not in your calendar yet. Switch the calendar feed on once and every date of every active trademark, reminders included, stays in your calendar by itself.",
+    "putAll": "Put my dates in my calendar",
+    "openSettings": "Open the calendar settings",
+    "asFile": "Download these dates as a file",
+    "stale": "Your calendar has not read the Meesam feed for several days, so its dates may be missing or out of date. Add the feed to your calendar again from Account Settings. Meesam's reminders still reach you by e-mail."
   },
   "import": {
     "title": "Bulk import",

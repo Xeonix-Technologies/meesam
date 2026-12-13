@@ -1,5 +1,5 @@
 import { isLocale } from "@meesam/i18n";
-import { feedOff, resetFeed } from "@/lib/calendar";
+import { feedOff, isCalendarKind, resetFeed, setCalendarKind } from "@/lib/calendar";
 import { go, requireVerified } from "@/lib/guard";
 
 export const runtime = "nodejs";
@@ -14,6 +14,10 @@ export async function POST(req: Request) {
   const back = `/${locale}/settings`;
   const action = String(form.get("action") ?? "");
   try {
+    // the calendar this login uses, kept with every press of this form (migration 0211)
+    const kind = form.get("kind");
+    if (isCalendarKind(kind) && action !== "off") await setCalendarKind(auth.session, kind);
+    if (action === "kind") return go(req, back, { saved: "calendarKind" }, "calendar");
     if (action === "off") { await feedOff(auth.session); return go(req, back, { saved: "calendarOff" }, "calendar"); }
     if (action === "on") {
       const token = await resetFeed(auth.session);

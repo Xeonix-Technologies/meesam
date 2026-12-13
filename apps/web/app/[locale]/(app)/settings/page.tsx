@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { feedStatus } from "@/lib/calendar";
+import { CALENDAR_KINDS, calendarMine, feedAddUrl } from "@/lib/calendar";
 import { getNotifyPrefs } from "@/lib/notifyPrefs";
 import { appUrl } from "@/lib/mail";
 import { notFound, redirect } from "next/navigation";
@@ -15,7 +15,6 @@ import { Field } from "@/components/Field";
 import { COUNTRIES } from "@/components/countries";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { FileDrop } from "@/components/FileDrop";
-import { CalendarPicker } from "@/components/CalendarPicker";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +32,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   const bk = await myBackup(session);
   const look = await myAppearance(session);
   // calendar feed: the link is shown only right after it is made (the secret is not kept, only its hash)
-  const cal = session.verificationStatus === "verified" ? await feedStatus(session) : null;
+  const cal = session.verificationStatus === "verified" ? await calendarMine(session) : null;
   const calToken = (await cookies()).get("ms_cal")?.value ?? null;
   const prefs = cal ? await getNotifyPrefs(session) : null;
   const calUrl = calToken ? `${appUrl()}/api/calendar/feed/${calToken}.ics` : null;
@@ -213,23 +212,33 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         <h2>{t("settings.calendar.title")}</h2>
         <p className="muted small">{t("settings.calendar.sub")}</p>
         {cal.created_at && calUrl ? (
-          <>
-            <p>{t("settings.calendar.linkOnce")}</p>
+          <div className="ms-note ms-note--ok" role="status">
+            <div className="ms-note__t">{t("settings.calendar.lastStep")}</div>
+            <p><a className="button" href={feedAddUrl(cal.kind, calUrl)} {...(cal.kind === "google" || cal.kind === "outlook_com" || cal.kind === "office365" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{t("settings.calendar.addTo", { calendar: t(`settings.calendar.kinds.${cal.kind ?? "other"}`) })}</a></p>
+            <p className="muted small">{t("settings.calendar.linkOnce")}</p>
             <div className="pass-code"><b className="num" dir="ltr" style={{ wordBreak: "break-all" }}>{calUrl}</b></div>
-            <p className="muted small">{t("settings.calendar.how")}</p>
-            {/* one press per calendar (Founder, 13 Dec 2026: Google, Samsung, Apple and Outlook users) */}
-            <CalendarPicker url={calUrl} labels={{ choose: t("settings.calendar.choose"), add: t("settings.calendar.addFeed"), google: t("settings.calendar.google"), apple: t("settings.calendar.apple"), outlookCom: t("settings.calendar.outlookCom"), office365: t("settings.calendar.office365"), other: t("settings.calendar.other") }} />
-            <p className="muted small">{t("settings.calendar.remove")}</p>
-            <p className="muted small">{t("settings.calendar.samsung")}</p>
+            <p className="muted small">{t("settings.calendar.how")}{cal.kind === "google" ? ` ${t("settings.calendar.samsung")}` : ""}</p>
+          </div>
+        ) : cal.created_at ? (
+          <>
+            <p>{t("settings.calendar.on", { date: formatDate(cal.created_at, locale) })} {cal.last_read_at ? t("settings.calendar.lastRead", { date: formatDate(cal.last_read_at, locale) }) : t("settings.calendar.notRead")}</p>
+            {cal.stale ? <div className="ms-note ms-note--warn" role="alert"><div className="ms-note__t">{t("calendar.stale")}</div></div> : null}
           </>
-        ) : cal.created_at ? <p>{t("settings.calendar.on", { date: formatDate(cal.created_at, locale) })}{cal.last_read_at ? ` ${t("settings.calendar.lastRead", { date: formatDate(cal.last_read_at, locale) })}` : ""}</p> : null}
+        ) : null}
         <form method="post" action="/api/account/calendar" className="form">
           <input type="hidden" name="locale" value={locale} />
+          <div className="grid-2">
+            <Field label={t("settings.calendar.choose")} name="kind" required={false}>
+              <select id="kind" name="kind" defaultValue={cal.kind ?? "google"}>{CALENDAR_KINDS.map((k) => <option key={k} value={k}>{t(`settings.calendar.kinds.${k}`)}</option>)}</select>
+            </Field>
+          </div>
           <div className="actions">
-            {cal.created_at ? <button className="button-secondary" type="submit" name="action" value="off">{t("settings.calendar.off")}</button> : <span />}
+            {cal.created_at ? <button className="link-button" type="submit" name="action" value="off">{t("settings.calendar.off")}</button> : <span />}
+            {cal.created_at ? <button className="button-secondary" type="submit" name="action" value="kind">{t("common.save")}</button> : null}
             <button className={cal.created_at ? "button-secondary" : "button"} type="submit" name="action" value="on">{t(cal.created_at ? "settings.calendar.replace" : "settings.calendar.create")}</button>
           </div>
         </form>
+        <p className="muted small">{t("settings.calendar.remove")}</p>
       </section>
       ) : null}
 

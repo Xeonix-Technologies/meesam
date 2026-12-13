@@ -2590,3 +2590,11 @@ marks), not Meesam's reminder dates.
   Apple, Outlook.com, Outlook of Microsoft 365, another program), Apple apart from the other programs
   (`components/CalendarPicker.tsx`); a line says how the dates are removed (remove the subscribed calendar or switch the
   feed off); under "Add all dates" a line says the file is a copy the holder removes in the calendar himself.
+- Same day, his rulings ("I think we should rearrange the calendar feature, it's critical for the reminders"; "Yes I
+  do. And the feed carry the reminder dates as well"; "Keep both"): migration 0211. Account Settings "Calendar": the
+  login chooses its calendar once, one main button puts the dates in it (makes the link, then "Add to <calendar>").
+  The feed now carries Meesam's reminder dates too. A mark's "Next dates" says whether its dates are in the calendar
+  through the feed and when the calendar last read it; "Add to calendar" on one date opens Google's or Outlook's own
+  new-event page, filled in, for a login that chose one of them, else a file; the file of all dates stays as a small
+  link. Dashboard, "Next dates" and Account Settings warn when no calendar has read the feed for 7 days (2 days after
+  the link was made). Not tried from Meesam yet: the add pages of Google and Outlook.

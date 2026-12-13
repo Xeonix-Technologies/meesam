@@ -2617,3 +2617,8 @@ marks), not Meesam's reminder dates.
 - Same day, scenario 6 step 3: an issue whose number was stored with Arabic words ("نشرة العلامات التجارية العدد 350")
   scrambled the line "Published by AE, issue …, 15 Sept 2026" on an alert. The issue number is now set apart from the
   text around it (Unicode isolates) on the alert and on the trademark's notices. The stored number itself is unchanged.
+- Same day (migration 0213), scenario 6 step 4: the published goods of older issues still carried Meesam's reading
+  fault "امآ" for "الأ" ("إدارة امآعمال التجارية"), so their items found no official wording while the same items as
+  filed did. The stored goods are corrected, the earlier text kept. Still open from the same test: the registry's
+  wording of the other class headings (class 29 seen) waits for a person's approval, and the German and Japanese
+  offices' 2018 headings are not loaded, so those languages show heading parts as "registry's own wording".

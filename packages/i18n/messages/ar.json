@@ -36,7 +36,8 @@
     "users": "المستخدمون",
     "instructions": "التعليمات",
     "backToApp": "العودة إلى ميسم",
-    "alerts": "تنبيهات المراقبة"
+    "alerts": "تنبيهات المراقبة",
+    "classes": "الفئة {list}"
   },
   "common": {
     "continue": "متابعة",

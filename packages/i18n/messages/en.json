@@ -36,7 +36,8 @@
     "users": "Users",
     "instructions": "Instructions",
     "backToApp": "Back to Meesam",
-    "alerts": "Watch alerts"
+    "alerts": "Watch alerts",
+    "classes": "Class {list}"
   },
   "common": {
     "continue": "Continue",

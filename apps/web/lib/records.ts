@@ -252,19 +252,38 @@ export async function listPortfolio(s: Session): Promise<RecordState[]> {
  * ordered by stage and newest first, which needs no look at each mark's dates (measured 27 Nov 2026: 0.2 s per
  * thousand marks through the state view, on every page).
  */
-export interface NavMark { record_id: string; mark_text: I18nText | null; registration_no: string | null; application_no: string | null; registry_code: string }
+export interface NavMark { record_id: string; mark_text: I18nText | null; registration_no: string | null; application_no: string | null; registry_code: string; /** the mark's class numbers, lowest first */ classes: number[] | null }
 export async function listNavMarks(s: Session, limit: number): Promise<{ marks: NavMark[]; total: number }> {
   return withAccount(db(), ctx(s), async (tx) => {
     const total = Number(rows(await tx.execute(sql`SELECT count(*)::int AS n FROM core.record`))[0]?.n ?? 0);
     const marks = rows(await tx.execute(total <= 200
-      ? sql`SELECT v.record_id, v.mark_text, v.registration_no, v.application_no, v.registry_code
+      ? sql`SELECT v.record_id, v.mark_text, v.registration_no, v.application_no, v.registry_code,
+                     (SELECT array_agg(c.number ORDER BY c.number) FROM core.record_class rc JOIN registry.nice_class c ON c.id = rc.nice_class_id WHERE rc.record_id = v.record_id) AS classes
               FROM core.v_record_state v JOIN core.record r ON r.id = v.record_id
              ORDER BY v.stage, v.next_due_date NULLS LAST, r.created_at DESC LIMIT ${limit}`
-      : sql`SELECT r.id AS record_id, r.mark_text, r.registration_no, r.application_no, g.code AS registry_code
+      : sql`SELECT r.id AS record_id, r.mark_text, r.registration_no, r.application_no, g.code AS registry_code,
+                     (SELECT array_agg(c.number ORDER BY c.number) FROM core.record_class rc JOIN registry.nice_class c ON c.id = rc.nice_class_id WHERE rc.record_id = r.id) AS classes
               FROM core.record r JOIN registry.registry g ON g.id = r.registry_id
              ORDER BY r.stage, r.created_at DESC LIMIT ${limit}`)) as unknown as NavMark[];
-    return { marks, total };
+    return { marks: groupSameNames(marks), total };
   });
+}
+/**
+ * Marks of one name stand together in the side menu, the lowest class first (Founder, 13 Dec 2026: "add the class next
+ * to each so I know which is which, and ... put the lower class number on top"). The order of the names is unchanged:
+ * a name keeps the place of its first mark. Names are compared without case, spaces or punctuation ("Oro - Selekt" is
+ * "Oro Selekt").
+ */
+function groupSameNames(marks: NavMark[]): NavMark[] {
+  const key = (m: NavMark) => `${m.registry_code}|${[m.mark_text?.en, m.mark_text?.ar].map((v) => (v ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")).join("|")}`;
+  const groups = new Map<string, NavMark[]>();
+  for (const m of marks) {
+    const k = key(m).endsWith("||") ? `id:${m.record_id}` : key(m);
+    const g = groups.get(k);
+    if (g) g.push(m); else groups.set(k, [m]);
+  }
+  const low = (m: NavMark) => (Array.isArray(m.classes) && m.classes.length ? Number(m.classes[0]) : 99);
+  return [...groups.values()].flatMap((g) => (g.length > 1 ? [...g].sort((x, y) => low(x) - low(y)) : g));
 }
 
 export interface RecordDetail extends RecordState {

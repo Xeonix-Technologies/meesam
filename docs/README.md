@@ -2611,3 +2611,6 @@ marks), not Meesam's reminder dates.
   now skipped and the page opens on "Review and load" with every row listed (`lib/sameMark.ts`).
 - Same day: "Select all" above the tick boxes of "Other applications of your marks" and of an agency's own marks in
   the bulletins (`components/TickAll.tsx`; Founder: "add 'select all' on top of the tick box's").
+- Same day: the side menu's trademarks carry their class ("Class 29"), and marks of one name stand together, the
+  lowest class first (Founder, after three "Oro Selekt" lines appeared: "add the class next to each so I know which is
+  which, and when you list them put the lower class number on top"; `listNavMarks`, `groupSameNames`).

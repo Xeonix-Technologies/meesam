@@ -2601,3 +2601,8 @@ marks), not Meesam's reminder dates.
 - Same day, scenario 5 step 8: he could not find the registry's notice on a trademark (it sat on the Watch tab).
   Founder: "Yes show it on the mark's Overview". The panel "From the registry's bulletin" now sits on the Overview,
   and only there.
+- Same day (migration 0212): Founder, on the registry's table page of issue 332: "Instead of the list page add the
+  publication page that has oro selekt in it, and keep it with the documents page since we already has it". A
+  trademark's Documents tab now lists, under "From the registry's bulletin", the page the registry printed the mark on
+  (`watch.fn_record_publication_pages`); it opens the cut page Meesam already keeps and nothing is copied into the
+  vault. Unchanged and asked of him: whether the table page of a registration notice should still open from Publications.

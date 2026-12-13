@@ -27,3 +27,10 @@ export const accountMarkPage = async (s: Session, markId: string) => rows<{ key:
 /** The same for a notice about one of the account's trademarks (migration 0208). */
 export const accountNoticePage = async (s: Session, noticeId: string) => rows<{ key: string | null }>(await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
   SELECT watch.fn_account_notice_page(${noticeId}::uuid) AS key`)))[0]?.key ?? null;
+
+/** The page(s) a registry printed this trademark on, for its Documents tab (migration 0212; Founder, 13 Dec 2026). Each opens the cut page Meesam already keeps. */
+export async function recordPublicationPages(s: Session, recordId: string): Promise<Array<{ mark_id: string; issue_no: string | null; published_on: string | null; page: string | null }>> {
+  const r = await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
+    SELECT mark_id, issue_no, published_on::text AS published_on, page FROM watch.fn_record_publication_pages(${recordId}::uuid)`));
+  return r as unknown as Array<{ mark_id: string; issue_no: string | null; published_on: string | null; page: string | null }>;
+}

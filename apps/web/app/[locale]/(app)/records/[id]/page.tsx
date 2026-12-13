@@ -5,6 +5,7 @@ import { withAccount } from "@meesam/db";
 import { formatDate, formatDateTime, formatTime, isLocale, pickText, translator } from "@meesam/i18n";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { recordPublicationPages } from "@/lib/publications";
 import { calendarMine } from "@/lib/calendar";
 import { holdingAgencies, listMessages, markThreadRead, unreadOnRecord } from "@/lib/messages";
 import { OtherAccount } from "@/components/OtherAccount";
@@ -74,6 +75,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   // the registry's notices about this trademark sit on the Overview (Founder, 13 Dec 2026: "Yes show it on the mark's Overview"), one place only
   const news = tab === "overview" ? await recordNews(session, id) : [];
   // the other numbers the registry printed for this same mark and applicant, not in the account yet (migration 0165)
+  const pubPages = tab === "documents" && !inactive ? await recordPublicationPages(session, id).catch(() => []) : [];
   const sameMarks = tab === "mark" || tab === "overview" ? await countSameMarks(session, id) : 0;
   // a "?" the registry printed inside an Arabic word: Meesam's reading, for the holder to approve (Founder, 7 Dec 2026)
   const printFixes = tab === "mark" || tab === "overview" ? (await listPrintFixes(session, id)).filter((f) => f.answer === null) : [];
@@ -742,6 +744,21 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               ))}
             </Table>
           )}
+          {/* the page the registry printed the mark on, kept by Meesam and shown here, not copied into the record (migration 0212; Founder, 13 Dec 2026) */}
+          {pubPages.length ? (
+            <>
+              <h3 className="ms-cap" style={{ marginBlockStart: 16 }}>{t("record.pubPages.title")}</h3>
+              <Table head={[t("intake.documents.type"), t("record.file"), t("news.source"), t("news.when")]}>
+                {pubPages.map((pp) => (
+                  <tr key={pp.mark_id}><td><span className="ms-tag ms-tag--solid num">PUB</span> {t("docTypes.PUB")}</td>
+                    <td><a href={`/api/publications/page?mark=${pp.mark_id}&locale=${locale}`} target="_blank" rel="noopener noreferrer" className="ms-link">{t("record.pubPages.open")}</a></td>
+                    <td className="ms-cap"><span className="num">{r.registry_code}</span>{pp.issue_no ? <> · {t("news.issue", { no: pp.issue_no })}</> : null}{pp.page ? <> · {t("news.page", { n: pp.page })}</> : null}</td>
+                    <td>{pp.published_on ? fmt(pp.published_on) : "—"}</td></tr>
+                ))}
+              </Table>
+              <p className="ms-cap">{t("record.pubPages.note")}</p>
+            </>
+          ) : null}
           {r.can_edit ? (
             <form method="post" action={`/api/records/${id}/documents`} encType="multipart/form-data" className="form upload-form">
               <input type="hidden" name="locale" value={locale} />

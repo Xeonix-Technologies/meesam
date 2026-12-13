@@ -1194,6 +1194,11 @@
       "set": "Deadline set: {name}, {date}",
       "moved": "Deadline moved: {name}, now {date}",
       "updated": "Deadline updated: {name}, {date}"
+    },
+    "pubPages": {
+      "title": "From the registry's bulletin",
+      "open": "The page your mark was published on",
+      "note": "Kept by Meesam as the registry printed it. It is shown here with your documents and does not change your record."
     }
   },
   "settings": {

@@ -2557,3 +2557,18 @@ Terms of use as found: the JPO site's terms require the source to be cited when 
 re-use was found on the DPMA pages read (the classification page and the imprint); WIPO asks that its copyright be
 acknowledged where the Nice Classification is used on a site. Loading waits for the Founder's word after these facts.
 Turkish: no downloadable numbered list found; WIPO's Madrid Goods and Services Manager (an online tool) is the only lead.
+
+### 13 Dec 2026: German and Japanese wordings loaded, each under its office (migration 0210)
+
+Founder: "load" (13 Dec), on the ruling of 12 Dec (option B). Loaded from the files he downloaded from the offices'
+own sites (never committed as files): the German Patent and Trade Mark Office's lists by class, 13th edition, version
+2026 (10,124 basic numbers, 10,337 wordings, 45 class headings) and the Japan Patent Office's "Alphabetical List in
+Japanese Translation with Similar Group Codes", 13th edition, version 2026 (10,123 basic numbers). Checks made while
+reading: the Japanese file prints every item twice (alphabetical and by class); the two readings were made separately
+and agree on all 11,265 index-and-number pairs. German and Japanese cover the same numbers but one (020051, absent
+from the Japanese file). Where a number has several wordings they are joined by " / ". The Japanese file's wordings
+in ［］ marked "*" are kept as printed; their meaning in JPO practice is not explained here.
+On the page: DE and JA buttons beside EN, FR and ES; a "Source:" line under the table names WIPO or the office, with
+its page. Terms of use as found on 12 Dec: JPO asks for the source to be cited (and for a note where content is edited:
+the line says "arranged by item number by Meesam"); nothing on re-use was found on DPMA's pages read. Not loaded: the
+Japanese class headings (a two-column bilingual layout, to be read with care) and the 2018 headings of both offices.

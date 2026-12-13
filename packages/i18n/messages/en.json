@@ -3847,7 +3847,9 @@
     "lang": {
       "en": "English",
       "fr": "French",
-      "es": "Spanish"
+      "es": "Spanish",
+      "de": "German",
+      "ja": "Japanese"
     },
     "number": "The item's number in the official list",
     "note": "{found} of {all} items are shown in the official {language} wording: an item of the list with its number, or a part of the class heading of the edition named. The registry accepted the others in its own wording; Meesam does not translate them.",
@@ -3860,7 +3862,8 @@
     "colNo": "Source",
     "ownWording": "registry's own wording",
     "headingPartShort": "part of the class heading",
-    "fromHeading": "class heading, {edition}"
+    "fromHeading": "class heading, {edition}",
+    "sourceLine": "Source: {source}"
   },
   "confirmBackup": {
     "ok": {

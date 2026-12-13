@@ -90,3 +90,14 @@ export async function classHeadings(s: Session, numbers: number[], lang: string)
   }
   return out;
 }
+
+/** The line naming the source of the wording shown for a language: WIPO for its own three, else the office whose list it is (migration 0210). */
+export async function goodsSource(s: Session, lang: string): Promise<string | null> {
+  if (!/^[a-z]{2}$/.test(lang)) return null;
+  try {
+    return rows<{ s: string | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT registry.fn_nice_source(${lang}::text) AS s`)))[0]?.s ?? null;
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: "goods.source", message: (e as Error).message }));
+    return null;
+  }
+}

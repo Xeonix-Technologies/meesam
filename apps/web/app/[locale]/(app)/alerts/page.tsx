@@ -6,6 +6,7 @@ import { ALERT_VIEWS, DISMISS_REASONS, GOODS_LANGS, listAlerts, pendingIssues, t
 import { Empty, MarkName, PageHead } from "@/components/ms";
 import { OtherAccount } from "@/components/OtherAccount";
 import { GoodsOfficial } from "@/components/GoodsOfficial";
+import { goodsSource } from "@/lib/printFix";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function Alerts({ params, searchParams }: { params: Promise
   const recordId = record && /^[0-9a-f-]{36}$/.test(record) ? record : undefined;
   const gl = (GOODS_LANGS as readonly string[]).includes(glRaw ?? "") ? glRaw : undefined;
   const [alerts, pending] = await Promise.all([listAlerts(session, view, recordId, cls === "same", locale, gl), pendingIssues(session)]);
+  const glSource = gl ? await goodsSource(session, gl) : null;
   // the same list with the goods in another language of the official list (migration 0190); everything else stays
   const goodsHref = (l: string | undefined, id: string) => `/${locale}/alerts?view=${view}${cls === "same" ? "&cls=same" : ""}${recordId ? `&record=${recordId}` : ""}${l ? `&gl=${l}` : ""}#a-${id}`;
   const canAct = session.role !== "viewer";
@@ -98,7 +100,7 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                           <Link href={goodsHref(undefined, a.id)} scroll={false} className={gl ? "gl-btn" : "gl-btn gl-btn--on"} aria-current={gl ? undefined : "true"}>{t("goodsOfficial.asPublished")}</Link>
                           {GOODS_LANGS.map((l) => <Link key={l} href={goodsHref(l, a.id)} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
                         </div>
-                        {gl && a.goods_official ? <GoodsOfficial items={a.goods_official} lang={gl} t={t} /> : <>
+                        {gl && a.goods_official ? <GoodsOfficial source={glSource} items={a.goods_official} lang={gl} t={t} /> : <>
                         <p className="ms-cap" dir="auto">{a.goods}</p>
                         {a.t?.goods ? <p className="ms-cap tr-line" dir="auto">{a.t.goods}</p> : null}
                         </>}

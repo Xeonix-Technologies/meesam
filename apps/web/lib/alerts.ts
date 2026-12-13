@@ -33,7 +33,7 @@ export type AlertView = (typeof ALERT_VIEWS)[number];
 /** One item of published goods and services: p as published, t the official list's wording in the language asked for (null: in no list), no its basic number. */
 export type GoodsItem = { p: string; t: string | null; no: string | null };
 /** The languages WIPO's list of goods and services is held in (registry.nice_term), beside the registry's own. */
-export const GOODS_LANGS = ["en", "fr", "es"] as const;
+export const GOODS_LANGS = ["en", "fr", "es", "de", "ja"] as const;
 export const DISMISS_REASONS = ["not_similar", "different_goods", "same_owner", "coexistence", "other"] as const;
 
 export async function listAlerts(s: Session, view: AlertView, recordId?: string, sameClassOnly = false, lang = "en", goodsLang?: string): Promise<AlertRow[]> {

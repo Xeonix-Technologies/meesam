@@ -6,7 +6,7 @@
  */
 export type GoodsOfficialItem = { p: string; t: string | null; no: string | null; /** a part of a class heading, not an item of the list (migration 0202) */ h?: boolean; /** found once the word "خدمات" before it was set aside (migration 0203) */ s?: boolean; /** a part of a class heading in the registry's approved rendering: the edition whose official heading it is shown from (migration 0209) */ e?: string | null };
 
-export function GoodsOfficial({ items, lang, t, heading, classNumber, own }: { items: GoodsOfficialItem[]; lang: string; t: (key: string, vars?: Record<string, string | number>) => string; /** the class heading as issued in this language, shown beside the items */ heading?: string | null; classNumber?: number; /** the record's own goods (as filed), not goods a registry published */ own?: boolean }) {
+export function GoodsOfficial({ items, lang, t, heading, classNumber, own, source }: { /** the line naming whose wording this is: WIPO, or the office of the language (migration 0210) */ source?: string | null; items: GoodsOfficialItem[]; lang: string; t: (key: string, vars?: Record<string, string | number>) => string; /** the class heading as issued in this language, shown beside the items */ heading?: string | null; classNumber?: number; /** the record's own goods (as filed), not goods a registry published */ own?: boolean }) {
   const found = items.filter((x) => x.t).length;
   const dash = <span className="ms-cap">—</span>;
   return (
@@ -24,6 +24,7 @@ export function GoodsOfficial({ items, lang, t, heading, classNumber, own }: { i
         </tbody>
       </table>
       {heading ? <p className="gl-head" lang={lang} dir="ltr"><span className="ms-cap">{t("goodsOfficial.classHeading", { class: classNumber ?? "", language: t(`goodsOfficial.lang.${lang}`) })}</span> {heading}</p> : null}
+      {source ? <p className="ms-cap gl-note"><bdi dir="ltr">{t("goodsOfficial.sourceLine", { source })}</bdi></p> : null}
       <p className="ms-cap gl-note">{t(found === 0 ? "goodsOfficial.noteNone" : found === items.length ? "goodsOfficial.noteAll" : "goodsOfficial.note", { found, all: items.length, language: t(`goodsOfficial.lang.${lang}`) })}</p>
     </div>
   );

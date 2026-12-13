@@ -19,7 +19,7 @@ import { getRecord } from "@/lib/records";
 import { GOODS_LANGS, otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
-import { listPrintFixes, recordMarkEmail, classHeadings, ownGoodsOfficial, recordPublishedGoods } from "@/lib/printFix";
+import { listPrintFixes, recordMarkEmail, classHeadings, goodsSource, ownGoodsOfficial, recordPublishedGoods } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
 import { bestMarkImage } from "@/lib/markImage";
 import { DOC_TYPES } from "@/lib/upload";
@@ -82,6 +82,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   // the record's own goods in the official list's wording of the language chosen (Founder, 11 Dec 2026: the buttons were looked for beside the goods read from the certificate)
   const ownGoods: Awaited<ReturnType<typeof ownGoodsOfficial>> = tab === "mark" && gl ? await ownGoodsOfficial(session, r.classes.map((c) => ({ id: c.id, number: c.number, goods: c.terms?.map((x) => x.ar ?? x.en ?? "").filter(Boolean).join("; ") ?? "" })), gl) : {};
   const headings = tab === "mark" && gl ? await classHeadings(session, r.classes.map((c) => c.number), gl) : {};
+  const glSource = tab === "mark" && gl ? await goodsSource(session, gl) : null;
   if (tab === "messages" && messages.some((m) => !m.mine)) await markThreadRead(session, id);
   // the agencies on the thread: those holding the record under an appointment, and an office the owner instructed itself
   const parties = await holdingAgencies(session, id);
@@ -567,7 +568,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
             <Link href={`/${locale}/records/${id}?tab=mark#published-goods`} scroll={false} className={gl ? "gl-btn" : "gl-btn gl-btn--on"} aria-current={gl ? undefined : "true"}>{t("goodsOfficial.asPublished")}</Link>
             {GOODS_LANGS.map((l) => <Link key={l} href={`/${locale}/records/${id}?tab=mark&gl=${l}#published-goods`} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
           </div>
-          {gl && pubGoods.items ? <GoodsOfficial items={pubGoods.items} lang={gl} t={t} /> : <p className="ms-cap" dir="auto">{pubGoods.goods}</p>}
+          {gl && pubGoods.items ? <GoodsOfficial source={glSource} items={pubGoods.items} lang={gl} t={t} /> : <p className="ms-cap" dir="auto">{pubGoods.goods}</p>}
         </details>
       ) : null}
       {printedEmail ? <p className="ms-cap no-print">{t("markEmail.record")}: <bdi dir="ltr">{printedEmail}</bdi></p> : null}
@@ -633,7 +634,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                   {GOODS_LANGS.map((l) => <Link key={l} href={`/${locale}/records/${id}?tab=mark&gl=${l}#own-goods`} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
                 </div>
               ) : null}
-              {gl ? r.classes.map((c) => ownGoods[c.id]?.length ? <div key={c.id}><div className="ms-cap"><b>{t("record.classNumber")} <span className="num">{c.number}</span></b></div><GoodsOfficial items={ownGoods[c.id]!} lang={gl} t={t} heading={(headings as Record<number, string>)[c.number] ?? null} classNumber={c.number} own /></div> : null) : null}
+              {gl ? r.classes.map((c) => ownGoods[c.id]?.length ? <div key={c.id}><div className="ms-cap"><b>{t("record.classNumber")} <span className="num">{c.number}</span></b></div><GoodsOfficial source={glSource} items={ownGoods[c.id]!} lang={gl} t={t} heading={(headings as Record<number, string>)[c.number] ?? null} classNumber={c.number} own /></div> : null) : null}
               {r.can_edit ? (
                 <form method="post" action={`/api/records/${id}/classes`} className="form">
                   <input type="hidden" name="locale" value={locale} />

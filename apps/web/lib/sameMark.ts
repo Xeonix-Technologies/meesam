@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { withAccount } from "@meesam/db";
 import { db } from "./db";
 import type { Session } from "./session";
-import { MAX_IMPORT_ROWS, stageFile } from "./importer";
+import { MAX_IMPORT_ROWS, autoMap, fieldsFor, stageFile, validateBatch } from "./importer";
 
 /**
  * The other applications of the same mark (Founder rulings 7 Dec 2026; migration 0165): the numbers a registry printed
@@ -46,7 +46,11 @@ export async function stageSameMarks(s: Session, ids: string[]): Promise<{ id: s
   const head = [...(agency ? ["Client"] : []), "Registry", "Mark (English)", "Mark (Arabic)", "Classes", "Goods and services", "Stage", "Application number", "Filing date", "Publication date"];
   const lines = chosen.map((m) => [...(agency ? [m.applicant ?? ""] : []), m.registry_code, m.mark_text_en ?? "", m.mark_text_ar ?? "", (m.classes ?? []).join(", "), (m.goods ?? "").replace(/\s+/g, " "), "published",
     m.application_no, m.filing_date ?? "", m.publication_date].map(q).join(","));
-  return stageFile(s, `same-mark-${new Date().toISOString().slice(0, 10)}.csv`, `${head.join(",")}\r\n${lines.join("\r\n")}\r\n`);
+  const staged = await stageFile(s, `same-mark-${new Date().toISOString().slice(0, 10)}.csv`, `${head.join(",")}\r\n${lines.join("\r\n")}\r\n`);
+  // Meesam wrote this file itself, so it knows its columns: the matching step is not asked of the user and the rows are
+  // checked at once (Founder, 13 Dec 2026, on the pages rule "no step that asks what Meesam can work out itself")
+  if ("id" in staged) await validateBatch(s, staged.id, autoMap(head, fieldsFor(s))).catch(() => false);
+  return staged;
 }
 
 /** "Not mine": the number leaves this account's list for good. */

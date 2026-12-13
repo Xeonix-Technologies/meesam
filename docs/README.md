@@ -2606,3 +2606,6 @@ marks), not Meesam's reminder dates.
   trademark's Documents tab now lists, under "From the registry's bulletin", the page the registry printed the mark on
   (`watch.fn_record_publication_pages`); it opens the cut page Meesam already keeps and nothing is copied into the
   vault. Unchanged and asked of him: whether the table page of a registration notice should still open from Publications.
+- Same day, scenario 5 step 11: adding the other applications of the same mark stopped at "Match your columns", which
+  shows one example row, so he took it that only class 32 was added. The file is Meesam's own: the matching step is
+  now skipped and the page opens on "Review and load" with every row listed (`lib/sameMark.ts`).

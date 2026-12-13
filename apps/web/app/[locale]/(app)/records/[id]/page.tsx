@@ -71,7 +71,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const unread = tab === "messages" ? 0 : await unreadOnRecord(session, id);
   const watch = tab === "watch" ? await recordWatch(session, id) : null;
   const others = tab === "watch" ? await otherMatches(session, id) : [];
-  const news = tab === "watch" ? await recordNews(session, id) : [];
+  // the registry's notices about this trademark sit on the Overview (Founder, 13 Dec 2026: "Yes show it on the mark's Overview"), one place only
+  const news = tab === "overview" ? await recordNews(session, id) : [];
   // the other numbers the registry printed for this same mark and applicant, not in the account yet (migration 0165)
   const sameMarks = tab === "mark" || tab === "overview" ? await countSameMarks(session, id) : 0;
   // a "?" the registry printed inside an Arabic word: Meesam's reading, for the holder to approve (Founder, 7 Dec 2026)
@@ -925,7 +926,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       ) : null}
 
       {/* what the registry's bulletin said about this trademark (Founder ruling 29 Nov 2026; migration 0116): beside the record, with its source */}
-      {tab === "watch" && news.length ? (
+      {tab === "overview" && news.length ? (
         <Panel title={t("news.title")} sub={t("news.sub")}>
           <Table head={[t("news.when"), t("news.what"), t("news.details"), t("news.source")]}>
             {news.map((x) => {

@@ -2598,3 +2598,6 @@ marks), not Meesam's reminder dates.
   new-event page, filled in, for a login that chose one of them, else a file; the file of all dates stays as a small
   link. Dashboard, "Next dates" and Account Settings warn when no calendar has read the feed for 7 days (2 days after
   the link was made). Not tried from Meesam yet: the add pages of Google and Outlook.
+- Same day, scenario 5 step 8: he could not find the registry's notice on a trademark (it sat on the Watch tab).
+  Founder: "Yes show it on the mark's Overview". The panel "From the registry's bulletin" now sits on the Overview,
+  and only there.

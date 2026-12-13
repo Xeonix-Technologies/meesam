@@ -234,7 +234,7 @@ export async function sendNewsMail(m: NewsMail): Promise<void> {
   const n = Number(m.news);
   const items = Array.isArray(m.items) ? m.items : [];
   const first = items[0];
-  const link = first && n === 1 ? `${appUrl()}/${locale}/records/${first.record_id}?tab=watch` : `${appUrl()}/${locale}/records`;
+  const link = first && n === 1 ? `${appUrl()}/${locale}/records/${first.record_id}?tab=overview` : `${appUrl()}/${locale}/records`;
   const lines = items.map((x) => `• ${t("mail.news.item", { mark: x.mark ?? x.number ?? "—", number: x.number ?? "—", registry: x.registry, what: t(`news.parts.${x.part}`), date: formatDate(x.date instanceof Date ? x.date : new Date(String(x.date)), locale) })}`);
   if (n > items.length && items.length) lines.push(t("mail.news.more", { n: n - items.length }));
   const body = `${t("mail.news.body", { name: m.name, count: n === 1 ? t("mail.news.one") : t("mail.news.many", { n }), list: lines.join("\n"), link })}\n\n${t("footer.trademarks")}`;

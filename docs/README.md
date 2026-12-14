@@ -2637,3 +2637,9 @@ marks), not Meesam's reminder dates.
   RULES 3): the name itself stays in Latin letters, the ordinary words that say what kind of business it is (group,
   establishment, trading, consultancy, the legal form) are translated. The marks of alerts already raised are
   translated again; the stored line shows until then.
+- Same day, plan review. Founder's rulings: production update 1 after all 13 scenarios (22 Dec); the automatic dark
+  look is kept; "The UAE never issues a separate registration number" (confirmed); "Download my portfolio" after the
+  pilot has opened, documents included, any holder of the account with the mark owner's approval of each download; a
+  note where the published goods differ from the record's; a way to change a login's main e-mail ("Add it"); a "?"
+  after an alef may be a lam-alef ("Yes it might be"). Recorded in CLAUDE.md and the plan sheet; the last three are
+  still to build.

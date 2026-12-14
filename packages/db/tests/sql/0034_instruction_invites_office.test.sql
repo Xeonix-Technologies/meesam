@@ -44,10 +44,10 @@ DECLARE bad boolean := false;
 BEGIN
   ASSERT (SELECT outcome = 'invited' AND instruction_id IS NULL AND invite_id IS NOT NULL FROM t34), 'an unknown address gets an invitation';
   -- since 0216 a second sending updates the waiting invitation instead of being refused
-  ASSERT (SELECT outcome = 'updated' AND invite_id = (SELECT invite_id FROM t34) FROM core.fn_instruction_by_email('00000000-0000-0000-0000-0000000034e1', 'new@x34.test', 'With the power of attorney now')),
+  ASSERT (SELECT outcome = 'updated' AND invite_id = (SELECT invite_id FROM t34) FROM core.fn_instruction_by_email('00000000-0000-0000-0000-0000000034e1', 'new@x34.test')),
          'one waiting invitation per trademark and address: sending again updates it';
-  ASSERT (SELECT message = 'With the power of attorney now' AND poa_doc_id = '00000000-0000-0000-0000-0000000034d2' FROM core.instruction_invite WHERE id = (SELECT invite_id FROM t34)),
-         'the new message is taken and the attachment it held is kept';
+  ASSERT (SELECT message = 'Please file in Egypt' AND poa_doc_id = '00000000-0000-0000-0000-0000000034d2' FROM core.instruction_invite WHERE id = (SELECT invite_id FROM t34)),
+         'what is left empty keeps what the invitation held';
   ASSERT (SELECT count(*) FROM core.instruction_invite WHERE status = 'pending') = 1, 'the sender reads its waiting invitation';
   bad := false;
   BEGIN INSERT INTO core.instruction_invite (from_account_id, record_id, email) VALUES ('00000000-0000-0000-0000-0000000034b0', '00000000-0000-0000-0000-0000000034e1', 'x@x34.test'); EXCEPTION WHEN insufficient_privilege THEN bad := true; END;

@@ -240,3 +240,30 @@ export async function sendNewsMail(m: NewsMail): Promise<void> {
   const body = `${t("mail.news.body", { name: m.name, count: n === 1 ? t("mail.news.one") : t("mail.news.many", { n }), list: lines.join("\n"), link })}\n\n${t("footer.trademarks")}`;
   await sendMail(m.email, t("mail.news.subject", { count: n === 1 ? t("mail.news.one") : t("mail.news.many", { n }) }), body, mailHtml(locale, body, link, t("mail.news.button")));
 }
+
+/**
+ * An office invited to receive an instruction has not joined Meesam (migration 0217; Founder ruling 14 Dec 2026):
+ * it is reminded once, with the day the invitation ends.
+ */
+export interface InviteReminder { invite_id: string; email: string; locale: string; sender: Record<string, string> | null; mark_text: Record<string, string> | null; number: string | null; registry_code: string; note: string | null; ends_at: string | Date }
+const inviteMark = (text: Record<string, string> | null, registry: string, number: string | null, locale: Locale): string =>
+  `${pickText(text ?? {}, locale) || "—"} (${registry}${number ? ` ${number}` : ""})`;
+export async function sendOfficeInviteReminderMail(m: InviteReminder): Promise<void> {
+  const locale: Locale = m.locale === "ar" ? "ar" : "en";
+  const t = translator(locale);
+  const from = pickText(m.sender ?? {}, locale) || "—";
+  const link = `${appUrl()}/${locale}/create-account/agency?email=${encodeURIComponent(m.email)}`;
+  const date = formatDate(m.ends_at instanceof Date ? m.ends_at : new Date(String(m.ends_at)), locale);
+  const body = t("mail.officeInviteReminder.body", { from, mark: inviteMark(m.mark_text, m.registry_code, m.number, locale), note: m.note || "—", date, link });
+  await sendMail(m.email, t("mail.officeInviteReminder.subject", { from }), body, mailHtml(locale, body, link, t("mail.officeInvite.button")));
+}
+
+/** The invitation's time ran out and the office had not joined: the people of the sender's account are told. */
+export interface InviteEnded { invite_id: string; email: string; name: string; locale: string; account_id: string; office: string; mark_text: Record<string, string> | null; number: string | null; registry_code: string }
+export async function sendOfficeInviteEndedMail(m: InviteEnded): Promise<void> {
+  const locale: Locale = m.locale === "ar" ? "ar" : "en";
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/instructions?for=${m.account_id}`;
+  const body = t("mail.officeInviteEnded.body", { name: m.name, office: m.office, mark: inviteMark(m.mark_text, m.registry_code, m.number, locale), link });
+  await sendMail(m.email, t("mail.officeInviteEnded.subject", { office: m.office }), body, mailHtml(locale, body, link, t("mail.officeInviteEnded.button")));
+}

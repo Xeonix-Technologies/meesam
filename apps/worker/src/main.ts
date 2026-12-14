@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { createDb, migrate, withRole, type Db, type Job } from "@meesam/db";
-import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail, listInactiveBounces, sendBackupTakesOverMail, setMailRouter } from "./mail.js";
+import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail, listInactiveBounces, sendBackupTakesOverMail, setMailRouter, sendOfficeInviteReminderMail, sendOfficeInviteEndedMail, type InviteReminder, type InviteEnded } from "./mail.js";
 import { runWatchFetch } from "./watch/fetch.js";
 import { runBackup } from "./backup.js";
 import { runReadTest } from "./watch/read.js";
@@ -90,6 +90,21 @@ const handlers: Record<string, Handler> = {
   "accounts.unconfirmed": async (db) => {
     const r = (await db.execute(sql`SELECT core.fn_sweep_unconfirmed_accounts() AS n`)) as unknown as Array<{ n: number }>;
     if (Number(r[0]?.n) > 0) log("info", "accounts.unconfirmed", { removed: Number(r[0]!.n) });
+  },
+  // An office invited to receive an instruction and not on Meesam (migration 0217; Founder ruling 14 Dec 2026): reminded
+  // once on the working day the rule gives, and the invitation ended when its time runs out, the sender's account told.
+  "instructions.invites": async (db) => {
+    if (!mailConfigured()) return;
+    const due = (await db.execute(sql`SELECT * FROM core.fn_instruction_invite_reminders_take()`)) as unknown as InviteReminder[];
+    const ended = (await db.execute(sql`SELECT * FROM core.fn_instruction_invites_end_take()`)) as unknown as InviteEnded[];
+    let bad = 0;
+    for (const m of due) {
+      try { await sendOfficeInviteReminderMail(m); } catch (err) { bad += 1; log("error", "instructions.invites.reminder", { invite: m.invite_id, message: cause(err) }); }
+    }
+    for (const m of ended) {
+      try { await sendOfficeInviteEndedMail(m); } catch (err) { bad += 1; log("error", "instructions.invites.ended", { invite: m.invite_id, message: cause(err) }); }
+    }
+    if (due.length || ended.length) log("info", "instructions.invites", { reminded: due.length, ended: new Set(ended.map((e) => e.invite_id)).size, failed: bad });
   },
   // Nightly housekeeping: partitions ahead, stale running jobs back to the queue.
   "platform.housekeeping": async (db) => {
@@ -209,6 +224,7 @@ const schedule: Array<{ kind: string; everyMs: number; last: number }> = [
   { kind: "watch.news_mail", everyMs: 10 * 60 * 1000, last: 0 },
   { kind: "mail.bounces", everyMs: 10 * 60 * 1000, last: 0 },
   { kind: "accounts.unconfirmed", everyMs: 60 * 60 * 1000, last: 0 },
+  { kind: "instructions.invites", everyMs: 60 * 60 * 1000, last: 0 },
 ];
 async function queueDue(conn: Db): Promise<void> {
   const now = Date.now();

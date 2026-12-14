@@ -853,7 +853,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           ))}
           {instrInvites.map((v) => (
             <div key={v.id} className="ag-line">
-              <span><b dir="ltr">{v.email}</b> <span className="ms-cap">{t("instructions.invitedWaiting")} · {formatDate(v.created_at, locale)}</span></span>
+              <span><b dir="ltr">{v.email}</b> <span className="ms-cap">{t("instructions.invitedWaiting")} · {formatDate(v.created_at, locale)}{v.ends_at ? ` · ${t("instructions.inviteEnds", { date: formatDate(v.ends_at, locale) })}` : ""}</span></span>
               <form method="post" action="/api/instructions" className="inline">
                 <input type="hidden" name="locale" value={locale} /><input type="hidden" name="from" value="record" /><input type="hidden" name="record_id" value={id} /><input type="hidden" name="invite_id" value={v.id} />
                 <button type="submit" name="action" value="withdraw_invite" className="ms-btn ms-btn--sm ms-btn--quiet">{t("instructions.withdraw")}</button>

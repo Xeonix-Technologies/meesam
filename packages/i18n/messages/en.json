@@ -512,6 +512,15 @@
       "owner": "An owner account",
       "body": "Hello {name},\n\n{kind} has confirmed its e-mail address and waits for you under Account verification. It cannot work in Meesam until it is approved.\n\nOpen System Admin: {link}\n\nMeesam",
       "button": "Open System Admin"
+    },
+    "officeInviteReminder": {
+      "subject": "Reminder: {from} is waiting to instruct your office",
+      "body": "Hello,\n\nThis is a reminder. {from} would like to instruct your office on the trademark {mark} through Meesam, the trademark management platform.\nMessage: {note}\n\nThe instruction and its documents are handed over inside Meesam only. Create your agency account with this e-mail address; once Meesam has verified the account, the instruction will be waiting for you to accept or decline:\n{link}\n\nThe invitation ends on {date} if no account has been created. Meesam will not write to you about it again.\n\nMeesam"
+    },
+    "officeInviteEnded": {
+      "subject": "Your invitation to {office} has ended",
+      "body": "Hello {name},\n\nThe office at {office} did not join Meesam in time, so your invitation to instruct it on the trademark {mark} has ended. The office received the invitation and one reminder. Nothing was handed to it: your message and documents stay in your account.\n\nYou can invite it again, or instruct another office:\n{link}\n\nMeesam",
+      "button": "Open Instructions"
     }
   },
   "portfolio": {
@@ -1972,7 +1981,7 @@
       "instrEnded": "Instruction ended.",
       "instrNamed": "The owner now sees this office by name.",
       "instrUnnamed": "The owner no longer sees this office by name.",
-      "instrInvited": "Invitation sent by e-mail. The instruction reaches the office once its agency account on Meesam is verified.",
+      "instrInvited": "Invitation sent by e-mail. The instruction reaches the office once its agency account on Meesam is verified. Meesam reminds the office once and, if it does not join, ends the invitation on the date shown and tells you.",
       "instrInviteWithdrawn": "Invitation withdrawn.",
       "instrInviteUpdated": "The waiting invitation now carries what you attached. No second e-mail was sent to the office."
     },
@@ -2003,7 +2012,10 @@
     "namedTitle": "Local office",
     "namedLine": "{agency} instructed {office} ({country}) to work on this trademark.",
     "invitedWaiting": "Invited, not on Meesam yet",
-    "invitesTitle": "Invited offices not on Meesam yet"
+    "invitesTitle": "Invited offices not on Meesam yet",
+    "inviteEnds": "ends on {date} if the office has not joined",
+    "inviteReminded": "reminded on {date}",
+    "inviteEnded": "Invitation ended: the office did not join Meesam"
   },
   "calendar": {
     "name": "Meesam deadlines",

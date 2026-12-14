@@ -14,8 +14,10 @@ import { withRole, type Db, type Job } from "@meesam/db";
  *    script other than Latin and the reader's language is written in Latin letters is it also given in Latin
  *    letters, so that it can be read. A name is never re-written into Arabic or another non-Latin script.
  * Ruled 22 Nov 2026: names are not given in Arabic letters for Arabic readers.
+ * Third version (Founder, 14 Dec 2026, on "Majmouat Al Hathbour (L.L.C)": "مجموعة should be Group"): the ordinary
+ * words of a company's name that say what kind of business it is are translated; the name itself still is not.
  */
-export const RULES = 2;
+export const RULES = 3;
 /** languages written in a script other than Latin: a name is never re-written into these */
 const NON_LATIN_TARGETS = new Set(["ar", "fa", "ur", "he", "ru", "uk", "bg", "el", "zh", "ja", "ko", "hi", "th", "ka", "hy"]);
 const NAME_FIELDS = new Set(["applicant_name", "applicant_address", "agent_name", "agent_city"]);
@@ -66,7 +68,7 @@ export async function runTranslate(conn: Db, job: Job, log: Log): Promise<void> 
       system: "You translate entries of official trademark gazettes. You return one JSON object and nothing else. You never add, drop or soften information.",
       messages: [{ role: "user", content: `Translate the values of this JSON object into ${name}. Keep the same keys.
 - Goods and services, and descriptions: translate fully and faithfully, item by item, keeping the order and the punctuation between items. Where an item has an established wording in the Nice Classification in ${name}, use that wording. Never summarise and never leave an item out. A text that ends with " …" was cut: end the translation with " …" too.
-- A person's or company's name: give it in Latin letters as it is usually written (its own established form when it clearly has one, otherwise letter by letter), and translate the words for the legal form (company, limited, and the like). Do not translate the name itself.
+- A person's or company's name: give the name itself in Latin letters as it is usually written (its own established form when it clearly has one, otherwise letter by letter) and do not translate it. Translate the ordinary words around it that say what kind of business or body it is: the legal form (company, limited, L.L.C and the like) and words such as group, establishment, trading, consultancy, factory, office, in the word order usual in ${name} (for example "مجموعة الحثبور (ذ.م.م)" is "Al Hathbour Group (L.L.C)", not "Majmouat Al Hathbour").
 - An address or a city: give it in Latin letters; keep numbers and codes exactly.
 - A value that is already in ${name} is returned unchanged.
 Add one more key, "source_language": the two-letter code of the language the text is mostly written in.

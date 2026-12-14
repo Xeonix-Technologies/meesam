@@ -261,7 +261,7 @@ export const getVerifyMark = async (issueId: string, markId: string, lang: strin
          m.applicant_name, m.applicant_country, m.extraction ->> 'applicant_address' AS applicant_address, m.agent_name, m.extraction ->> 'agent_city' AS agent_city,
          CASE WHEN jsonb_typeof(m.extraction -> 'confidence') = 'number' THEN (m.extraction ->> 'confidence')::float8 END AS confidence,
          -- a translation made under the earlier rules (names written as they sound) is not shown; it is made again
-         CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t,
+         CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' IN ('2', '3') THEN m.extraction -> 't' -> ${lang} END AS t,
          EXISTS (SELECT 1 FROM platform.job j WHERE j.kind = 'watch.translate' AND j.status IN ('queued', 'running') AND j.payload ->> 'mark_id' = m.id::text AND j.payload ->> 'lang' = ${lang}) AS t_pending,
          m.extraction ->> 'read_by' AS read_by, m.extraction ->> 'file' AS file, m.extraction ->> 'international_no' AS international_no, m.extraction ->> 'figure_codes' AS figure_codes, m.extraction ->> 'notes' AS read_notes,
          m.extraction ? 'page_key' AS has_page, (m.extraction ->> 'page_from')::int AS page_from, (m.extraction ->> 'page_to')::int AS page_to,
@@ -276,7 +276,7 @@ export const verifyMark = (s: Session, issueId: string, markId: string, fix: Rec
 /** What arrives a little after a mark is opened: its translation and its page(s). Asked again by the page until both are there. */
 export interface MarkAux { t: OpsVerifyMark["t"]; t_pending: boolean; has_page: boolean; page_pending: boolean }
 export const getMarkAux = async (issueId: string, markId: string, lang: string) => (await read<MarkAux>(sql`
-  SELECT CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' = '2' THEN m.extraction -> 't' -> ${lang} END AS t,
+  SELECT CASE WHEN m.extraction -> 't' -> ${lang} ->> 'rules' IN ('2', '3') THEN m.extraction -> 't' -> ${lang} END AS t,
          EXISTS (SELECT 1 FROM platform.job j WHERE j.kind = 'watch.translate' AND j.status IN ('queued', 'running') AND j.payload ->> 'mark_id' = m.id::text AND j.payload ->> 'lang' = ${lang}) AS t_pending,
          m.extraction ? 'page_key' AS has_page,
          EXISTS (SELECT 1 FROM platform.job j WHERE j.kind = 'watch.mark_pages' AND j.status IN ('queued', 'running') AND j.payload ->> 'issue_id' = m.issue_id::text) AS page_pending

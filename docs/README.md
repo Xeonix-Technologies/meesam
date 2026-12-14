@@ -2632,3 +2632,8 @@ marks), not Meesam's reminder dates.
   record's (rule 13's advisory note) is not shown on this tab now.
 - Same day: the line "Today's heading of class N in the official list" under a mark's goods table is no longer shown
   (Founder: "remove this also"); the table's own rows carry the official wording. `registry.fn_class_heading` stays.
+- Same day, scenario 6 step 5 (migration 0214): the translator gave "مجموعة الحثبور (ذ.م.م)" as "Majmouat Al Hathbour
+  (L.L.C)". Founder: "مجموعة should be Group". Third version of the translator's rules for names (`translate.ts`,
+  RULES 3): the name itself stays in Latin letters, the ordinary words that say what kind of business it is (group,
+  establishment, trading, consultancy, the legal form) are translated. The marks of alerts already raised are
+  translated again; the stored line shows until then.

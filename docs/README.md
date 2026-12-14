@@ -2622,3 +2622,11 @@ marks), not Meesam's reminder dates.
   filed did. The stored goods are corrected, the earlier text kept. Still open from the same test: the registry's
   wording of the other class headings (class 29 seen) waits for a person's approval, and the German and Japanese
   offices' 2018 headings are not loaded, so those languages show heading parts as "registry's own wording".
+
+### 14 Dec 2026
+
+- A trademark's "Mark and classes" tab no longer repeats the goods as published above the mark's own goods (Founder,
+  on a screenshot of that block: "remove this one", after asking why the goods stand in two places on one page). The
+  goods are shown once, under "Classes and goods", with the language buttons; the published page is with the Documents.
+  `watch.fn_record_published_goods` stays (unused by the page). Open: a note where the published goods differ from the
+  record's (rule 13's advisory note) is not shown on this tab now.

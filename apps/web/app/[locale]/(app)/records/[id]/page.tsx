@@ -21,7 +21,7 @@ import { getRecord } from "@/lib/records";
 import { GOODS_LANGS, otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
-import { listPrintFixes, recordMarkEmail, classHeadings, goodsSource, ownGoodsOfficial, recordPublishedGoods } from "@/lib/printFix";
+import { listPrintFixes, recordMarkEmail, classHeadings, goodsSource, ownGoodsOfficial } from "@/lib/printFix";
 import { publishedPictureKey } from "@/lib/intake";
 import { bestMarkImage } from "@/lib/markImage";
 import { DOC_TYPES } from "@/lib/upload";
@@ -82,7 +82,6 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const printedEmail = tab === "mark" ? await recordMarkEmail(session, id) : null;
   // the goods and services the registry published for this trademark, readable in the official list's other languages (migration 0190)
   const gl = (GOODS_LANGS as readonly string[]).includes(glRaw ?? "") ? glRaw : undefined;
-  const pubGoods = tab === "mark" ? await recordPublishedGoods(session, id, gl ?? null) : null;
   // the record's own goods in the official list's wording of the language chosen (Founder, 11 Dec 2026: the buttons were looked for beside the goods read from the certificate)
   const ownGoods: Awaited<ReturnType<typeof ownGoodsOfficial>> = tab === "mark" && gl ? await ownGoodsOfficial(session, r.classes.map((c) => ({ id: c.id, number: c.number, goods: c.terms?.map((x) => x.ar ?? x.en ?? "").filter(Boolean).join("; ") ?? "" })), gl) : {};
   const headings = tab === "mark" && gl ? await classHeadings(session, r.classes.map((c) => c.number), gl) : {};
@@ -582,15 +581,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         );
       })() : null}
 
-      {pubGoods ? (
-        <details className="al-goods no-print" id="published-goods" open={!!gl}><summary>{t("goodsOfficial.title", { issue: pubGoods.issue_no ?? "—", date: pubGoods.published_on ? formatDate(pubGoods.published_on, locale) : "—" })}</summary>
-          <div className="gl-row">
-            <Link href={`/${locale}/records/${id}?tab=mark#published-goods`} scroll={false} className={gl ? "gl-btn" : "gl-btn gl-btn--on"} aria-current={gl ? undefined : "true"}>{t("goodsOfficial.asPublished")}</Link>
-            {GOODS_LANGS.map((l) => <Link key={l} href={`/${locale}/records/${id}?tab=mark&gl=${l}#published-goods`} scroll={false} className={l === gl ? "gl-btn gl-btn--on" : "gl-btn"} aria-current={l === gl ? "true" : undefined} title={t(`goodsOfficial.lang.${l}`)}>{l.toUpperCase()}</Link>)}
-          </div>
-          {gl && pubGoods.items ? <GoodsOfficial source={glSource} items={pubGoods.items} lang={gl} t={t} /> : <p className="ms-cap" dir="auto">{pubGoods.goods}</p>}
-        </details>
-      ) : null}
+      {/* the goods as published are no longer repeated here (Founder, 14 Dec 2026: "remove this one"); the mark's goods are shown once, under "Classes and goods"; the published page itself is with the Documents (migration 0212) */}
       {printedEmail ? <p className="ms-cap no-print">{t("markEmail.record")}: <bdi dir="ltr">{printedEmail}</bdi></p> : null}
       {printFixes.map((f) => (
         <div key={f.fix_id} className="ms-note ms-note--warn no-print" role="status"><div>

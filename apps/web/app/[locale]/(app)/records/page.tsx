@@ -92,7 +92,7 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
     const warnings = (r.warnings ?? []).filter((w) => !w.confirmed_at).length;
     if (hidden(r)) return (
       <tr key={r.record_id} className={child ? "ag-child" : undefined}>
-        <td><Link href={`/${locale}/records/${r.record_id}`} className="ms-link"><MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /></Link><div className="ms-cap"><span className="num">{r.registration_no ?? r.application_no ?? ""}</span>{Array.isArray(r.classes) && r.classes.length ? <> · {t("nav.classes", { list: r.classes.join(", ") })}</> : null}</div></td>
+        <td><Link href={`/${locale}/records/${r.record_id}`} className="ms-link"><MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /></Link><div className="ms-cap"><span className="num">{r.registration_no ?? r.application_no ?? ""}</span>{Array.isArray(r.class_numbers) && r.class_numbers.length ? <> · {t("nav.classes", { list: r.class_numbers.join(", ") })}</> : null}</div></td>
         <td colSpan={5} className="ms-cap">{t("record.activation.rowNote")} {r.activation_requested_at ? null : <Link href={`/${locale}/records/${r.record_id}#activation`} className="ms-link">{t("record.activation.rowOpen")}</Link>}</td>
         <td>{party(r) ? pickText(party(r), locale) : t("portfolio.self")}</td>
         <td><span className="ms-price__state ms-price__state--loaded">{t(r.activation_requested_at ? "record.activation.chipBasket" : "record.activation.chip")}</span></td>
@@ -101,7 +101,7 @@ export default async function Portfolio({ params, searchParams }: { params: Prom
     );
     return (
       <tr key={r.record_id} className={child ? "ag-child" : undefined}>
-        <td><Link href={`/${locale}/records/${r.record_id}`} className="ms-link"><MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /></Link><div className="ms-cap"><span className="num">{r.registration_no ?? r.application_no ?? ""}</span>{Array.isArray(r.classes) && r.classes.length ? <> · {t("nav.classes", { list: r.classes.join(", ") })}</> : null}</div></td>
+        <td><Link href={`/${locale}/records/${r.record_id}`} className="ms-link"><MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /></Link><div className="ms-cap"><span className="num">{r.registration_no ?? r.application_no ?? ""}</span>{Array.isArray(r.class_numbers) && r.class_numbers.length ? <> · {t("nav.classes", { list: r.class_numbers.join(", ") })}</> : null}</div></td>
         <td>{r.registry_code}</td>
         <td><span className="num">{stageRank(r.stage) + 1}</span> · {t(`stages.${r.stage}`)}</td>
         <td><span className={`ms-status ms-status--${g}`} title={t(`record.statusGroup.${g}`)}><span className="ms-status__mark" aria-hidden="true" />{r.status_label ? pickText(r.status_label, locale) : t(`record.statusGroup.${g}`)}</span></td>

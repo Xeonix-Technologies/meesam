@@ -225,7 +225,7 @@ export interface RecordState {
   next_timer_type: string | null; next_due_date: string | null; has_suggestions: boolean; awaiting_deadline_entry: boolean; new_alerts: number;
   warnings: Warning[]; holding_agency: I18nText | null; mark_type: "word" | "device" | "combined";
   /** the mark's class numbers, lowest first (given by listPortfolio; shown wherever marks of one name stand side by side) */
-  classes?: number[] | null;
+  class_numbers?: number[] | null;
   /** the owner of the mark when it is not this account (an agency looking at a client's record) */
   client: I18nText | null;
   /** when Meesam started working for the record; null = loaded in bulk and waiting for activation (migration 0104) */
@@ -237,7 +237,7 @@ export interface RecordState {
 export async function listPortfolio(s: Session): Promise<RecordState[]> {
   const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
     SELECT v.*, r.warnings, f.mark_type, r.activated_at, r.activation_requested_at,
-           (SELECT array_agg(c.number ORDER BY c.number) FROM core.record_class rc JOIN registry.nice_class c ON c.id = rc.nice_class_id WHERE rc.record_id = v.record_id) AS classes,
+           (SELECT array_agg(c.number ORDER BY c.number) FROM core.record_class rc JOIN registry.nice_class c ON c.id = rc.nice_class_id WHERE rc.record_id = v.record_id) AS class_numbers,
            -- in the watch now (paid, or free while the pilot is free; migration 0069), not only "paid for"
            COALESCE(core.fn_record_watched(v.record_id), false) AS watch_active,
            (SELECT a2.name FROM core.appointment a JOIN core.appointment_record ar ON ar.appointment_id = a.id JOIN core.account a2 ON a2.id = a.agency_account_id

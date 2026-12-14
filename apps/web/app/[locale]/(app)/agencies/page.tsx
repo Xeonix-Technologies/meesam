@@ -25,7 +25,7 @@ export default async function Agencies({ params, searchParams }: { params: Promi
   const [appointments, directory, records, invites] = await Promise.all([listAppointments(session), listDirectory(session), listPortfolio(session), listAgencyInvites(session)]);
   const canInvite = session.role === "company_admin" || session.role === "tm_manager";
   // marks of one name stand together, the lowest class first, each with its class (Founder, 14 Dec 2026: "I don't know which one is class 35 to select it")
-  const own = groupSameNames(records);
+  const own = groupSameNames(records.map((r) => ({ ...r, classes: r.class_numbers ?? null })));
   const country = (code: string | null) => { const c = COUNTRIES.find((x) => x.code === code); return c ? (locale === "ar" ? c.ar : c.en) : code ?? ""; };
   const open = appointments.filter((a) => a.status === "requested" || a.status === "accepted");
   const closed = appointments.filter((a) => a.status === "declined" || a.status === "ended");

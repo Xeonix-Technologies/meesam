@@ -64,18 +64,20 @@ export async function instructByEmail(s: Session, recordId: string, email: strin
   return rows<{ outcome: "request" | "invited" | "updated"; instruction_id: string | null; invite_id: string | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
     SELECT outcome, instruction_id, invite_id FROM core.fn_instruction_by_email(${recordId}::uuid, ${email}::citext, ${message || null}::text, ${legalDocId}::uuid, ${poaDocId}::uuid)`)))[0]!;
 }
-export interface InstructionInviteRow { id: string; record_id: string; email: string; created_at: string; ends_at: string | null; reminded_at: string | null; closed_at: string | null; mark_text: I18nText | null; registry_code: string; number: string | null }
+export interface InstructionInviteRow { id: string; record_id: string; email: string; created_at: string; ends_at: string | null; reminded_at: string | null; closed_at: string | null; message: string | null; poa_file: string | null; legal_file: string | null; mark_text: I18nText | null; registry_code: string; number: string | null }
 /** This account's invitations still waiting for the office to join Meesam. */
 export async function listInstructionInvites(s: Session, recordId?: string): Promise<InstructionInviteRow[]> {
   return rows<InstructionInviteRow>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-    SELECT i.id, i.record_id, i.email::text AS email, i.created_at, i.ends_at, i.reminded_at, i.closed_at, r.mark_text, g.code AS registry_code, COALESCE(r.registration_no, r.application_no) AS number
+    SELECT i.id, i.record_id, i.email::text AS email, i.created_at, i.ends_at, i.reminded_at, i.closed_at, i.message,
+           (SELECT d.file_name FROM core.document d WHERE d.id = i.poa_doc_id) AS poa_file, (SELECT d.file_name FROM core.document d WHERE d.id = i.legal_request_doc_id) AS legal_file, r.mark_text, g.code AS registry_code, COALESCE(r.registration_no, r.application_no) AS number
       FROM core.instruction_invite i JOIN core.record r ON r.id = i.record_id JOIN registry.registry g ON g.id = r.registry_id
      WHERE i.status = 'pending' AND (${recordId ?? null}::uuid IS NULL OR i.record_id = ${recordId ?? null}::uuid) ORDER BY i.created_at DESC`)));
 }
 /** This account's invitations that ended because the office did not join in time (migration 0217), the last 90 days. */
 export async function listEndedInstructionInvites(s: Session): Promise<InstructionInviteRow[]> {
   return rows<InstructionInviteRow>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-    SELECT i.id, i.record_id, i.email::text AS email, i.created_at, i.ends_at, i.reminded_at, i.closed_at, r.mark_text, g.code AS registry_code, COALESCE(r.registration_no, r.application_no) AS number
+    SELECT i.id, i.record_id, i.email::text AS email, i.created_at, i.ends_at, i.reminded_at, i.closed_at, i.message,
+           (SELECT d.file_name FROM core.document d WHERE d.id = i.poa_doc_id) AS poa_file, (SELECT d.file_name FROM core.document d WHERE d.id = i.legal_request_doc_id) AS legal_file, r.mark_text, g.code AS registry_code, COALESCE(r.registration_no, r.application_no) AS number
       FROM core.instruction_invite i JOIN core.record r ON r.id = i.record_id JOIN registry.registry g ON g.id = r.registry_id
      WHERE i.status = 'ended' AND i.closed_at > now() - interval '90 days' ORDER BY i.closed_at DESC LIMIT 50`)));
 }

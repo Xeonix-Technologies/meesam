@@ -64,7 +64,8 @@
     "dropHint": "Choose a file, or drag it here.",
     "dropBusy": "Uploading and reading… please wait.",
     "dropFolder": "That is a folder, and a folder cannot be added. Choose the file itself: the archive as the registry gave it, or one PDF from inside it.",
-    "selectAll": "Select all"
+    "selectAll": "Select all",
+    "listSep": ", "
   },
   "who": {
     "title": "Who are you?",
@@ -2015,7 +2016,12 @@
     "invitesTitle": "Invited offices not on Meesam yet",
     "inviteEnds": "ends on {date} if the office has not joined",
     "inviteReminded": "reminded on {date}",
-    "inviteEnded": "Invitation ended: the office did not join Meesam"
+    "inviteEnded": "Invitation ended: the office did not join Meesam",
+    "inviteCarries": "carries: {list}",
+    "carriesPoa": "power of attorney ({file})",
+    "carriesLegal": "legal request ({file})",
+    "carriesMessage": "your message",
+    "inviteCarriesNothing": "carries no document or message"
   },
   "calendar": {
     "name": "Meesam deadlines",

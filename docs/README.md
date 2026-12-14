@@ -2643,3 +2643,6 @@ marks), not Meesam's reminder dates.
   note where the published goods differ from the record's; a way to change a login's main e-mail ("Add it"); a "?"
   after an alef may be a lam-alef ("Yes it might be"). Recorded in CLAUDE.md and the plan sheet; the last three are
   still to build.
+- Same day: the browser tab shows Meesam's own mark, the two orange squares of the logo, in place of the browser's
+  globe (`apps/web/app/icon.svg`; `apple-icon.png` for a phone's home screen). Founder: "change the tab mark to the two
+  orange squares under meesam logo".

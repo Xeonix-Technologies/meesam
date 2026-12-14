@@ -224,6 +224,8 @@ export interface RecordState {
   terminal: boolean; entry_mode: string; paid_state: string; poa_state: string; watch_active: boolean; is_madrid: boolean; days_remaining: number | null;
   next_timer_type: string | null; next_due_date: string | null; has_suggestions: boolean; awaiting_deadline_entry: boolean; new_alerts: number;
   warnings: Warning[]; holding_agency: I18nText | null; mark_type: "word" | "device" | "combined";
+  /** the mark's class numbers, lowest first (given by listPortfolio; shown wherever marks of one name stand side by side) */
+  classes?: number[] | null;
   /** the owner of the mark when it is not this account (an agency looking at a client's record) */
   client: I18nText | null;
   /** when Meesam started working for the record; null = loaded in bulk and waiting for activation (migration 0104) */
@@ -235,6 +237,7 @@ export interface RecordState {
 export async function listPortfolio(s: Session): Promise<RecordState[]> {
   const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
     SELECT v.*, r.warnings, f.mark_type, r.activated_at, r.activation_requested_at,
+           (SELECT array_agg(c.number ORDER BY c.number) FROM core.record_class rc JOIN registry.nice_class c ON c.id = rc.nice_class_id WHERE rc.record_id = v.record_id) AS classes,
            -- in the watch now (paid, or free while the pilot is free; migration 0069), not only "paid for"
            COALESCE(core.fn_record_watched(v.record_id), false) AS watch_active,
            (SELECT a2.name FROM core.appointment a JOIN core.appointment_record ar ON ar.appointment_id = a.id JOIN core.account a2 ON a2.id = a.agency_account_id
@@ -274,15 +277,15 @@ export async function listNavMarks(s: Session, limit: number): Promise<{ marks: 
  * a name keeps the place of its first mark. Names are compared without case, spaces or punctuation ("Oro - Selekt" is
  * "Oro Selekt").
  */
-function groupSameNames(marks: NavMark[]): NavMark[] {
-  const key = (m: NavMark) => `${m.registry_code}|${[m.mark_text?.en, m.mark_text?.ar].map((v) => (v ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")).join("|")}`;
-  const groups = new Map<string, NavMark[]>();
+export function groupSameNames<T extends { record_id: string; registry_code: string; mark_text: I18nText | null; classes?: number[] | null }>(marks: T[]): T[] {
+  const key = (m: T) => `${m.registry_code}|${[m.mark_text?.en, m.mark_text?.ar].map((v) => (v ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")).join("|")}`;
+  const groups = new Map<string, T[]>();
   for (const m of marks) {
     const k = key(m).endsWith("||") ? `id:${m.record_id}` : key(m);
     const g = groups.get(k);
     if (g) g.push(m); else groups.set(k, [m]);
   }
-  const low = (m: NavMark) => (Array.isArray(m.classes) && m.classes.length ? Number(m.classes[0]) : 99);
+  const low = (m: T) => (Array.isArray(m.classes) && m.classes.length ? Number(m.classes[0]) : 99);
   return [...groups.values()].flatMap((g) => (g.length > 1 ? [...g].sort((x, y) => low(x) - low(y)) : g));
 }
 

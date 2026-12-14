@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { listAgencyInvites, listAppointments, listDirectory, type AppointmentRow } from "@/lib/appointments";
-import { listPortfolio } from "@/lib/records";
+import { listPortfolio, groupSameNames } from "@/lib/records";
 import { Empty, MarkName, PageHead, Panel } from "@/components/ms";
 import { COUNTRIES } from "@/components/countries";
 import { OtherAccount } from "@/components/OtherAccount";
@@ -24,7 +24,8 @@ export default async function Agencies({ params, searchParams }: { params: Promi
   const t = translator(locale);
   const [appointments, directory, records, invites] = await Promise.all([listAppointments(session), listDirectory(session), listPortfolio(session), listAgencyInvites(session)]);
   const canInvite = session.role === "company_admin" || session.role === "tm_manager";
-  const own = records;
+  // marks of one name stand together, the lowest class first, each with its class (Founder, 14 Dec 2026: "I don't know which one is class 35 to select it")
+  const own = groupSameNames(records);
   const country = (code: string | null) => { const c = COUNTRIES.find((x) => x.code === code); return c ? (locale === "ar" ? c.ar : c.en) : code ?? ""; };
   const open = appointments.filter((a) => a.status === "requested" || a.status === "accepted");
   const closed = appointments.filter((a) => a.status === "declined" || a.status === "ended");
@@ -34,7 +35,7 @@ export default async function Agencies({ params, searchParams }: { params: Promi
     <div className="record-picks">
       {own.map((r) => (
         <label key={r.record_id} className="check"><input type="checkbox" name="record_id" value={r.record_id} defaultChecked={checked === "all" || checked.has(r.record_id)} />
-          <MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /> <span className="ms-cap num">{r.registry_code} {r.registration_no ?? r.application_no ?? ""}</span></label>
+          <MarkName size="sm" runs={[r.mark_text?.ar, r.mark_text?.en]} /> <span className="ms-cap num">{r.registry_code} {r.registration_no ?? r.application_no ?? ""}</span>{Array.isArray(r.classes) && r.classes.length ? <span className="ms-cap"> · {t("nav.classes", { list: r.classes.join(", ") })}</span> : null}</label>
       ))}
     </div>
   );

@@ -2653,3 +2653,7 @@ marks), not Meesam's reminder dates.
   and the line "arrive in the next step", left from an early build, so he could not appoint an agency for one mark
   from there. The panel now says where it is done and opens the Agencies page (owners only); the appointment itself
   stays in one place, where the trademarks an agency manages are ticked.
+- Same day, scenario 7 step 6: on the Agencies page the tick boxes of the trademarks an agency will manage showed
+  three "Oro Selekt" with numbers only ("I don't know which one is class 35 to select it"). Each trademark now shows
+  its class there and in the Portfolio table, and marks of one name stand together, the lowest class first
+  (`listPortfolio` gives `classes`; `groupSameNames` is shared).

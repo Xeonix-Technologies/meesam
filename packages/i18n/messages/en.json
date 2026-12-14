@@ -505,6 +505,13 @@
       "body": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Settings:\n{link}\n\nMeesam",
       "bodySubject": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Its subject was: “{subject}”. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Settings:\n{link}\n\nMeesam",
       "button": "Open Settings"
+    },
+    "reviewNotice": {
+      "subject": "An account waits for verification",
+      "agency": "An agency office",
+      "owner": "An owner account",
+      "body": "Hello {name},\n\n{kind} has confirmed its e-mail address and waits for you under Account verification. It cannot work in Meesam until it is approved.\n\nOpen System Admin: {link}\n\nMeesam",
+      "button": "Open System Admin"
     }
   },
   "portfolio": {

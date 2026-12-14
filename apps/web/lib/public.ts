@@ -76,3 +76,18 @@ export async function notifyStaffOfFeedback(kind: "contact" | "feedback", topic:
     console.error(JSON.stringify({ level: "warn", at: "feedback.notice", message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
   }
 }
+
+/**
+ * Tells Meesam's System Administrators that an account has confirmed its e-mail and waits for them under Account
+ * verification (migration 0215; Founder, 14 Dec 2026). A failure is logged and never shown to the person confirming.
+ */
+export async function notifyStaffOfReview(userId: string): Promise<void> {
+  try {
+    const staff = (await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT email, name, locale, account_kind FROM platform.fn_review_notify_list(${userId}::uuid)`))) as unknown as Array<{ email: string; name: string; locale: string; account_kind: string }>;
+    if (staff.length === 0) return;
+    const { sendReviewNoticeMail } = await import("@/lib/mail");
+    await Promise.allSettled(staff.map((u) => sendReviewNoticeMail(u.email, u.name, u.locale === "ar" ? "ar" : "en", u.account_kind)));
+  } catch (e) {
+    console.error(JSON.stringify({ level: "warn", at: "review.notice", message: ((e as Error & { cause?: Error }).cause ?? (e as Error)).message }));
+  }
+}

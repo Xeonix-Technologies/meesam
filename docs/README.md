@@ -2646,3 +2646,6 @@ marks), not Meesam's reminder dates.
 - Same day: the browser tab shows Meesam's own mark, the two orange squares of the logo, in place of the browser's
   globe (`apps/web/app/icon.svg`; `apple-icon.png` for a phone's home screen). Founder: "change the tab mark to the two
   orange squares under meesam logo".
+- Same day (migration 0215), scenario 7 step 1: an agency office that confirmed its e-mail waited under Account
+  verification and no one was told ("no email to staff to activate it"). The System Administrators now get an e-mail,
+  "An account waits for verification", with the kind of account and a link to System Admin; no account details in it.

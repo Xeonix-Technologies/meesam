@@ -138,6 +138,15 @@ export async function sendFeedbackNoticeMail(to: string, name: string, locale: L
   await sendMail(to, t("mail.feedbackNotice.subject"), body, mailHtml(locale, body, link, t("mail.feedbackNotice.button")));
 }
 
+/** Tells a System Administrator that an account has confirmed its e-mail and waits under Account verification (migration 0215): the kind of account and a link; the account's details stay in Meesam. */
+export async function sendReviewNoticeMail(to: string, name: string, locale: Locale, accountKind: string): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/admin`;
+  const kind = t(accountKind === "agency_office" ? "mail.reviewNotice.agency" : "mail.reviewNotice.owner");
+  const body = t("mail.reviewNotice.body", { name, kind, link });
+  await sendMail(to, t("mail.reviewNotice.subject"), body, mailHtml(locale, body, link, t("mail.reviewNotice.button")));
+}
+
 /** The confirmation link for a backup address (migration 0196): sent to the backup address itself; seven days, single use. */
 export async function sendBackupConfirmMail(to: string, locale: Locale, token: string, main: string): Promise<void> {
   const t = translator(locale);

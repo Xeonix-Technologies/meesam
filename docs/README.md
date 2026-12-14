@@ -2657,3 +2657,9 @@ marks), not Meesam's reminder dates.
   three "Oro Selekt" with numbers only ("I don't know which one is class 35 to select it"). Each trademark now shows
   its class there and in the Portfolio table, and marks of one name stand together, the lowest class first
   (`listPortfolio` gives `classes`; `groupSameNames` is shared).
+- Same day (migration 0216), scenario 7 steps 8 and 9. Step 9: an instruction sent to an office's e-mail address
+  could not be sent again with the power of attorney while its invitation waited. Sending again now updates the
+  waiting invitation with what is attached; no second e-mail. Step 8: Timeline lines said "Edit: appointment_record"
+  and "Edit: alert" ("does not show what"); they now say what happened (an agency manages or no longer manages the
+  trademark; a watch alert reviewed, dismissed, opposition recorded), a change of the power of attorney's state is
+  named, and a message's author is not printed twice. Not in the Timeline yet: a cross-border instruction sent.

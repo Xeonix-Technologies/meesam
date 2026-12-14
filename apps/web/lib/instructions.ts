@@ -60,8 +60,8 @@ export async function pendingInstructionCount(s: Session): Promise<number> {
 }
 
 /** Instruct an office named by its e-mail address: sent at once if the office is on Meesam, otherwise an invitation that waits (0034). */
-export async function instructByEmail(s: Session, recordId: string, email: string, message: string, legalDocId: string | null, poaDocId: string | null): Promise<{ outcome: "request" | "invited"; instruction_id: string | null; invite_id: string | null }> {
-  return rows<{ outcome: "request" | "invited"; instruction_id: string | null; invite_id: string | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
+export async function instructByEmail(s: Session, recordId: string, email: string, message: string, legalDocId: string | null, poaDocId: string | null): Promise<{ outcome: "request" | "invited" | "updated"; instruction_id: string | null; invite_id: string | null }> {
+  return rows<{ outcome: "request" | "invited" | "updated"; instruction_id: string | null; invite_id: string | null }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
     SELECT outcome, instruction_id, invite_id FROM core.fn_instruction_by_email(${recordId}::uuid, ${email}::citext, ${message || null}::text, ${legalDocId}::uuid, ${poaDocId}::uuid)`)))[0]!;
 }
 export interface InstructionInviteRow { id: string; record_id: string; email: string; created_at: string; mark_text: I18nText | null; registry_code: string; number: string | null }

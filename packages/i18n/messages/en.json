@@ -951,7 +951,9 @@
       "record_image": "mark image",
       "timer_ack": "deadline acknowledgement",
       "certificate_reading": "the reading of the certificate",
-      "certificate_correction": "a correction of the certificate's reading"
+      "certificate_correction": "a correction of the certificate's reading",
+      "appointment_record": "agency appointment",
+      "alert": "watch alert"
     },
     "holdingAgency": "Holding agency",
     "agency": "Agency",
@@ -1196,7 +1198,8 @@
       "mark_image_doc_id": "mark image",
       "warnings": "checks",
       "priority_claimed": "priority claim",
-      "registry_checked_at": "checked against the registry"
+      "registry_checked_at": "checked against the registry",
+      "poa_state": "power of attorney"
     },
     "editTimer": {
       "set": "Deadline set: {name}, {date}",
@@ -1209,7 +1212,18 @@
       "note": "Kept by Meesam as the registry printed it. It is shown here with your documents and does not change your record."
     },
     "agenciesWhere": "An agency is appointed on the Agencies page: find it in the directory or invite it by e-mail, then tick the trademarks it manages, this one among them. You can end an appointment at any time.",
-    "agenciesOpen": "Open Agencies"
+    "agenciesOpen": "Open Agencies",
+    "editAgency": {
+      "added": "Agency appointment: an agency now manages this trademark",
+      "removed": "Agency appointment: an agency no longer manages this trademark"
+    },
+    "editAlert": {
+      "new": "Watch alert put back to New",
+      "reviewing": "Watch alert marked reviewed",
+      "dismissed": "Watch alert dismissed",
+      "relevant": "Watch alert marked relevant",
+      "actioned": "Watch alert: opposition recorded"
+    }
   },
   "settings": {
     "title": "Account Settings",
@@ -1959,7 +1973,8 @@
       "instrNamed": "The owner now sees this office by name.",
       "instrUnnamed": "The owner no longer sees this office by name.",
       "instrInvited": "Invitation sent by e-mail. The instruction reaches the office once its agency account on Meesam is verified.",
-      "instrInviteWithdrawn": "Invitation withdrawn."
+      "instrInviteWithdrawn": "Invitation withdrawn.",
+      "instrInviteUpdated": "The waiting invitation now carries what you attached. No second e-mail was sent to the office."
     },
     "errors": {
       "instrWho": "Choose an office from the directory or enter the e-mail of one of its users.",
@@ -1969,7 +1984,8 @@
       "instrGeneric": "Something went wrong. Please try again.",
       "instrInviteOpen": "An invitation to this address is already waiting for this trademark.",
       "instrInviteLimit": "The limit of invitations for today has been reached. Try again tomorrow.",
-      "instrInviteMail": "The invitation was recorded but the e-mail could not be sent. Withdraw it and send it again."
+      "instrInviteMail": "The invitation was recorded but the e-mail could not be sent. Withdraw it and send it again.",
+      "instrDoc": "An attached document must be one of this trademark's own documents. Choose it again and send."
     },
     "subOwner": "Instructions you sent to agency offices. An instruction covers one trademark in one registry. The instructed office works on that trademark while the instruction is in force.",
     "onRecordSubOwner": "Instruct an agency office to work on this trademark in its registry. The office can open and update this trademark only, and you can write to each other under Messages. You can end the instruction at any time.",

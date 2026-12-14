@@ -43,6 +43,8 @@ export async function POST(req: Request) {
       else {
         // by e-mail: an office on Meesam gets the instruction at once; any other address gets an invitation that waits (0034)
         const r = await instructByEmail(auth.session, recordId, email, text("message", 1000), doc("legal_doc"), doc("poa_doc"));
+        // an invitation to this address already waited: it now carries what was attached, and the office is not written to again (0216)
+        if (r.outcome === "updated") return go(req, back, { ...extra, saved: "instrInviteUpdated" });
         if (r.outcome === "invited" || !r.instruction_id) {
           try { await sendOfficeInviteMail(email, locale, pickText(auth.session.accountName, locale), text("mark", 200) || "—", text("message", 1000)); }
           catch (e) { console.error(JSON.stringify({ level: "error", at: "instructions.inviteMail", message: (e as Error).message })); return go(req, back, { ...extra, error: "instrInviteMail" }); }
@@ -78,6 +80,7 @@ export async function POST(req: Request) {
     if (/instruction_invite_one_pending/.test(all)) return go(req, back, { ...extra, error: "instrInviteOpen" });
     if (/invitation limit reached/.test(all)) return go(req, back, { ...extra, error: "instrInviteLimit" });
     if (/instruction_one_open/.test(all)) return go(req, back, { ...extra, error: "instrOpen" });
+    if (/attached document must belong/.test(all)) return go(req, back, { ...extra, error: "instrDoc" });
     if (/other office is not available/.test(all)) return go(req, back, { ...extra, error: "instrOffice" });
     if (/not allowed for this user|only the instructed office|only the owner or an office|only the instructing office/.test(all)) return go(req, back, { ...extra, error: "instrRole" });
     return go(req, back, { ...extra, error: "instrGeneric" });

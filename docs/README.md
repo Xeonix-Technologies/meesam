@@ -2630,3 +2630,5 @@ marks), not Meesam's reminder dates.
   goods are shown once, under "Classes and goods", with the language buttons; the published page is with the Documents.
   `watch.fn_record_published_goods` stays (unused by the page). Open: a note where the published goods differ from the
   record's (rule 13's advisory note) is not shown on this tab now.
+- Same day: the line "Today's heading of class N in the official list" under a mark's goods table is no longer shown
+  (Founder: "remove this also"); the table's own rows carry the official wording. `registry.fn_class_heading` stays.

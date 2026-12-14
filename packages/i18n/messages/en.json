@@ -276,9 +276,9 @@
     "quickAddByHand": "No certificate at hand? Type the details instead",
     "backup": {
       "ask": "Add a backup e-mail address, so that alerts still reach you if your main address fails.",
-      "add": "Add it in Settings",
+      "add": "Add it in Account Settings",
       "waiting": "Your backup address {backup} is waiting for confirmation: press the link Meesam sent to it.",
-      "open": "Open Settings",
+      "open": "Open Account Settings",
       "bouncedBackup": "E-mail to {main} is coming back undelivered. Your notices and alerts go to {backup} for now.",
       "bouncedNoBackup": "E-mail to {main} is coming back undelivered and you have no confirmed backup address. Meesam cannot reach you by e-mail."
     }
@@ -502,9 +502,9 @@
     },
     "backupTakesOver": {
       "subject": "Your main e-mail address is not receiving Meesam's e-mails",
-      "body": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Settings:\n{link}\n\nMeesam",
-      "bodySubject": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Its subject was: “{subject}”. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Settings:\n{link}\n\nMeesam",
-      "button": "Open Settings"
+      "body": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Account Settings:\n{link}\n\nMeesam",
+      "bodySubject": "Hello {name},\n\nAn e-mail from Meesam to {main} came back undelivered. Its subject was: “{subject}”. Until that address works again, Meesam sends your notices and alerts to this backup address.\n\nNothing is lost: every notice and alert is in your Meesam account. To say that the main address works again, open Account Settings:\n{link}\n\nMeesam",
+      "button": "Open Account Settings"
     },
     "reviewNotice": {
       "subject": "An account waits for verification",
@@ -3906,7 +3906,7 @@
     },
     "bad": {
       "title": "This link cannot be used",
-      "body": "The link was already used or is more than seven days old. Log in and open Settings → Backup e-mail to send a new one."
+      "body": "The link was already used or is more than seven days old. Log in and open Account Settings → Backup e-mail to send a new one."
     }
   }
 }

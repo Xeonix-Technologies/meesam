@@ -2649,3 +2649,7 @@ marks), not Meesam's reminder dates.
 - Same day (migration 0215), scenario 7 step 1: an agency office that confirmed its e-mail waited under Account
   verification and no one was told ("no email to staff to activate it"). The System Administrators now get an e-mail,
   "An account waits for verification", with the kind of account and a link to System Admin; no account details in it.
+- Same day, scenario 7 step 6: on a trademark's Agencies tab the panel "Add an agency" held a button that did nothing
+  and the line "arrive in the next step", left from an early build, so he could not appoint an agency for one mark
+  from there. The panel now says where it is done and opens the Agencies page (owners only); the appointment itself
+  stays in one place, where the trademarks an agency manages are ticked.

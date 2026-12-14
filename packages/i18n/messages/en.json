@@ -791,7 +791,6 @@
     "agentOfRecord": "Agent of record",
     "heldBy": "Held by {name} under an appointment.",
     "noAgency": "No agency holds this record.",
-    "agenciesLater": "Appointments, owner passes and cross-border instructions arrive in the next step.",
     "watchOn": "Watch is on.",
     "watchOff": "Watch is off until the record is paid.",
     "watchLater": "Watch settings and alerts arrive with the watch pipeline.",
@@ -1208,7 +1207,9 @@
       "title": "From the registry's bulletin",
       "open": "The page your mark was published on",
       "note": "Kept by Meesam as the registry printed it. It is shown here with your documents and does not change your record."
-    }
+    },
+    "agenciesWhere": "An agency is appointed on the Agencies page: find it in the directory or invite it by e-mail, then tick the trademarks it manages, this one among them. You can end an appointment at any time.",
+    "agenciesOpen": "Open Agencies"
   },
   "settings": {
     "title": "Account Settings",

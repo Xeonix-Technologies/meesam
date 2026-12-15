@@ -244,6 +244,14 @@ export async function sendPassMail(to: string, locale: Locale, agency: string, m
   await sendMail(to, t("mail.pass.subject", { agency, mark: mark || "—" }), body, mailHtml(locale, body, link, t("mail.pass.button")));
 }
 
+/** Tells the agency that the person who opened its pass said the trademark is not theirs (migration 0218). */
+export async function sendPassDeclinedMail(to: string, name: string, locale: Locale, mark: string, sentTo: string, recordId: string, forAccount: string): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/records/${recordId}?tab=agencies&for=${forAccount}`;
+  const body = t("mail.passDeclined.body", { name, mark: mark || "—", address: sentTo || "—", link });
+  await sendMail(to, t("mail.passDeclined.subject", { mark: mark || "—" }), body, mailHtml(locale, body, link, t("mail.passDeclined.button")));
+}
+
 /** Tells the owner that the agency took back a trademark it had handed over by pass. */
 export async function sendTakenBackMail(to: string, name: string, locale: Locale, agency: string, mark: string): Promise<void> {
   const t = translator(locale);

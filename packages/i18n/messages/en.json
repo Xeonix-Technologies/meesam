@@ -522,6 +522,11 @@
       "subject": "Your invitation to {office} has ended",
       "body": "Hello {name},\n\nThe office at {office} did not join Meesam in time, so your invitation to instruct it on the trademark {mark} has ended. The office received the invitation and one reminder. Nothing was handed to it: your message and documents stay in your account.\n\nYou can invite it again, or instruct another office:\n{link}\n\nMeesam",
       "button": "Open Instructions"
+    },
+    "passDeclined": {
+      "subject": "The pass for {mark} was declined",
+      "body": "Hello {name},\n\nThe owner pass your office issued for the trademark {mark}, sent to {address}, was opened by someone who said the trademark is not theirs. The pass no longer works and the trademark stays in your office's account.\n\nCheck the address, then issue a new pass:\n{link}\n\nMeesam",
+      "button": "Open the trademark"
     }
   },
   "portfolio": {
@@ -1036,7 +1041,8 @@
       "errors": {
         "pass": "The pass could not be issued.",
         "passEmail": "Enter a valid e-mail address, or leave it empty.",
-        "passTakeBack": "This trademark cannot be taken back. That is possible only for a trademark your office handed over by pass and still manages."
+        "passTakeBack": "This trademark cannot be taken back. That is possible only for a trademark your office handed over by pass and still manages.",
+        "passConfirm": "Tick the box to confirm the address the pass goes to."
       },
       "overviewTitle": "Your office holds this trademark for a client",
       "overviewBody": "The owner does not have it in their own Meesam account yet. An owner pass lets them attach it; your office goes on managing it.",
@@ -1045,7 +1051,12 @@
       "takeBackSub": "This trademark was attached to {owner} with an owner pass your office issued. If it went to the wrong account, you can take it back into your office's own account.",
       "takeBackConfirm": "I understand that {owner} loses this trademark and everything on its record, and that the appointment for it ends.",
       "takeBack": "Take back",
-      "inactiveNote": "This trademark is not active yet. You can hand it over as it is: once the owner has attached it, the owner can activate it and pay, or your office can."
+      "inactiveNote": "This trademark is not active yet. You can hand it over as it is: once the owner has attached it, the owner can activate it and pay, or your office can.",
+      "toChecking": "Checking the address…",
+      "toClient": "{email} is {person} of {account}, a client of your office.",
+      "toNotClient": "{email} is not a login of one of your clients on Meesam. It may be right, for an owner who is not your client here yet: read it once more, letter by letter.",
+      "toConfirm": "I am giving {mark} to {email}. This is the owner's own address.",
+      "declined": "Declined by the person who opened it, on {date}: check the address and issue a new pass"
     },
     "priorityClaimed": "Priority is claimed from an earlier application",
     "priorityClaimedHint": "Tick this only if the application claims priority. It opens the registry's deadline for filing the priority document.",
@@ -1922,7 +1933,12 @@
     "waitingLink": "Open the pass to attach the trademark",
     "otherAddress": "This pass was sent to a different e-mail address, so it cannot be attached to {name} ({email}). Log in with the account that uses the address the pass was sent to, or ask the agency to issue a new pass.",
     "verifies": "This pass was sent to your e-mail address by the agency, so your account is verified when you attach the trademark. No further review is needed.",
-    "otherShort": "This pass was sent to a different e-mail address and cannot be attached to the account that is signed in."
+    "otherShort": "This pass was sent to a different e-mail address and cannot be attached to the account that is signed in.",
+    "ownerNamed": "Owner named on the certificate",
+    "notMine": "This is not my trademark",
+    "notMineSub": "If this trademark is not yours, say so here. The pass stops working at once and {agency} is told, so it can send it to the right owner. Nothing is attached to any account.",
+    "notMineButton": "It is not mine: stop this pass",
+    "declinedDone": "Thank you. The pass no longer works and the agency has been told."
   },
   "twofactor": {
     "title": "Check it is you",

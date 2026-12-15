@@ -1,7 +1,8 @@
 import { isLocale, pickText } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
 import { EMAIL_RE } from "@/lib/auth";
-import { issuePass, takeBack } from "@/lib/pass";
+import { NextResponse } from "next/server";
+import { issuePass, passClientOfMine, takeBack } from "@/lib/pass";
 import { sendPassMail, sendTakenBackMail } from "@/lib/mail";
 
 export const runtime = "nodejs";
@@ -34,6 +35,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
   }
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  // Whose address is this? Asked by the form before the pass is issued (migration 0218): answered only for a client
+  // of this agency; for any other address the answer is empty, whether or not it has an account.
+  if (form.get("action") === "who") {
+    if (auth.session.accountKind !== "agency_office" || !EMAIL_RE.test(email)) return NextResponse.json({ client: null });
+    const c = await passClientOfMine(auth.session, email).catch(() => null);
+    return NextResponse.json({ client: c ? { account: pickText(c.account_name, locale), person: c.user_name } : null }, { headers: { "cache-control": "no-store" } });
+  }
+  // the agency confirms the address it is giving the trademark to (a tick on the form)
+  if (email && form.get("confirm_to") !== "1") return go(req, back, { tab: "agencies", error: "passConfirm" });
   const mark = String(form.get("mark") ?? "").slice(0, 200);
   const mailLocale = form.get("mail_locale") === "ar" ? "ar" : "en";
   if (email && !EMAIL_RE.test(email)) return go(req, back, { tab: "agencies", error: "passEmail" });

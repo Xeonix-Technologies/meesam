@@ -11,6 +11,7 @@ import { holdingAgencies, listMessages, markThreadRead, unreadOnRecord } from "@
 import { OtherAccount } from "@/components/OtherAccount";
 import { LocalTime } from "@/components/LocalTime";
 import { cookies } from "next/headers";
+import { PassTo } from "@/components/PassTo";
 import { canTakeBack, latestPass } from "@/lib/pass";
 import { listInstructionInvites, listInstructions, namedOffices } from "@/lib/instructions";
 import { assignableUsers, timerAcks } from "@/lib/timerAcks";
@@ -905,13 +906,13 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {inactive ? <div className="ms-note ms-note--info"><div>{t("record.pass.inactiveNote")}</div></div> : null}
           {saved === "passTakenBack" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.pass.saved.passTakenBack")}</div></div> : null}
           {saved === "pass" || saved === "passSent" || saved === "passNoMail" ? <div className={`ms-note ms-note--${saved === "passNoMail" ? "warn" : "ok"}`} role="status"><div className="ms-note__t">{t(`record.pass.saved.${saved}`)}</div></div> : null}
-          {error === "pass" || error === "passEmail" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`record.pass.errors.${error}`)}</div></div> : null}
+          {error === "pass" || error === "passEmail" || error === "passConfirm" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`record.pass.errors.${error}`)}</div></div> : null}
           {passCode && passLive ? (
             <div className="pass-code"><span className="ms-cap">{t("record.pass.codeOnce")}</span><b className="num" dir="ltr">{passCode}</b><span className="ms-cap num" dir="ltr">{`${appUrl()}/${locale}/pass`}</span></div>
           ) : null}
           {pass ? (
             <dl className="ms-kv">
-              <dt>{t("record.pass.state")}</dt><dd>{pass.redeemed_at ? t("record.pass.redeemed", { date: fmt(String(pass.redeemed_at).slice(0, 10)) }) : passLive ? t("record.pass.live", { date: fmt(String(pass.expires_at).slice(0, 10)) }) : t("record.pass.expired")}</dd>
+              <dt>{t("record.pass.state")}</dt><dd>{pass.redeemed_at ? t("record.pass.redeemed", { date: fmt(String(pass.redeemed_at).slice(0, 10)) }) : pass.declined_at ? t("record.pass.declined", { date: fmt(String(pass.declined_at).slice(0, 10)) }) : passLive ? t("record.pass.live", { date: fmt(String(pass.expires_at).slice(0, 10)) }) : t("record.pass.expired")}</dd>
               {pass.sent_to ? <><dt>{t("record.pass.sentTo")}</dt><dd dir="ltr">{pass.sent_to}</dd></> : null}
             </dl>
           ) : <p className="ms-sub">{t("record.pass.none")}</p>}
@@ -919,10 +920,10 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
             <form method="post" action={`/api/records/${id}/pass`} className="form">
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="mark" value={title} />
               <div className="grid-2">
-                <label className="ms-field"><span className="ms-field__l">{t("record.pass.email")}</span><input name="email" type="email" dir="ltr" className="ms-input" maxLength={200} /></label>
                 <label className="ms-field"><span className="ms-field__l">{t("record.pass.mailLanguage")}</span><select name="mail_locale" className="ms-input" defaultValue={locale}><option value="en">English</option><option value="ar">العربية</option></select></label>
+                <PassTo action={`/api/records/${id}/pass`} locale={locale} mark={`${title} (${r.registry_code}${r.registration_no || r.application_no ? ` ${r.registration_no || r.application_no}` : ""})`} labels={{ email: t("record.pass.email"), checking: t("record.pass.toChecking"), client: t("record.pass.toClient"), notClient: t("record.pass.toNotClient"), confirm: t("record.pass.toConfirm"), confirmOpen: t("record.pass.rules") }} />
               </div>
-              <div className="ms-row" style={{ justifyContent: "space-between" }}><span className="ms-cap">{passLive ? t("record.pass.replaces") : t("record.pass.rules")}</span><button type="submit" className="ms-btn">{passLive ? t("record.pass.issueNew") : t("record.pass.issue")}</button></div>
+              <div className="ms-row" style={{ justifyContent: "space-between" }}><span className="ms-cap">{passLive ? t("record.pass.replaces") : ""}</span><button type="submit" className="ms-btn">{passLive ? t("record.pass.issueNew") : t("record.pass.issue")}</button></div>
             </form>
           ) : null}
         </Panel>

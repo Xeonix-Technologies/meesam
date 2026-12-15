@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { AuthShell } from "@/components/AuthShell";
 import { getSession } from "@/lib/session";
-import { passAddressee, passPreview } from "@/lib/pass";
+import { passAddressee, passOwnerNamed, passPreview } from "@/lib/pass";
 
 export const dynamic = "force-dynamic";
 
@@ -11,13 +11,15 @@ export const dynamic = "force-dynamic";
  * signed-in verified owner, attaches the record on confirmation. Someone not signed in is sent to log in or
  * create an owner account first, then returns here (the link, or the code under Agencies).
  */
-export default async function Pass({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ code?: string; error?: string }> }) {
+export default async function Pass({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ code?: string; error?: string; done?: string }> }) {
   const { locale } = await params;
-  const { code = "", error } = await searchParams;
+  const { code = "", error, done } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const session = await getSession().catch(() => null);
   const pass = code ? await passPreview(code).catch(() => null) : null;
+  // the owner as the trademark's certificate names it, so the person who opens the pass sees whether it is theirs (0218)
+  const ownerNamed = pass ? await passOwnerNamed(code).catch(() => null) : null;
   const owner = session && session.accountKind !== "agency_office" ? session : null;
   // A pass the agency had sent to this owner's own address verifies the account on redemption (Founder ruling
   // 18 Nov 2026, migration 0017): no staff review. Any other pass needs an account already verified.
@@ -29,8 +31,9 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
   const ready = owner && !elsewhere && (owner.verificationStatus === "verified" || byPass) ? owner : null;
   return (
     <AuthShell locale={locale} path="/pass" title={t("pass.title")}>
+      {done === "declined" ? <p className="notice" role="status">{t("pass.declinedDone")}</p> : null}
       {error === "other" ? <p className="error" role="alert">{t("pass.otherShort")}</p> : null}
-      {error === "bad" || (code && !pass) ? <p className="error" role="alert">{t("pass.bad")}</p> : null}
+      {error === "bad" || (code && !pass && done !== "declined") ? <p className="error" role="alert">{t("pass.bad")}</p> : null}
       {error === "agency" || (session && !owner) ? <p className="error" role="alert">{t("pass.agency", { name: pickText(session?.accountName, locale), email: session?.email ?? "" })}</p> : null}
       {pass ? (
         <>
@@ -38,6 +41,7 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
           <dl className="ms-kv">
             <dt>{t("pass.mark")}</dt><dd><b>{pickText(pass.mark_text, locale) || "—"}</b></dd>
             <dt>{t("pass.registry")}</dt><dd><span className="num">{pass.registry_code} {pass.number ?? ""}</span></dd>
+            {ownerNamed ? <><dt>{t("pass.ownerNamed")}</dt><dd>{ownerNamed}</dd></> : null}
             <dt>{t("pass.agencyLabel")}</dt><dd>{pickText(pass.agency_name, locale)}</dd>
             <dt>{t("pass.validUntil")}</dt><dd>{formatDate(String(pass.expires_at), locale)}</dd>
           </dl>
@@ -69,6 +73,14 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
               <div className="actions"><a className="button-secondary" href={`/${locale}/dashboard`}>{t("pass.stay")}</a><button type="submit" name="to" value="switch" className="button">{t("pass.switchButton")}</button></div>
             </form>
           )}
+          <details className="pass-notmine" style={{ marginTop: 18 }}>
+            <summary className="ms-link" style={{ cursor: "pointer" }}>{t("pass.notMine")}</summary>
+            <form method="post" action="/api/pass" className="form">
+              <input type="hidden" name="locale" value={locale} /><input type="hidden" name="code" value={code} /><input type="hidden" name="action" value="decline" />
+              <p className="muted">{t("pass.notMineSub", { agency: pickText(pass.agency_name, locale) })}</p>
+              <div className="actions"><span /><button type="submit" className="button-secondary">{t("pass.notMineButton")}</button></div>
+            </form>
+          </details>
         </>
       ) : (
         <form method="get" action={`/${locale}/pass`} className="form">

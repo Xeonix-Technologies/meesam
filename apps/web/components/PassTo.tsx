@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
  */
 export function PassTo({ action, locale, mark, labels }: {
   action: string; locale: string; mark: string;
-  labels: { email: string; checking: string; client: string; notClient: string; confirm: string; confirmOpen: string };
+  labels: { email: string; checking: string; client: string; clientSame: string; notClient: string; confirm: string; confirmOpen: string };
 }) {
   const [email, setEmail] = useState("");
   const [who, setWho] = useState<{ account: string; person: string } | null>(null);
@@ -57,7 +57,7 @@ export function PassTo({ action, locale, mark, labels }: {
         <div className={`ms-note ${state === "known" ? "ms-note--ok" : state === "unknown" ? "ms-note--warn" : "ms-note--info"}`} role="status" style={{ gridColumn: "1 / -1" }}>
           <div>
             {state === "checking" ? <div>{labels.checking}</div> : null}
-            {state === "known" ? <div className="ms-note__t">{fill(labels.client)}</div> : null}
+            {state === "known" ? <div className="ms-note__t">{fill(who && who.account.trim() && who.account.trim() !== who.person.trim() ? labels.client : labels.clientSame)}</div> : null}
             {state === "unknown" ? <div>{fill(labels.notClient)}</div> : null}
             <label className="check" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 6 }}>
               <input type="checkbox" name="confirm_to" value="1" required /> <span>{fill(labels.confirm)}</span>

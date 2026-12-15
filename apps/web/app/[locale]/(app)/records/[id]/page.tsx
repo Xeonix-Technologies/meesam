@@ -921,7 +921,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="mark" value={title} />
               <div className="grid-2">
                 <label className="ms-field"><span className="ms-field__l">{t("record.pass.mailLanguage")}</span><select name="mail_locale" className="ms-input" defaultValue={locale}><option value="en">English</option><option value="ar">العربية</option></select></label>
-                <PassTo action={`/api/records/${id}/pass`} locale={locale} mark={`${title} (${r.registry_code}${r.registration_no || r.application_no ? ` ${r.registration_no || r.application_no}` : ""})`} labels={{ email: t("record.pass.email"), checking: t("record.pass.toChecking"), client: t("record.pass.toClient"), notClient: t("record.pass.toNotClient"), confirm: t("record.pass.toConfirm"), confirmOpen: t("record.pass.rules") }} />
+                <PassTo action={`/api/records/${id}/pass`} locale={locale} mark={`${title} (${r.registry_code}${r.registration_no || r.application_no ? ` ${r.registration_no || r.application_no}` : ""})`} labels={{ email: t("record.pass.email"), checking: t("record.pass.toChecking"), client: t("record.pass.toClient"), clientSame: t("record.pass.toClientSame"), notClient: t("record.pass.toNotClient"), confirm: t("record.pass.toConfirm"), confirmOpen: t("record.pass.rules") }} />
               </div>
               <div className="ms-row" style={{ justifyContent: "space-between" }}><span className="ms-cap">{passLive ? t("record.pass.replaces") : ""}</span><button type="submit" className="ms-btn">{passLive ? t("record.pass.issueNew") : t("record.pass.issue")}</button></div>
             </form>

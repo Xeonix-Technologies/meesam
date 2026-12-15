@@ -73,14 +73,14 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
               <div className="actions"><a className="button-secondary" href={`/${locale}/dashboard`}>{t("pass.stay")}</a><button type="submit" name="to" value="switch" className="button">{t("pass.switchButton")}</button></div>
             </form>
           )}
-          <details className="pass-notmine" style={{ marginTop: 18 }}>
-            <summary className="ms-link" style={{ cursor: "pointer" }}>{t("pass.notMine")}</summary>
-            <form method="post" action="/api/pass" className="form">
+          {/* one step (Founder, 15 Dec 2026: "keep the 2 steps as one"): the sentence and the button are both in view. Not
+              offered to a signed-in agency: the pass is the owner's to refuse. */}
+          {session && !owner ? null : (
+            <form method="post" action="/api/pass" className="form" style={{ marginTop: 18, borderTop: "1px solid var(--ms-line, #e3ded2)", paddingTop: 14 }}>
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="code" value={code} /><input type="hidden" name="action" value="decline" />
-              <p className="muted">{t("pass.notMineSub", { agency: pickText(pass.agency_name, locale) })}</p>
-              <div className="actions"><span /><button type="submit" className="button-secondary">{t("pass.notMineButton")}</button></div>
+              <div className="actions" style={{ alignItems: "center" }}><span className="muted" style={{ flex: 1 }}>{t("pass.notMineSub", { agency: pickText(pass.agency_name, locale) })}</span><button type="submit" className="button-secondary">{t("pass.notMine")}</button></div>
             </form>
-          </details>
+          )}
         </>
       ) : (
         <form method="get" action={`/${locale}/pass`} className="form">

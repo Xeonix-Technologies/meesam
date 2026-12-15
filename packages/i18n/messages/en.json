@@ -1056,7 +1056,8 @@
       "toClient": "{email} is {person} of {account}, a client of your office.",
       "toNotClient": "{email} is not a login of one of your clients on Meesam. It may be right, for an owner who is not your client here yet: read it once more, letter by letter.",
       "toConfirm": "I am giving {mark} to {email}. This is the owner's own address.",
-      "declined": "Declined by the person who opened it, on {date}: check the address and issue a new pass"
+      "declined": "Declined by the person who opened it, on {date}: check the address and issue a new pass",
+      "toClientSame": "{email} is {person}, a client of your office."
     },
     "priorityClaimed": "Priority is claimed from an earlier application",
     "priorityClaimedHint": "Tick this only if the application claims priority. It opens the registry's deadline for filing the priority document.",
@@ -1937,8 +1938,7 @@
     "otherShort": "This pass was sent to a different e-mail address and cannot be attached to the account that is signed in.",
     "ownerNamed": "Owner named on the certificate",
     "notMine": "This is not my trademark",
-    "notMineSub": "If this trademark is not yours, say so here. The pass stops working at once and {agency} is told, so it can send it to the right owner. Nothing is attached to any account.",
-    "notMineButton": "It is not mine: stop this pass",
+    "notMineSub": "Not yours? One press stops this pass and tells {agency}. Nothing is attached to any account.",
     "declinedDone": "Thank you. The pass no longer works and the agency has been told."
   },
   "twofactor": {

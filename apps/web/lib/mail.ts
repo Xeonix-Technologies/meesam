@@ -8,6 +8,8 @@ import { db } from "./db";
  * sender in EMAIL_FROM. Without a token (local dev) the message is logged, not sent.
  */
 export async function sendMail(to: string, subject: string, text: string, html?: string): Promise<void> {
+  // an Arabic subject that opens with a Latin name (an agency, a mark) is marked right-to-left so it is not shown reversed
+  if (/[\u0600-\u06FF]/.test(subject) && !/^[\u0600-\u06FF\u200F]/.test(subject)) subject = `\u200F${subject}`;
   const token = process.env.EMAIL_PROVIDER_KEY;
   if (!token) {
     console.log(JSON.stringify({ level: "warn", at: "mail.skipped", message: "mail not sent: EMAIL_PROVIDER_KEY is not set", subject }));
@@ -281,6 +283,9 @@ export async function sendCorrectionMail(to: string, name: string, locale: Local
 
 function mailHtml(locale: Locale, text: string, link: string, button: string): string {
   const dir = locale === "ar" ? "rtl" : "ltr";
+  // Mail programs drop what is written on <html> and <body>, so the direction is repeated on every cell and paragraph
+  // (Founder, 15 Dec 2026: an Arabic e-mail arrived laid out left to right).
+  const align = dir === "rtl" ? "right" : "left";
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const href = (x: string) => x.replace(/&/g, "&amp;").replace(/"/g, "%22");
   const BUTTON = "\u0000button\u0000";
@@ -290,17 +295,17 @@ function mailHtml(locale: Locale, text: string, link: string, button: string): s
   const body = esc(inBody ? text.replace(link, BUTTON) : text)
     .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, (u) => `<a href="${href(u.replace(/&amp;/g, "&"))}" style="color:#121a2b;text-decoration:underline;word-break:break-all">${u}</a>`)
     .split("\n\n")
-    .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p dir="${dir}" style="direction:${dir};text-align:${align};margin:0 0 14px">${p.replace(/\n/g, "<br>")}</p>`)
     .join("");
   const buttonHtml = `<a href="${href(link)}" style="background:#121a2b;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block;margin:6px 0">${esc(button)}</a>`;
-  const placed = inBody ? body.replace(BUTTON, buttonHtml) : `${body}\n<p style="margin:24px 0 8px">${buttonHtml}</p>`;
+  const placed = inBody ? body.replace(BUTTON, buttonHtml) : `${body}\n<p dir="${dir}" style="margin:24px 0 8px;direction:${dir};text-align:${align}">${buttonHtml}</p>`;
   // Brand header: the bilingual wordmark (reversed) on the ink band, the same in light and dark mail clients.
   const logo = `${appUrl()}/brand/meesam-reversed.png`;
   return `<!doctype html><html lang="${locale}" dir="${dir}"><body style="margin:0;padding:0;background:#f5f2ea;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#121a2b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f2ea"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e3ded2;border-radius:10px;overflow:hidden">
+<table role="presentation" dir="${dir}" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e3ded2;border-radius:10px;overflow:hidden">
 <tr><td style="background:#121a2b;padding:18px 24px"><img src="${logo}" alt="ميسم Meesam" height="26" style="display:block;height:26px;width:auto;border:0"></td></tr>
-<tr><td style="padding:24px;font-size:15px;line-height:1.6">${placed}
-<p style="color:#6b7280;font-size:12px;margin:16px 0 0;word-break:break-all">${esc(button)}: <a href="${href(link)}" style="color:#6b7280">${esc(link)}</a></p></td></tr>
+<tr><td dir="${dir}" align="${align}" style="padding:24px;font-size:15px;direction:${dir};text-align:${align};line-height:1.6">${placed}
+<p dir="${dir}" style="color:#6b7280;font-size:12px;margin:16px 0 0;word-break:break-all;direction:${dir};text-align:${align}">${esc(button)}: <a href="${href(link)}" style="color:#6b7280">${esc(link)}</a></p></td></tr>
 </table></td></tr></table></body></html>`;
 }

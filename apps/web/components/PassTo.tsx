@@ -16,6 +16,8 @@ export function PassTo({ action, locale, mark, labels }: {
   const [who, setWho] = useState<{ account: string; person: string } | null>(null);
   const [state, setState] = useState<"idle" | "checking" | "known" | "unknown">("idle");
   const asked = useRef("");
+  // the address is looked up a moment after the typing stops, so nothing has to be clicked (Founder, 15 Dec 2026)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
 
   async function look(value: string) {
@@ -27,7 +29,10 @@ export function PassTo({ action, locale, mark, labels }: {
     try {
       const body = new FormData();
       body.set("action", "who"); body.set("locale", locale); body.set("email", v);
-      const res = await fetch(action, { method: "POST", body, credentials: "same-origin", headers: { accept: "application/json" } });
+      const stop = new AbortController();
+      const giveUp = setTimeout(() => stop.abort(), 8000);
+      const res = await fetch(action, { method: "POST", body, credentials: "same-origin", headers: { accept: "application/json" }, signal: stop.signal });
+      clearTimeout(giveUp);
       const data = (await res.json()) as { client: { account: string; person: string } | null };
       if (asked.current !== v) return;
       setWho(data.client); setState(data.client ? "known" : "unknown");
@@ -40,8 +45,13 @@ export function PassTo({ action, locale, mark, labels }: {
       <label className="ms-field">
         <span className="ms-field__l">{labels.email}</span>
         <input name="email" type="email" dir="ltr" className="ms-input" maxLength={200} value={email}
-          onChange={(e) => { setEmail(e.currentTarget.value); asked.current = ""; setState("idle"); setWho(null); }}
-          onBlur={(e) => { void look(e.currentTarget.value); }} />
+          onChange={(e) => {
+            const v = e.currentTarget.value;
+            setEmail(v); asked.current = ""; setState("idle"); setWho(null);
+            if (timer.current) clearTimeout(timer.current);
+            timer.current = setTimeout(() => { void look(v); }, 700);
+          }}
+          onBlur={(e) => { if (timer.current) clearTimeout(timer.current); void look(e.currentTarget.value); }} />
       </label>
       {valid ? (
         <div className={`ms-note ${state === "known" ? "ms-note--ok" : state === "unknown" ? "ms-note--warn" : "ms-note--info"}`} role="status" style={{ gridColumn: "1 / -1" }}>

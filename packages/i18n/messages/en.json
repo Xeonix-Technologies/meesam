@@ -1245,7 +1245,8 @@
       "dismissed": "Watch alert dismissed",
       "relevant": "Watch alert marked relevant",
       "actioned": "Watch alert: opposition recorded"
-    }
+    },
+    "heldByYourOffice": "Your office holds this trademark in its own account. Its owner does not have it on Meesam yet; an owner pass, above, hands it over."
   },
   "settings": {
     "title": "Account Settings",

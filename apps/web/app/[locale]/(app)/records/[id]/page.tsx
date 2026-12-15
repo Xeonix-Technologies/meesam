@@ -934,7 +934,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           <Panel title={t("record.holdingAgency")}>
             {r.holding_agency ? (
               <dl className="ms-kv"><dt>{t("record.agency")}</dt><dd>{pickText(r.holding_agency, locale)}</dd><dt>{t("record.agentOfRecord")}</dt><dd>{r.agent_of_record ? pickText(r.agent_of_record, locale) : "—"}</dd><dt>{t("record.poaLabel")}</dt><dd>{t(`record.poa.${r.poa_state}`)}</dd></dl>
-            ) : <div className="ms-note ms-note--info"><div className="ms-note__t">{t("record.noAgency")}</div></div>}
+            ) : <div className="ms-note ms-note--info"><div className="ms-note__t">{t(agencyHolds ? "record.heldByYourOffice" : "record.noAgency")}</div></div>}
           </Panel>
           {/* an owner appoints an agency on the Agencies page, where the trademarks it manages are chosen: one place for one thing (the button here was a placeholder that did nothing; Founder, 14 Dec 2026, scenario 7 step 6) */}
           {isAgency ? null : (

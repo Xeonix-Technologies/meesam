@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { AuthShell } from "@/components/AuthShell";
 import { getSession } from "@/lib/session";
-import { passAddressee, passOwnerNamed, passPreview } from "@/lib/pass";
+import { passAddressee, passOwnerNamed, passPreview, passState } from "@/lib/pass";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,8 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
   const t = translator(locale);
   const session = await getSession().catch(() => null);
   const pass = code ? await passPreview(code).catch(() => null) : null;
+  // a code that no longer opens: say what became of the pass, not one sentence for every case (Founder, 15 Dec 2026)
+  const gone = code && !pass ? await passState(code).catch(() => null) : null;
   // the owner as the trademark's certificate names it, so the person who opens the pass sees whether it is theirs (0218)
   const ownerNamed = pass ? await passOwnerNamed(code).catch(() => null) : null;
   const owner = session && session.accountKind !== "agency_office" ? session : null;
@@ -33,7 +35,7 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
     <AuthShell locale={locale} path="/pass" title={t("pass.title")}>
       {done === "declined" ? <p className="notice" role="status">{t("pass.declinedDone")}</p> : null}
       {error === "other" ? <p className="error" role="alert">{t("pass.otherShort")}</p> : null}
-      {error === "bad" || (code && !pass && done !== "declined") ? <p className="error" role="alert">{t("pass.bad")}</p> : null}
+      {done !== "declined" && (error === "bad" || (code && !pass)) ? <p className="error" role="alert">{t(gone === "declined" ? "pass.badDeclined" : gone === "used" ? "pass.badUsed" : gone === "ended" ? "pass.badEnded" : "pass.bad")}</p> : null}
       {error === "agency" || (session && !owner) ? <p className="error" role="alert">{t("pass.agency", { name: pickText(session?.accountName, locale), email: session?.email ?? "" })}</p> : null}
       {pass ? (
         <>

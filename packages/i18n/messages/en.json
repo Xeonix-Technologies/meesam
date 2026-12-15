@@ -1911,7 +1911,7 @@
   },
   "pass": {
     "title": "Owner pass",
-    "bad": "This pass is not valid, has already been used or has expired. Ask the agency to issue a new one.",
+    "bad": "This is not a valid pass code. Check it against the e-mail, or ask the agency to issue a new one.",
     "agency": "This pass is for the trademark owner. This browser is signed in as {name} ({email}), an agency account.",
     "intro": "{agency} entered this trademark in Meesam for you. Redeeming the pass attaches it to your own account.",
     "mark": "Trademark",
@@ -1939,7 +1939,10 @@
     "ownerNamed": "Owner named on the certificate",
     "notMine": "This is not my trademark",
     "notMineSub": "Not yours? One press stops this pass and tells {agency}. Nothing is attached to any account.",
-    "declinedDone": "Thank you. The pass no longer works and the agency has been told."
+    "declinedDone": "Thank you. The pass no longer works and the agency has been told.",
+    "badDeclined": "This pass was stopped: the person who opened it said the trademark is not theirs. If that was a mistake, ask the agency to issue a new one.",
+    "badUsed": "This pass has already been used: the trademark was attached to an account. A pass works once.",
+    "badEnded": "This pass no longer works: the agency issued a newer one, or its 30 days ran out. Use the latest e-mail, or ask the agency to issue a new one."
   },
   "twofactor": {
     "title": "Check it is you",

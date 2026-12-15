@@ -67,3 +67,8 @@ export interface PassDeclined { email: string; name: string; locale: string; acc
 export async function declinePass(code: string): Promise<PassDeclined[]> {
   return rows<PassDeclined>(await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT * FROM core.fn_pass_decline(${code})`)));
 }
+
+/** What became of a pass, for the holder of its code: "live", "declined", "used", "ended" (replaced or run out), or null for a code that is no pass (migration 0219). */
+export async function passState(code: string): Promise<"live" | "declined" | "used" | "ended" | null> {
+  return rows<{ s: "live" | "declined" | "used" | "ended" | null }>(await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT core.fn_pass_state(${code}) AS s`)))[0]?.s ?? null;
+}

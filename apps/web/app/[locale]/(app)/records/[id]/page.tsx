@@ -66,7 +66,11 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const t = translator(locale);
   // before activation only the mark's name is shown, with the three tabs activation needs (Founder ruling 27 Nov 2026)
   const inactive = !r.activated_at && !r.terminal;
-  const tabs: readonly (typeof TABS)[number][] = inactive ? ["mark", "certificate", "documents"] : TABS;
+  // A trademark that is not active shows its name, number and client only. One thing more for the agency that entered it
+  // (Founder, 15 Dec 2026: "what if the agent want to send it to the owner to activate and pay?"): the owner pass, and
+  // taking a passed trademark back, so the Agencies tab is offered to the agency with those two panels and nothing else.
+  const passWhileInactive = inactive && session.accountKind === "agency_office" && (session.role === "agency_admin" || session.role === "agent");
+  const tabs: readonly (typeof TABS)[number][] = inactive ? (passWhileInactive ? ["mark", "certificate", "documents", "agencies"] : ["mark", "certificate", "documents"]) : TABS;
   const tab: (typeof TABS)[number] = (tabs as readonly string[]).includes(tabRaw ?? "") ? (tabRaw as (typeof TABS)[number]) : inactive ? "mark" : "overview";
   // the thread with the other side (owner ↔ holding agency); opening the tab marks it read
   const messages = await listMessages(session, id);
@@ -820,13 +824,13 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </Panel>
       ) : null}
 
-      {tab === "agencies" && named.length ? (
+      {tab === "agencies" && !inactive && named.length ? (
         <Panel title={t("instructions.namedTitle")}>
           {named.map((n, k) => <p key={k} className="ms-sub">{t("instructions.namedLine", { office: pickText(n.office, locale), country: n.country ?? "", agency: pickText(n.through, locale) })}</p>)}
         </Panel>
       ) : null}
 
-      {tab === "agencies" && (canInstruct || instructions.length || instrInvites.length) ? (
+      {tab === "agencies" && !inactive && (canInstruct || instructions.length || instrInvites.length) ? (
         <Panel title={t("instructions.onRecord")} sub={r.holds ? t(isAgency ? "instructions.onRecordSub" : "instructions.onRecordSubOwner") : undefined}>
           {saved?.startsWith("instr") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`instructions.saved.${saved}`)}</div></div> : null}
           {error?.startsWith("instr") ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`instructions.errors.${error}`)}</div></div> : null}
@@ -898,6 +902,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
 
       {tab === "agencies" && agencyHolds ? (
         <Panel title={t("record.pass.title")} sub={t("record.pass.sub")}>
+          {inactive ? <div className="ms-note ms-note--info"><div>{t("record.pass.inactiveNote")}</div></div> : null}
           {saved === "passTakenBack" ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t("record.pass.saved.passTakenBack")}</div></div> : null}
           {saved === "pass" || saved === "passSent" || saved === "passNoMail" ? <div className={`ms-note ms-note--${saved === "passNoMail" ? "warn" : "ok"}`} role="status"><div className="ms-note__t">{t(`record.pass.saved.${saved}`)}</div></div> : null}
           {error === "pass" || error === "passEmail" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`record.pass.errors.${error}`)}</div></div> : null}
@@ -923,7 +928,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </Panel>
       ) : null}
 
-      {tab === "agencies" ? (
+      {tab === "agencies" && !inactive ? (
         <div className="ms-grid2">
           <Panel title={t("record.holdingAgency")}>
             {r.holding_agency ? (

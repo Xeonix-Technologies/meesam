@@ -1044,7 +1044,8 @@
       "takeBackTitle": "Take this trademark back",
       "takeBackSub": "This trademark was attached to {owner} with an owner pass your office issued. If it went to the wrong account, you can take it back into your office's own account.",
       "takeBackConfirm": "I understand that {owner} loses this trademark and everything on its record, and that the appointment for it ends.",
-      "takeBack": "Take back"
+      "takeBack": "Take back",
+      "inactiveNote": "This trademark is not active yet. You can hand it over as it is: once the owner has attached it, the owner can activate it and pay, or your office can."
     },
     "priorityClaimed": "Priority is claimed from an earlier application",
     "priorityClaimedHint": "Tick this only if the application claims priority. It opens the registry's deadline for filing the priority document.",

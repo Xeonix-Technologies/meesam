@@ -1736,8 +1736,11 @@
         "required": "Choose an agency account and a name.",
         "unknownName": "No bulletin of this registry prints that name. Choose one from the list.",
         "taken": "That name is already tied to an account. Untie it first.",
-        "generic": "That could not be done. Please try again."
-      }
+        "generic": "That could not be done. Please try again.",
+        "confirm": "Tick the line that names the printed name and the agency, then tie."
+      },
+      "confirm": "I am tying “{name}”, printed on {marks} mark(s), to {agency}. That agency will see those marks.",
+      "confirmUnlisted": "“{name}” is not one of the names offered: it is already tied, rarely printed, or spelled differently. Tick only if this is the name you mean, for {agency}."
     }
   },
   "links": {

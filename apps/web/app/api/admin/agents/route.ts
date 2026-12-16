@@ -24,6 +24,8 @@ export async function POST(req: Request) {
       const accountId = String(form.get("account_id") ?? "");
       const name = String(form.get("name") ?? "").trim().slice(0, 300);
       if (!/^[0-9a-f-]{36}$/.test(accountId) || !registry || !name) return go(req, back, { ...more, error: "required" });
+      // the tie is made only once staff have ticked the line that names the printed name and the agency (Founder, 16 Dec 2026)
+      if (form.get("confirm") !== "1") return go(req, back, { ...more, error: "confirm" });
       await addAgentLink(session, accountId, registry, name);
       return go(req, back, { ...more, saved: "tied" });
     }

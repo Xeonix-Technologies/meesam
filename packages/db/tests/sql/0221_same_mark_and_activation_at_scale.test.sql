@@ -24,7 +24,7 @@ INSERT INTO core.mark_family (id, owner_account_id, name, mark_type)
   SELECT ('00000000-0000-0000-0221-' || lpad(n::text, 12, '0'))::uuid, '00000000-0000-0000-0000-000000221a00', jsonb_build_object('en', 'Scale ' || (n % 50)), 'word' FROM generate_series(1, 5000) n;
 -- four in five hold the number as their registration number too, one in five only as the application number
 INSERT INTO core.record (mark_family_id, registry_id, entry_mode, paid_state, mark_text, application_no, registration_no)
-  SELECT ('00000000-0000-0000-0221-' || lpad(n::text, 12, '0'))::uuid, t.registry_id, 'existing', 'free_loaded', jsonb_build_object('en', 'Scale ' || (n % 50)), (2210000 + n)::text, CASE WHEN n % 5 <> 0 THEN (2210000 + n)::text END
+  SELECT ('00000000-0000-0000-0221-' || lpad(n::text, 12, '0'))::uuid, t.registry_id, 'bulk_import', 'free_loaded', jsonb_build_object('en', 'Scale ' || (n % 50)), (2210000 + n)::text, CASE WHEN n % 5 <> 0 THEN (2210000 + n)::text END
     FROM _t t, generate_series(1, 5000) n;
 ANALYZE core.record;
 ANALYZE watch.published_mark;

@@ -148,6 +148,13 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
   if (step === 4) {
     const st = d.stage;
     const dateInput = (name: keyof typeof d) => <input id={name} name={name} type="date" max="9999-12-31" defaultValue={(d[name] as string | undefined) ?? ""} dir="ltr" />;
+    // The end of the opposition window is worked out from the registry's own rules, so the page says the date instead of
+    // leaving the box empty without a word (Founder, 16 Dec 2026). Null where the registry's period is not verified: there
+    // the user enters the date, and Meesam supplies no default (rule 4).
+    const oppositionEnd = d.registry_code && d.publication_date && !d.opposition_end && /^\d{4}-\d{2}-\d{2}$/.test(String(d.publication_date))
+      ? ((await withAccount(db(), { accountId: session.accountId, userId: session.userId }, (tx) => tx.execute(sql`
+          SELECT watch.fn_opposition_deadline(g.id, ${String(d.publication_date)}::date)::text AS due FROM registry.registry g WHERE g.code = ${d.registry_code}`)).catch(() => [])) as unknown as { due: string | null }[])[0]?.due ?? null
+      : null;
     return (
       <WizardFrame back={back} oneManager={d._one_manager} t={t} locale={locale} draftId={draftId} step={4} title={title} error={error} notice={notice}>
         <form method="post" action={action} className="form">
@@ -160,7 +167,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
           {reachedAtLeast(st, "published") ? (
             <div className="grid-2">
               <Field label={t("intake.publicationDate")} name="publication_date" required={false} hint={readFrom("publication_date")}>{dateInput("publication_date")}</Field>
-              <Field label={t("intake.oppositionEnd")} name="opposition_end" required={false} hint={readFrom("opposition_end") ?? t("intake.oppositionEndHint")}>{dateInput("opposition_end")}</Field>
+              <Field label={t("intake.oppositionEnd")} name="opposition_end" required={false} hint={readFrom("opposition_end") ?? (oppositionEnd ? t("intake.oppositionEndComputed", { date: formatDate(oppositionEnd, locale) }) : t("intake.oppositionEndHint"))}>{dateInput("opposition_end")}</Field>
             </div>
           ) : null}
           {reachedAtLeast(st, "registered") ? (

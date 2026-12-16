@@ -724,7 +724,8 @@
       "body": "“{file}” is a document of number {document}, but this entry is for number {entry}. Nothing was taken from it, so the two marks are not mixed. Which mark is this entry for?",
       "useDocument": "It is for {document}: use this document",
       "keepEntry": "Keep {entry} and remove this document"
-    }
+    },
+    "oppositionEndComputed": "Meesam works it out from the registry's rules: {date}, counted from the publication date. Leave the box empty to use it; type a date only if the registry gave you a different one."
   },
   "checks": {
     "filing_after_later": "The filing date is after the {later} — a mark cannot be filed after it was accepted, published or registered.",

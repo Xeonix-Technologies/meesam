@@ -34,15 +34,20 @@ export default async function AppLayout({ children, params }: { children: ReactN
   const isAdmin = session.role === "company_admin" || session.role === "agency_admin";
   const acc = pickText(session.accountName, locale);
   // the account's trademarks sit under Portfolio so a record is one click away from any page
-  const isStaff = (await staffRoles(session).catch((): StaffRole[] => [])).includes("system_admin");
-  const shared = session.verificationStatus === "verified" ? await anySharedIssue().catch(() => false) : false;
+  // each part of the frame is timed too: a slow frame makes every page slow (Founder, 16 Dec 2026)
+  const took: Record<string, number> = {};
+  const timed = async <T,>(part: string, load: () => Promise<T>): Promise<T> => { const at = Date.now(); try { return await load(); } finally { took[part] = Date.now() - at; } };
+  const isStaff = (await timed("staff", () => staffRoles(session).catch((): StaffRole[] => []))).includes("system_admin");
+  const shared = session.verificationStatus === "verified" ? await timed("shared", () => anySharedIssue().catch(() => false)) : false;
   const noMarks: { marks: NavMark[]; total: number } = { marks: [], total: 0 };
-  const { marks, total: markCount } = session.verificationStatus === "verified" ? await listNavMarks(session, NAV_MARKS).catch(() => noMarks) : noMarks;
-  const unread = Object.fromEntries((session.verificationStatus === "verified" ? await unreadByRecord(session).catch(() => []) : []).map((u) => [u.record_id, u.n]));
+  const { marks, total: markCount } = session.verificationStatus === "verified" ? await timed("menu", () => listNavMarks(session, NAV_MARKS).catch(() => noMarks)) : noMarks;
+  const unread = Object.fromEntries((session.verificationStatus === "verified" ? await timed("unread", () => unreadByRecord(session).catch(() => [])) : []).map((u) => [u.record_id, u.n]));
   // the basket shows in the menu only while the account has marks waiting for activation (migration 0104)
-  const act = session.verificationStatus === "verified" ? await activationCounts(session).catch(() => ({ waiting: 0, ready: 0, in_basket: 0 })) : { waiting: 0, ready: 0, in_basket: 0 };
-  const requests = session.verificationStatus === "verified" ? await pendingAppointmentCount(session).catch(() => 0) : 0;
-  const instructions = session.verificationStatus === "verified" ? await pendingInstructionCount(session).catch(() => 0) : 0;
+  const act = session.verificationStatus === "verified" ? await timed("activation", () => activationCounts(session).catch(() => ({ waiting: 0, ready: 0, in_basket: 0 }))) : { waiting: 0, ready: 0, in_basket: 0 };
+  const requests = session.verificationStatus === "verified" ? await timed("requests", () => pendingAppointmentCount(session).catch(() => 0)) : 0;
+  const instructions = session.verificationStatus === "verified" ? await timed("instructions", () => pendingInstructionCount(session).catch(() => 0)) : 0;
+  const tookAll = Object.values(took).reduce((a, b) => a + b, 0);
+  if (tookAll > 1500) console.log(`frame.timing total=${tookAll} ${Object.entries(took).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join(" ")}`);
   const badge = <RequestsBadge label={t("dashboard.pendingKinds.appointments", { n: "{n}" })} />;
   return (
     <div className="app ms-shell" data-bg={await myAppearance(session)}>

@@ -31,7 +31,7 @@ export async function countSameMarks(s: Session, recordId?: string): Promise<num
   try {
     return rows<{ n: number }>(await withAccount(db(), ctx(s), async (tx) => { await tx.execute(sql`SET LOCAL statement_timeout = 4000`); return tx.execute(sql`SELECT count(*)::int AS n FROM watch.fn_same_mark_others(${recordId ?? null}::uuid)`); }))[0]?.n ?? 0;
   } catch (e) {
-    console.error(JSON.stringify({ level: "error", at: "sameMark.count", message: (e as Error).message }));
+    console.error(`sameMark.count failed: ${String(((e as { cause?: { message?: string } }).cause?.message) ?? (e as Error).message).slice(0, 160)}`);
     return 0;
   }
 }

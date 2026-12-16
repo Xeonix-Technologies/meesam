@@ -59,7 +59,9 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   const inBulletins = isAgency && session.role !== "viewer" ? await timed("agentMarks", () => countAgentMarks(session)) : 0;
   // owners and agencies are told of the other numbers the registry printed for a mark they hold (Founder rulings 7 Dec 2026)
   const sameMarks = session.verificationStatus === "verified" ? await timed("sameMarks", () => countSameMarks(session)) : 0;
-  if (Object.values(took).reduce((a, b) => a + b, 0) > 1500) console.log(JSON.stringify({ level: "warn", at: "dashboard.timing", ms: took }));
+  // short and with the slowest part first, so the whole of it shows in a log viewer that cuts long lines
+  const tookAll = Object.values(took).reduce((a, b) => a + b, 0);
+  if (tookAll > 1500) console.log(`dashboard.timing total=${tookAll} ${Object.entries(took).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join(" ")}`);
   const acc = pickText(session.accountName, locale) || session.userName;
   const actions = (
     <>

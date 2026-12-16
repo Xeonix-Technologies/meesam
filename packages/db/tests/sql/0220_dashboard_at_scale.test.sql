@@ -11,10 +11,11 @@ INSERT INTO core.account (id, kind, name, country, verified_at, verification_met
   ('00000000-0000-0000-0000-000000220a00', 'agency_office', '{"en": "Agency 220"}', 'AE', now(), 'staff', 'verified');
 INSERT INTO core.app_user (id, account_id, email, name, role, status) VALUES
   ('00000000-0000-0000-0000-000000220c00', '00000000-0000-0000-0000-000000220a00', 'agent@x220.test', 'Agent', 'agency_admin', 'active');
-INSERT INTO core.mark_family (id, owner_account_id, name, mark_type) VALUES ('00000000-0000-0000-0000-000000220f01', '00000000-0000-0000-0000-000000220a00', '{"en": "bulk"}', 'word');
--- 5,000 trademarks that are not active, as a bulk import leaves them
+-- 5,000 trademarks that are not active, as a bulk import leaves them (one family each: a family holds one record per registry)
+INSERT INTO core.mark_family (id, owner_account_id, name, mark_type)
+  SELECT ('00000000-0000-0000-0220-' || lpad(n::text, 12, '0'))::uuid, '00000000-0000-0000-0000-000000220a00', jsonb_build_object('en', 'Bulk ' || n), 'word' FROM generate_series(1, 5000) n;
 INSERT INTO core.record (mark_family_id, registry_id, entry_mode, paid_state, mark_text, application_no, registration_no)
-  SELECT '00000000-0000-0000-0000-000000220f01', g.id, 'existing', 'free_loaded', jsonb_build_object('en', 'Bulk ' || n), (920000 + n)::text, CASE WHEN n % 5 <> 0 THEN (920000 + n)::text END
+  SELECT ('00000000-0000-0000-0220-' || lpad(n::text, 12, '0'))::uuid, g.id, 'existing', 'free_loaded', jsonb_build_object('en', 'Bulk ' || n), (920000 + n)::text, CASE WHEN n % 5 <> 0 THEN (920000 + n)::text END
     FROM registry.registry g, generate_series(1, 5000) n WHERE g.code = 'AE';
 ANALYZE core.record;
 SET LOCAL ROLE meesam_app;

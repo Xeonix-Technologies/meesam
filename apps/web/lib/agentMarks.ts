@@ -29,7 +29,7 @@ export async function listAgentMarks(s: Session): Promise<AgentMark[]> {
 export async function countAgentMarks(s: Session): Promise<number> {
   if (s.accountKind !== "agency_office") return 0;
   try {
-    return rows<{ n: number }>(await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`SELECT count(*)::int AS n FROM watch.fn_agent_marks()`)))[0]?.n ?? 0;
+    return rows<{ n: number }>(await withAccount(db(), { accountId: s.accountId, userId: s.userId }, async (tx) => { await tx.execute(sql`SET LOCAL statement_timeout = 4000`); return tx.execute(sql`SELECT count(*)::int AS n FROM watch.fn_agent_marks()`); }))[0]?.n ?? 0;
   } catch (e) {
     console.error(JSON.stringify({ level: "error", at: "agentMarks.count", message: (e as Error).message }));
     return 0;

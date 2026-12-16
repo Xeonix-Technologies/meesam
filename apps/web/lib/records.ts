@@ -504,8 +504,11 @@ export interface DashboardData {
 
 export async function dashboard(s: Session): Promise<DashboardData> {
   return withAccount(db(), ctx(s), async (tx) => {
+    // each part's time, logged when the whole is slow (Founder, 16 Dec 2026): parts only, no account and no trademark
+    const ms: Record<string, number> = {}; let at = Date.now();
+    const lap = (part: string) => { ms[part] = Date.now() - at; at = Date.now(); };
     // a mark not yet activated shows its name only (Founder ruling 27 Nov 2026): it is left out of the stage counts and the dates
-    const counts = rows(await tx.execute(sql`SELECT r.stage, count(*)::int AS n FROM core.record r WHERE r.activated_at IS NOT NULL OR r.terminal GROUP BY r.stage`));
+    const counts = rows(await tx.execute(sql`SELECT r.stage, count(*)::int AS n FROM core.record r WHERE r.activated_at IS NOT NULL OR r.terminal GROUP BY r.stage`)); lap("counts");
     const next = rows(await tx.execute(sql`
       SELECT n.timer_id, n.record_id, n.timer_type, n.due_date, n.days_remaining, n.mark_text, n.registry_code, n.awaiting_user_entry,
              (SELECT v.stage FROM core.v_record_state v WHERE v.record_id = n.record_id) AS stage,
@@ -516,15 +519,16 @@ export async function dashboard(s: Session): Promise<DashboardData> {
         FROM (SELECT DISTINCT ON (d.record_id) d.* FROM core.v_next_dates d JOIN core.record ra ON ra.id = d.record_id AND ra.activated_at IS NOT NULL
                WHERE d.due_date IS NOT NULL OR d.awaiting_user_entry
               ORDER BY d.record_id, d.awaiting_user_entry DESC, d.due_date NULLS LAST) n
-       ORDER BY n.awaiting_user_entry DESC, n.due_date NULLS LAST LIMIT 7`));
-    const alerts = rows(await tx.execute(sql`SELECT count(*)::int AS n FROM watch.alert WHERE status = 'new'`))[0];
+       ORDER BY n.awaiting_user_entry DESC, n.due_date NULLS LAST LIMIT 7`)); lap("next");
+    const alerts = rows(await tx.execute(sql`SELECT count(*)::int AS n FROM watch.alert WHERE status = 'new'`))[0]; lap("alerts");
     const pending = rows(await tx.execute(sql`
       SELECT (SELECT count(*)::int FROM core.quote q JOIN core.quote_request qr ON qr.id = q.quote_request_id WHERE qr.owner_account_id = ${s.accountId}::uuid AND q.status = 'sent') AS quotes_received,
              (SELECT count(*)::int FROM core.appointment WHERE status = 'requested'
                 AND requested_by <> (CASE WHEN agency_account_id = ${s.accountId}::uuid THEN 'agency' ELSE 'owner' END)::core.party_side) AS appointments_requested,
              (SELECT count(*)::int FROM core.v_record_state WHERE paid_state = 'read_only_unpaid') AS unpaid_records,
              (SELECT count(*)::int FROM core.v_record_state v JOIN core.record ra ON ra.id = v.record_id AND ra.activated_at IS NOT NULL WHERE v.awaiting_deadline_entry) AS awaiting_deadlines,
-             (SELECT count(*)::int FROM core.v_record_state WHERE has_suggestions) AS suggestions`))[0]!;
+             (SELECT count(*)::int FROM core.v_record_state WHERE has_suggestions) AS suggestions`))[0]!; lap("pending");
+    if (Object.values(ms).reduce((a, b) => a + b, 0) > 1500) console.log(JSON.stringify({ level: "warn", at: "dashboard.main", ms }));
     const stageCounts: Record<string, number> = {};
     for (const c of counts) stageCounts[String(c.stage)] = Number(c.n);
     return { stageCounts, nextDates: next as unknown as DashboardData["nextDates"], newAlerts: Number(alerts?.n ?? 0), pending: pending as unknown as DashboardData["pending"] };

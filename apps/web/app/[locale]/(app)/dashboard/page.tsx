@@ -34,7 +34,11 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   if (session.verificationStatus !== "verified") redirect(`/${locale}/verification`);
   const t = translator(locale);
   // the backup e-mail (migration 0196): asked for until it is given; a warning while the main address does not receive
-  const bk = await myBackup(session);
+  // How long each part of the Dashboard takes (Founder, 16 Dec 2026: two minutes with 5,000 trademarks). A slow load
+  // writes one line to the log with the parts' times and nothing else: no account, no trademark.
+  const took: Record<string, number> = {};
+  const timed = async <T,>(part: string, load: () => Promise<T>): Promise<T> => { const at = Date.now(); try { return await load(); } finally { took[part] = Date.now() - at; } };
+  const bk = await timed("backup", () => myBackup(session));
   const backupNote = bk.bounced_at
     ? <div className="ms-note ms-note--warn" role="alert"><div className="ms-note__t">{t(bk.backup_email && bk.confirmed ? "dashboard.backup.bouncedBackup" : "dashboard.backup.bouncedNoBackup", { main: session.email, backup: bk.backup_email ?? "" })} <Link href={`/${locale}/settings#backup`} className="ms-link">{t("dashboard.backup.open")}</Link></div></div>
     : !bk.backup_email
@@ -43,18 +47,19 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
         ? <p className="ms-sub">{t("dashboard.backup.waiting", { backup: bk.backup_email })} <Link href={`/${locale}/settings#backup`} className="ms-link">{t("dashboard.backup.open")}</Link></p>
         : null;
   const isAgency = session.accountKind === "agency_office";
-  const data = await dashboard(session);
-  const calMine = session.verificationStatus === "verified" ? await calendarMine(session) : null;
-  const unread = await unreadByRecord(session).catch(() => []);
+  const data = await timed("main", () => dashboard(session));
+  const calMine = session.verificationStatus === "verified" ? await timed("calendar", () => calendarMine(session)) : null;
+  const unread = await timed("unread", () => unreadByRecord(session).catch(() => []));
   // an owner pass opened before logging in or registering is still waiting in this browser
   const heldCode = isAgency ? null : (await cookies()).get("ms_pass_hold")?.value ?? null;
   const heldFor = heldCode ? await passAddressee(heldCode, session.email).catch(() => null) : null;
   const heldPass = heldCode && (heldFor === "named" || heldFor === "open") ? await passPreview(heldCode).catch(() => null) : null;
   const total = Object.values(data.stageCounts).reduce((a, b) => a + b, 0);
   // an agency is reminded of its own marks in the bulletins that are not in its account yet (Founder, 30 Nov 2026)
-  const inBulletins = isAgency && session.role !== "viewer" ? await countAgentMarks(session) : 0;
+  const inBulletins = isAgency && session.role !== "viewer" ? await timed("agentMarks", () => countAgentMarks(session)) : 0;
   // owners and agencies are told of the other numbers the registry printed for a mark they hold (Founder rulings 7 Dec 2026)
-  const sameMarks = session.verificationStatus === "verified" ? await countSameMarks(session) : 0;
+  const sameMarks = session.verificationStatus === "verified" ? await timed("sameMarks", () => countSameMarks(session)) : 0;
+  if (Object.values(took).reduce((a, b) => a + b, 0) > 1500) console.log(JSON.stringify({ level: "warn", at: "dashboard.timing", ms: took }));
   const acc = pickText(session.accountName, locale) || session.userName;
   const actions = (
     <>

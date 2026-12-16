@@ -29,7 +29,7 @@ export async function listSameMarks(s: Session, recordId?: string): Promise<Same
 /** How many there are (the Dashboard note, and the line on a trademark's page). A failure shows nothing, never an error page. */
 export async function countSameMarks(s: Session, recordId?: string): Promise<number> {
   try {
-    return rows<{ n: number }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT count(*)::int AS n FROM watch.fn_same_mark_others(${recordId ?? null}::uuid)`)))[0]?.n ?? 0;
+    return rows<{ n: number }>(await withAccount(db(), ctx(s), async (tx) => { await tx.execute(sql`SET LOCAL statement_timeout = 4000`); return tx.execute(sql`SELECT count(*)::int AS n FROM watch.fn_same_mark_others(${recordId ?? null}::uuid)`); }))[0]?.n ?? 0;
   } catch (e) {
     console.error(JSON.stringify({ level: "error", at: "sameMark.count", message: (e as Error).message }));
     return 0;

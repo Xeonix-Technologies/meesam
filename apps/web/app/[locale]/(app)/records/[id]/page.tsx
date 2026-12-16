@@ -273,7 +273,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         <div id="activation" className={`ms-note ms-note--${r.activation_requested_at || act.ready ? "info" : "warn"}`}><div>
           <div className="ms-note__t">{t(r.activation_requested_at ? "record.activation.inBasketTitle" : act.ready ? "record.activation.readyTitle" : "record.activation.title")}</div>
           {/* the number became active on another holder's trademark (migration 0111): this copy cannot be activated */}
-          {act.number_taken ? <div style={{ margin: "6px 0", fontWeight: 600, fontSize: "1.05em", lineHeight: 1.5 }}>{t("record.activation.numberTaken")}</div> : null}
+          {act.number_taken ? <div style={{ margin: "6px 0", fontWeight: 600, fontSize: "1.05em", lineHeight: 1.5 }}>{t(session.accountKind === "agency_office" ? "record.activation.numberTaken" : "record.activation.numberTakenOwner")}</div> : null}
           {/* no number yet (migration 0124): the mark is kept, and is activated once its application number is entered */}
           {act.has_number === false ? <div style={{ margin: "6px 0", fontWeight: 600, lineHeight: 1.5 }}>{t("record.activation.numberMissing")}</div> : null}
           {r.activation_requested_at ? (

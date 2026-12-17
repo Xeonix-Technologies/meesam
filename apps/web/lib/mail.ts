@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { withRole } from "@meesam/db";
-import { pickText, translator, type Locale } from "@meesam/i18n";
+import { pickText, translator, type Locale, formatDateTime } from "@meesam/i18n";
 import { db } from "./db";
 
 /**
@@ -138,6 +138,18 @@ export async function sendFeedbackNoticeMail(to: string, name: string, locale: L
   const what = kind === "contact" ? t("mail.feedbackNotice.contact", { topic: t(`contact.topics.${topic ?? "other"}`) }) : t("mail.feedbackNotice.feedback");
   const body = t("mail.feedbackNotice.body", { name, what, link });
   await sendMail(to, t("mail.feedbackNotice.subject"), body, mailHtml(locale, body, link, t("mail.feedbackNotice.button")));
+}
+
+/**
+ * Tells the writer of a feedback note that Meesam received it (Founder ruling 17 Dec 2026): when, the words sent, how many
+ * screenshots, and that the form is not a support channel. An acknowledgement, not a reply; signed-in users only (a
+ * visitor's Contact form address is typed by hand and not confirmed, so nothing is sent to it).
+ */
+export async function sendFeedbackReceivedMail(to: string, name: string, locale: Locale, text: string, shots: number): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/dashboard`;
+  const body = t("mail.feedbackReceived.body", { name, when: formatDateTime(new Date(), locale), text, shots: shots > 0 ? t("mail.feedbackReceived.shots", { n: shots }) : "" });
+  await sendMail(to, t("mail.feedbackReceived.subject"), body, mailHtml(locale, body, link, t("mail.feedbackReceived.button")));
 }
 
 /** Tells a System Administrator that an account has confirmed its e-mail and waits under Account verification (migration 0215): the kind of account and a link; the account's details stay in Meesam. */

@@ -56,6 +56,13 @@ export async function POST(req: Request) {
       }
     }
     await notifyStaffOfFeedback("feedback", null);
+    // the writer is told that the note arrived (Founder ruling 17 Dec 2026); a failure to send never fails the note
+    try {
+      const { sendFeedbackReceivedMail } = await import("@/lib/mail");
+      await sendFeedbackReceivedMail(session.email, session.userName, locale === "ar" ? "ar" : "en", body, lost ? 0 : shots.length);
+    } catch (e) {
+      console.error(JSON.stringify({ level: "warn", at: "feedback.received", message: (e as Error).message }));
+    }
     return go(req, back, { saved: lost ? "noShots" : "1" });
   } catch (e) {
     console.error(JSON.stringify({ level: "error", at: "feedback", message: (e as Error).message }));

@@ -527,6 +527,12 @@
       "subject": "The pass for {mark} was declined",
       "body": "Hello {name},\n\nThe owner pass your office issued for the trademark {mark}, sent to {address}, was opened by someone who said the trademark is not theirs. The pass no longer works and the trademark stays in your office's account.\n\nCheck the address, then issue a new pass:\n{link}\n\nMeesam",
       "button": "Open the trademark"
+    },
+    "feedbackReceived": {
+      "subject": "Meesam received your feedback",
+      "shots": "\n\nScreenshots received: {n}",
+      "body": "Hello {name},\n\nMeesam received your feedback on {when}. Thank you. Our staff read every message.\n\nWhat you wrote:\n\n{text}{shots}\n\nThis form is not a support channel and gets no individual reply. For a technical or payment problem, write to info@meesam.ae.\n\nMeesam",
+      "button": "Open Meesam"
     }
   },
   "portfolio": {

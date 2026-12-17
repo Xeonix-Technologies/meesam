@@ -12,6 +12,9 @@ export const dynamic = "force-dynamic";
 const size = (b: string | null) => { const n = Number(b ?? 0); return !n ? "—" : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`; };
 
 /** Operations Console → Publications inbox (Section 9A): every issue received, newest first, with its file and its stage. */
+/** The issue number as a file's name gives it: the last run of two or more digits ("Publication - 2_ 363نشرة_.zip" gives 363). The lead may change it. */
+const issueFromName = (name: string): string => (name.replace(/\.[A-Za-z0-9]+$/, "").match(/\d{2,}/g) ?? []).pop() ?? "";
+
 export default async function OpsInbox({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { locale } = await params;
   const { saved, error } = await searchParams;
@@ -45,7 +48,7 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
                       <input type="hidden" name="locale" value={locale} /><input type="hidden" name="source" value={x.id} />
                       <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.issue")}</span><input className="ms-input" name="issue_no" required maxLength={80} dir="ltr" placeholder={typeof x.fetch_spec.start_issue === "string" ? x.fetch_spec.start_issue : undefined} /></label>
                       <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.issueDate")}</span><input className="ms-input" name="published_on" type="date" required max={today} /></label>
-                      <label className="ms-field"><span className="ms-field__l">{t(String(x.fetch_spec.container ?? "pdf") === "pdf" ? "ops.manual.file" : "ops.manual.fileOrPdf", { kind: String(x.fetch_spec.container ?? "pdf").toUpperCase() })}</span><FileDrop hint={t("common.dropHint")} folderHint={t("common.dropFolder")} className="ms-input" name="file" required accept={String(x.fetch_spec.container ?? "pdf") === "pdf" ? ".pdf" : `.${String(x.fetch_spec.container)},.pdf`} /></label>
+                      <label className="ms-field"><span className="ms-field__l">{t(String(x.fetch_spec.container ?? "pdf") === "pdf" ? "ops.manual.file" : "ops.manual.fileOrPdf", { kind: ["rar", "zip"].includes(String(x.fetch_spec.container)) ? "RAR / ZIP" : String(x.fetch_spec.container ?? "pdf").toUpperCase() })}</span><FileDrop hint={t("common.dropHint")} folderHint={t("common.dropFolder")} className="ms-input" name="file" required accept={String(x.fetch_spec.container ?? "pdf") === "pdf" ? ".pdf" : ".rar,.zip,.pdf"} /></label>
                       <button type="submit" className="ms-btn">{t("ops.manual.addBtn")}</button>
                     </form>
                   ) : null}
@@ -85,7 +88,7 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
                         <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={x.id} />
                         <label className="ms-field"><span className="ms-field__l">{t("ops.mail.source")}</span>
                           <select className="ms-input" name="source" required>{byHand.map((b) => <option key={b.id} value={b.id}>{b.code} · {t(`ops.streams.${b.stream}`)}</option>)}</select></label>
-                        <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.issue")}</span><input className="ms-input" name="issue_no" required maxLength={80} dir="ltr" /></label>
+                        <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.issue")}</span><input className="ms-input" name="issue_no" required maxLength={80} dir="ltr" defaultValue={issueFromName(x.file_name)} /></label>
                         <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.issueDate")}</span><input className="ms-input" name="published_on" type="date" required max={today} /></label>
                         <button type="submit" className="ms-btn">{t("ops.manual.addBtn")}</button>
                       </form>

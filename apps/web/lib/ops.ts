@@ -327,6 +327,15 @@ export async function addManualIssue(s: Session, sourceId: string, issueNo: stri
   // RULING NEEDED: confirm that the temporary collection by hand may take the PDF from inside the registry's archive.
   const isPdf = body.length >= 4 && body[0] === 0x25 && body[1] === 0x50 && body[2] === 0x44 && body[3] === 0x46;
   if (src.container !== "pdf" && isPdf) src.container = "pdf", src.min_bytes = null;
+  // A registry that publishes an archive may change the archive's kind: since MoET's new system (7 Dec 2026) the UAE
+  // bulletin arrives as a .zip of a few megabytes where it was a .rar of 25. An archive source therefore takes either
+  // archive, recorded as what it is; the reader opens both the same way. The old archive's minimum size was the old
+  // file's and does not apply to the other kind; the ordinary minimum for an issue does. (Founder, 17 Dec 2026: the
+  // first file of the new system was refused as "not what this registry publishes".)
+  const isZip = body.length >= 4 && body[0] === 0x50 && body[1] === 0x4b && body[2] === 0x03 && body[3] === 0x04;
+  const isRar = body.length >= 6 && body[0] === 0x52 && body[1] === 0x61 && body[2] === 0x72 && body[3] === 0x21;
+  if (src.container === "rar" && isZip) src.container = "zip", src.min_bytes = null;
+  else if (src.container === "zip" && isRar) src.container = "rar", src.min_bytes = null;
   const problem = shapeProblem(body.subarray(0, 8), body.length, publishedOn, { container: src.container, min_bytes: src.min_bytes ?? undefined });
   if (problem) return { ok: false, problem: /future/.test(problem) ? "date" : "shape", detail: problem };
   let bucket;

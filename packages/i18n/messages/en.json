@@ -1678,7 +1678,9 @@
       "text": "Message",
       "signedOut": "From the Contact form, signed out",
       "openShot": "Open the screenshot",
-      "shot": "Screenshot {n}"
+      "shot": "Screenshot {n}",
+      "new": "New",
+      "fresh": "{n} new since you last opened this page."
     },
     "certificates": {
       "title": "Certificates",

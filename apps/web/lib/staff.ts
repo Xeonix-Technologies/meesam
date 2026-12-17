@@ -148,9 +148,18 @@ export async function listFeedback(): Promise<FeedbackItem[]> {
       FROM platform.feedback f ORDER BY f.created_at DESC LIMIT 200`)));
 }
 
-/** One screenshot of a feedback note, by its place in the note (1 to 3). */
+/** How many messages arrived since this login last opened System Admin, Feedback (migration 0223). */
+export async function feedbackNewCount(userId: string): Promise<number> {
+  return Number(rows<{ n: number }>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT platform.fn_feedback_new_count(${userId}::uuid) AS n`)))[0]?.n ?? 0);
+}
+/** Opening the page: the time of the visit before this one (null at a first visit); this visit is recorded. */
+export async function feedbackSeen(userId: string): Promise<string | null> {
+  return rows<{ t: string | null }>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT platform.fn_feedback_seen(${userId}::uuid) AS t`)))[0]?.t ?? null;
+}
+
+/** One screenshot of a feedback note, by its place in the note (1 to 3). The place is cast to a number: sent as text it is read as a key's name and finds nothing. */
 export async function feedbackAttachment(id: string, n: number): Promise<{ key: string; type: string } | null> {
-  const r = rows<{ a: { key?: string; type?: string } | null }>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT attachments -> ${n - 1} AS a FROM platform.feedback WHERE id = ${id}::uuid`)))[0]?.a;
+  const r = rows<{ a: { key?: string; type?: string } | null }>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT attachments -> (${n - 1})::int AS a FROM platform.feedback WHERE id = ${id}::uuid`)))[0]?.a;
   return r?.key && r.type && /^image\/(png|jpeg|webp)$/.test(r.type) ? { key: r.key, type: r.type } : null;
 }
 

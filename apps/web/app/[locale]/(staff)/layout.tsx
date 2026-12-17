@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { isLocale, translator, type Locale } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
-import { staffRoles } from "@/lib/staff";
+import { staffRoles, feedbackNewCount } from "@/lib/staff";
 import { NavLink } from "@/components/NavLink";
 import { BackButton } from "@/components/BackButton";
 import { Logo } from "@/components/Logo";
@@ -28,6 +28,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
   if (!roles.includes("system_admin")) { if (roles.includes("watch_lead") || roles.includes("publication_reviewer")) redirect(`/${locale}/ops`); notFound(); }
   const t = translator(locale);
   const other: Locale = locale === "ar" ? "en" : "ar";
+  const newFeedback = await feedbackNewCount(session.userId).catch(() => 0);
   return (
     <div className="app ms-shell" data-bg={await myAppearance(session)}>
       <header className="ms-top">
@@ -47,7 +48,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
         <NavLink href={`/${locale}/admin/certificates`}>{t("admin.nav.certificates")}</NavLink>
         <NavLink href={`/${locale}/admin/agents`}>{t("admin.nav.agents")}</NavLink>
         <NavLink href={`/${locale}/admin/backups`}>{t("admin.nav.backups")}</NavLink>
-        <NavLink href={`/${locale}/admin/feedback`}>{t("admin.nav.feedback")}</NavLink>
+        <NavLink href={`/${locale}/admin/feedback`}><span>{t("admin.nav.feedback")}</span>{newFeedback ? <span className="nav-badge" title={t("admin.feedback.fresh", { n: newFeedback })}>{newFeedback}</span> : null}</NavLink>
         <Link href={`/${locale}/settings`} className="ms-nav__item">{t("admin.nav.myLogin")}</Link>
         {roles.includes("watch_lead") || roles.includes("publication_reviewer") ? <Link href={`/${locale}/ops`} className="ms-nav__item nav-sub--more">{t("ops.title")}</Link> : null}
         {session.isStaff ? null : <Link href={`/${locale}/dashboard`} className="ms-nav__item nav-sub--more">{t("admin.nav.back")}</Link>}

@@ -1,3 +1,5 @@
+import { PageTiming } from "@/components/PageTiming";
+import { pageExpectedMs } from "@/lib/staff";
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
 import { myAppearance } from "@/lib/appearance";
@@ -48,12 +50,13 @@ export default async function StaffLayout({ children, params }: { children: Reac
         <NavLink href={`/${locale}/admin/certificates`}>{t("admin.nav.certificates")}</NavLink>
         <NavLink href={`/${locale}/admin/agents`}>{t("admin.nav.agents")}</NavLink>
         <NavLink href={`/${locale}/admin/backups`}>{t("admin.nav.backups")}</NavLink>
-        <NavLink href={`/${locale}/admin/feedback`}><span>{t("admin.nav.feedback")}</span>{newFeedback ? <span className="nav-badge" title={t("admin.feedback.fresh", { n: newFeedback })}>{newFeedback}</span> : null}</NavLink>
+        <NavLink href={`/${locale}/admin/pages`}>{t("admin.nav.pages")}</NavLink>
+          <NavLink href={`/${locale}/admin/feedback`}><span>{t("admin.nav.feedback")}</span>{newFeedback ? <span className="nav-badge" title={t("admin.feedback.fresh", { n: newFeedback })}>{newFeedback}</span> : null}</NavLink>
         <Link href={`/${locale}/settings`} className="ms-nav__item">{t("admin.nav.myLogin")}</Link>
         {roles.includes("watch_lead") || roles.includes("publication_reviewer") ? <Link href={`/${locale}/ops`} className="ms-nav__item nav-sub--more">{t("ops.title")}</Link> : null}
         {session.isStaff ? null : <Link href={`/${locale}/dashboard`} className="ms-nav__item nav-sub--more">{t("admin.nav.back")}</Link>}
       </nav>
-      <main className="ms-main app-main"><BackButton label={t("common.back")} />{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
+      <main className="ms-main app-main"><PageTiming expectedMs={await pageExpectedMs()} /><BackButton label={t("common.back")} />{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
     </div>
   );
 }

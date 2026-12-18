@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { createDb, migrate, withRole, type Db, type Job } from "@meesam/db";
-import { mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail, listInactiveBounces, sendBackupTakesOverMail, setMailRouter, sendOfficeInviteReminderMail, sendOfficeInviteEndedMail, type InviteReminder, type InviteEnded } from "./mail.js";
+import { sendSlowPagesMail, type SlowPageNotice, mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail, listInactiveBounces, sendBackupTakesOverMail, setMailRouter, sendOfficeInviteReminderMail, sendOfficeInviteEndedMail, type InviteReminder, type InviteEnded } from "./mail.js";
 import { runWatchFetch } from "./watch/fetch.js";
 import { runBackup } from "./backup.js";
 import { runReadTest } from "./watch/read.js";
@@ -105,6 +105,20 @@ const handlers: Record<string, Handler> = {
       try { await sendOfficeInviteEndedMail(m); } catch (err) { bad += 1; log("error", "instructions.invites.ended", { invite: m.invite_id, message: cause(err) }); }
     }
     if (due.length || ended.length) log("info", "instructions.invites", { reminded: due.length, ended: new Set(ended.map((e) => e.invite_id)).size, failed: bad });
+  },
+  // Slow pages (migration 0224; Founder, 16 Dec 2026): the System Administrators are told of the pages that took
+  // longer than expected, one e-mail each with every such page, and a page is told of once within the rule's gap.
+  "pages.slow": async (db) => {
+    if (!mailConfigured()) return;
+    const rows = (await db.execute(sql`SELECT * FROM platform.fn_page_slow_notices_take()`)) as unknown as SlowPageNotice[];
+    if (!rows.length) return;
+    const by = new Map<string, SlowPageNotice[]>();
+    for (const r of rows) by.set(r.email, [...(by.get(r.email) ?? []), r]);
+    let bad = 0;
+    for (const [, mine] of by) {
+      try { await sendSlowPagesMail(mine); } catch (err) { bad += 1; log("error", "pages.slow.mail", { message: cause(err) }); }
+    }
+    log("info", "pages.slow", { pages: new Set(rows.map((r) => r.path)).size, told: by.size, failed: bad });
   },
   // Nightly housekeeping: partitions ahead, stale running jobs back to the queue.
   "platform.housekeeping": async (db) => {
@@ -225,6 +239,7 @@ const schedule: Array<{ kind: string; everyMs: number; last: number }> = [
   { kind: "mail.bounces", everyMs: 10 * 60 * 1000, last: 0 },
   { kind: "accounts.unconfirmed", everyMs: 60 * 60 * 1000, last: 0 },
   { kind: "instructions.invites", everyMs: 60 * 60 * 1000, last: 0 },
+  { kind: "pages.slow", everyMs: 10 * 60 * 1000, last: 0 },
 ];
 async function queueDue(conn: Db): Promise<void> {
   const now = Date.now();

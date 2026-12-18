@@ -190,3 +190,14 @@ export async function listBouncing(): Promise<BouncingLogin[]> {
   }
 }
 
+/** Slow pages (migration 0224): each page that took longer than expected in the last days. */
+export interface SlowPage { path: string; times: number; worst_ms: number; usual_ms: number; opened: number; last_at: string }
+export async function listSlowPages(days: number): Promise<SlowPage[]> {
+  return rows<SlowPage>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT path, times, worst_ms, usual_ms, opened, last_at FROM platform.fn_page_slow_list(${days}::int)`)));
+}
+/** The time a page may take before it counts as slow (configuration, 0224); 3 seconds when it cannot be read. */
+export async function pageExpectedMs(): Promise<number> {
+  try {
+    return Number(rows<{ n: number }>(await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT platform.fn_page_expected_ms() AS n`)))[0]?.n ?? 3000);
+  } catch { return 3000; }
+}

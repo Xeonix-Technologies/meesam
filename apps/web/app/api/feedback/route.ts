@@ -60,6 +60,7 @@ export async function POST(req: Request) {
     try {
       const { sendFeedbackReceivedMail } = await import("@/lib/mail");
       await sendFeedbackReceivedMail(session.email, session.userName, locale === "ar" ? "ar" : "en", body, lost ? 0 : shots.length);
+      console.log(`feedback.received sent to the writer (${session.email ? "address known" : "NO ADDRESS"})`);
     } catch (e) {
       console.error(JSON.stringify({ level: "warn", at: "feedback.received", message: (e as Error).message }));
     }

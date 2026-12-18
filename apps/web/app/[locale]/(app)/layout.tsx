@@ -1,3 +1,5 @@
+import { PageTiming } from "@/components/PageTiming";
+import { pageExpectedMs } from "@/lib/staff";
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
 import { myAppearance } from "@/lib/appearance";
@@ -107,7 +109,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
         {isStaff ? <Link href={`/${locale}/admin`} className="ms-nav__item nav-staff">{t("nav.systemAdmin")}</Link> : null}
       </nav>
       </NavCountsProvider>
-      <main className="ms-main app-main">{children}<footer className="app-legal"><LegalLinks locale={locale} /><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
+      <main className="ms-main app-main"><PageTiming expectedMs={await pageExpectedMs()} />{children}<footer className="app-legal"><LegalLinks locale={locale} /><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
     </div>
   );
 }

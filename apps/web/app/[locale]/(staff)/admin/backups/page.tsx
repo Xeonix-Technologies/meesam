@@ -1,3 +1,4 @@
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { notFound } from "next/navigation";
 import { formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { listBackups } from "@/lib/staff";
@@ -23,6 +24,7 @@ export default async function AdminBackups({ params, searchParams }: { params: P
   return (
     <>
       <PageHead title={t("admin.backups.title")} sub={t("admin.backups.sub")} />
+      {saved || running ? <AutoRefresh seconds={5} /> : null}
       {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`admin.backups.saved.${saved}`)}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`admin.backups.errors.${error}`)}</div></div> : null}
       <Panel title={t("admin.backups.state")}>

@@ -1,3 +1,5 @@
+import { PageTiming } from "@/components/PageTiming";
+import { pageExpectedMs } from "@/lib/staff";
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
 import { notFound, redirect } from "next/navigation";
@@ -57,7 +59,7 @@ export default async function OpsLayout({ children, params }: { children: ReactN
       </nav>
       {/* the words of the page shown when a console page fails in the browser (ops/error.tsx reads them here) */}
       <span id="ops-error-words" hidden data-title={t("ops.failed.title")} data-body={t("ops.failed.body")} data-again={t("ops.failed.again")} />
-      <main className="ms-main app-main"><BackButton label={t("common.back")} />{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
+      <main className="ms-main app-main"><PageTiming expectedMs={await pageExpectedMs()} /><BackButton label={t("common.back")} />{children}<footer className="app-legal"><p className="ms-cap tm-note">{t("footer.trademarks")}</p></footer></main>
     </div>
   );
 }

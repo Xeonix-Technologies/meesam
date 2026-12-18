@@ -533,6 +533,12 @@
       "shots": "\n\nScreenshots received: {n}",
       "body": "Hello {name},\n\nMeesam received your feedback on {when}. Thank you. Our staff read every message.\n\nWhat you wrote:\n\n{text}{shots}\n\nThis form is not a support channel and gets no individual reply. For a technical or payment problem, write to info@meesam.ae.\n\nMeesam",
       "button": "Open Meesam"
+    },
+    "slowPages": {
+      "subject": "Meesam: {n} page(s) took longer than expected",
+      "body": "Hello {name},\n\nThese pages took longer than {expected} seconds for someone using Meesam:\n\n{lines}\n\nEach page is told of once an hour at most. The list of the last seven days is in System Admin, under Slow pages:\n{link}\n\nMeesam",
+      "line": "{path}: {times} time(s), worst {worst} s",
+      "button": "Open Slow pages"
     }
   },
   "portfolio": {
@@ -1549,7 +1555,8 @@
       "backups": "Backups",
       "feedback": "Feedback",
       "certificates": "Certificates",
-      "agents": "Agents in the bulletins"
+      "agents": "Agents in the bulletins",
+      "pages": "Slow pages"
     },
     "accounts": {
       "title": "Accounts",
@@ -1751,6 +1758,22 @@
       },
       "confirm": "I am tying “{name}”, printed on {marks} mark(s), to {agency}. That agency will see those marks.",
       "confirmUnlisted": "“{name}” is not one of the names offered: it is already tied, rarely printed, or spelled differently. Tick only if this is the name you mean, for {agency}."
+    },
+    "pages": {
+      "title": "Slow pages",
+      "sub": "Pages that took longer than {s} seconds for the person using them, in the last seven days. Reading only.",
+      "items": "Pages",
+      "none": "No page was slow in the last seven days.",
+      "cols": {
+        "page": "Page",
+        "times": "Times",
+        "worst": "Worst",
+        "usual": "Usual when slow",
+        "last": "Last time"
+      },
+      "opened": "{n} opened afresh",
+      "seconds": "{s} s",
+      "note": "A page's address is kept with every number and identifier written as :id. Nothing of what the page showed is kept, and no account. The time is the person's own: it includes their connection."
     }
   },
   "links": {

@@ -272,3 +272,17 @@ export async function sendOfficeInviteEndedMail(m: InviteEnded): Promise<void> {
   const body = t("mail.officeInviteEnded.body", { name: m.name, office: m.office, mark: inviteMark(m.mark_text, m.registry_code, m.number, locale), link });
   await sendMail(m.email, t("mail.officeInviteEnded.subject", { office: m.office }), body, mailHtml(locale, body, link, t("mail.officeInviteEnded.button")));
 }
+
+/** Slow pages (migration 0224): one e-mail to a System Administrator for the pages that took longer than expected. */
+export interface SlowPageNotice { email: string; name: string; locale: string; path: string; times: number; worst_ms: number; last_at: string; expected_ms: number }
+export async function sendSlowPagesMail(rows: SlowPageNotice[]): Promise<void> {
+  const m = rows[0];
+  if (!m) return;
+  const locale: Locale = m.locale === "ar" ? "ar" : "en";
+  const t = translator(locale);
+  const secs = (ms: number) => (ms / 1000).toFixed(1);
+  const link = `${appUrl()}/${locale}/admin/pages`;
+  const lines = rows.map((r) => t("mail.slowPages.line", { path: r.path, times: r.times, worst: secs(r.worst_ms) })).join("\n");
+  const body = t("mail.slowPages.body", { name: m.name, expected: secs(m.expected_ms), lines, link });
+  await sendMail(m.email, t("mail.slowPages.subject", { n: rows.length }), body, mailHtml(locale, body, link, t("mail.slowPages.button")));
+}

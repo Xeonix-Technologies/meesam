@@ -11,7 +11,9 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
   SELECT registry_id, current_date - 5, issue_id, (2260000 + n)::text, jsonb_build_object('en', 'Sum ' || n), ARRAY[5]::smallint[], 'Applicant Two Two Six',
          (CASE WHEN n <= 7 THEN 'waived' ELSE 'ai_extracted' END)::watch.verify_state, '{}'::jsonb
     FROM _t, generate_series(1, 10) n;
--- one of the verified marks still waits to be compared
+-- accepting a mark queues its comparing: of the seven, leave one still waiting
+DELETE FROM platform.job j USING watch.published_mark m, _t
+ WHERE j.kind = 'watch.compare' AND j.payload ->> 'mark_id' = m.id::text AND m.issue_id = _t.issue_id;
 INSERT INTO platform.job (kind, payload, status) SELECT 'watch.compare', jsonb_build_object('mark_id', m.id), 'queued' FROM watch.published_mark m WHERE m.application_no = '2260001';
 SET LOCAL ROLE meesam_staff;
 DO $$ DECLARE r record; n integer; BEGIN

@@ -250,9 +250,8 @@ export async function listVerifyIssues(): Promise<OpsVerifyIssue[]> {
   const t1 = Date.now();
   type Summary = Pick<OpsVerifyIssue, "issue_id" | "compared" | "matches" | "alerts" | "held" | "own" | "waiting_jobs" | "low" | "watched" | "may_show">;
   const sums = picked.length ? await read<Summary>(sql`
-    SELECT x.issue_id, c.compared, c.matches, c.alerts, c.held, c.own, c.waiting_jobs, c.low, c.watched, COALESCE(c.may_show, false) AS may_show
-      FROM unnest(string_to_array(${picked.map((p) => p.issue_id).join(",")}, ',')::uuid[]) x(issue_id),
-           LATERAL watch.fn_issue_compare_summary(x.issue_id) c`) : [];
+    SELECT c.issue_id, c.compared, c.matches, c.alerts, c.held, c.own, c.waiting_jobs, c.low, c.watched, COALESCE(c.may_show, false) AS may_show
+      FROM watch.fn_issues_compare_summary(string_to_array(${picked.map((p) => p.issue_id).join(",")}, ',')::uuid[]) c`) : [];
   const t2 = Date.now();
   if (t2 - t0 > 1500) console.log(`verify.timing total=${t2 - t0} counts=${t1 - t0} compared=${t2 - t1} issues=${picked.length}`);
   const by = new Map(sums.map((x) => [x.issue_id, x]));

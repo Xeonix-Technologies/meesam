@@ -220,20 +220,45 @@ export interface OpsVerifyIssue {
   /** matches too weak to alert, listed on the trademark's page only; watched trademarks in this registry, all accounts together; whether "show" is confirmed (migration 0081) */
   low: number; watched: number; may_show: boolean;
 }
-export const listVerifyIssues = () => read<OpsVerifyIssue>(sql`
-  SELECT q.*, c.compared, c.matches, c.alerts, c.held, c.own, c.waiting_jobs, c.low, c.watched, COALESCE(c.may_show, false) AS may_show
-    FROM (
-      SELECT i.id AS issue_id, g.code, s.stream::text, i.issue_no, i.published_on::text, count(*)::int AS total,
-             (count(*) FILTER (WHERE m.verify_state = 'ai_extracted'))::int AS waiting,
-             (count(*) FILTER (WHERE m.verify_state = 'waived' AND m.extraction ->> 'accepted' = 'rules'))::int AS accepted,
-             (count(*) FILTER (WHERE m.verify_state = 'human_verified' AND jsonb_array_length(COALESCE(m.extraction -> 'corrected', '[]'::jsonb)) > 0))::int AS corrected
-        FROM watch.published_mark m
-        JOIN watch.publication_issue i ON i.id = m.issue_id
+/**
+ * The issues of the Verify marks list. Two reads, each timed (the page took 26 s on staging, 18 Dec 2026): first the
+ * hundred issues with their counts, made from the indexes of migration 0225 without opening any mark's extraction;
+ * then what comparing produced, asked only for those hundred. A slow part says so in the log.
+ */
+export async function listVerifyIssues(): Promise<OpsVerifyIssue[]> {
+  const t0 = Date.now();
+  type Counted = Pick<OpsVerifyIssue, "issue_id" | "code" | "stream" | "issue_no" | "published_on" | "total" | "waiting" | "accepted" | "corrected">;
+  const picked = await read<Counted>(sql`
+    WITH w AS (
+      SELECT m.issue_id, count(*)::int AS total, (count(*) FILTER (WHERE m.verify_state = 'ai_extracted'))::int AS waiting
+        FROM watch.published_mark m GROUP BY m.issue_id
+    ), pick AS (
+      SELECT i.id AS issue_id, g.code, s.stream::text AS stream, i.issue_no, i.published_on, w.total, w.waiting
+        FROM w
+        JOIN watch.publication_issue i ON i.id = w.issue_id
         JOIN watch.publication_source s ON s.id = i.source_id
         JOIN registry.registry g ON g.id = s.registry_id
-       GROUP BY i.id, g.code, s.stream, i.issue_no, i.published_on
-    ) q, LATERAL watch.fn_issue_compare_summary(q.issue_id) c
-   ORDER BY q.waiting = 0, q.published_on DESC NULLS LAST LIMIT 100`);
+       ORDER BY w.waiting = 0, i.published_on DESC NULLS LAST LIMIT 100
+    )
+    SELECT p.issue_id, p.code, p.stream, p.issue_no, p.published_on::text AS published_on, p.total, p.waiting, a.n AS accepted, c.n AS corrected
+      FROM pick p,
+           LATERAL (SELECT count(*)::int AS n FROM watch.published_mark m
+                     WHERE m.issue_id = p.issue_id AND m.verify_state = 'waived' AND (m.extraction ->> 'accepted') = 'rules') a,
+           LATERAL (SELECT count(*)::int AS n FROM watch.published_mark m
+                     WHERE m.issue_id = p.issue_id AND m.verify_state = 'human_verified' AND jsonb_array_length(COALESCE(m.extraction -> 'corrected', '[]'::jsonb)) > 0) c
+     ORDER BY p.waiting = 0, p.published_on DESC NULLS LAST`);
+  const t1 = Date.now();
+  type Summary = Pick<OpsVerifyIssue, "issue_id" | "compared" | "matches" | "alerts" | "held" | "own" | "waiting_jobs" | "low" | "watched" | "may_show">;
+  const sums = picked.length ? await read<Summary>(sql`
+    SELECT x.issue_id, c.compared, c.matches, c.alerts, c.held, c.own, c.waiting_jobs, c.low, c.watched, COALESCE(c.may_show, false) AS may_show
+      FROM unnest(string_to_array(${picked.map((p) => p.issue_id).join(",")}, ',')::uuid[]) x(issue_id),
+           LATERAL watch.fn_issue_compare_summary(x.issue_id) c`) : [];
+  const t2 = Date.now();
+  if (t2 - t0 > 1500) console.log(`verify.timing total=${t2 - t0} counts=${t1 - t0} compared=${t2 - t1} issues=${picked.length}`);
+  const by = new Map(sums.map((x) => [x.issue_id, x]));
+  const none = { compared: 0, matches: 0, alerts: 0, held: 0, own: 0, waiting_jobs: 0, low: 0, watched: 0, may_show: false };
+  return picked.map((p) => ({ ...p, ...(by.get(p.issue_id) ?? none) })) as OpsVerifyIssue[];
+}
 /** The waiting marks of an issue, in the order of its pages. */
 export const listWaitingMarks = (issueId: string) => read<{ id: string }>(sql`
   SELECT m.id FROM watch.published_mark m WHERE m.issue_id = ${issueId}::uuid AND m.verify_state = 'ai_extracted'

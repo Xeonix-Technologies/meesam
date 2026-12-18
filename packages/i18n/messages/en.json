@@ -2921,7 +2921,8 @@
       "acceptAll": "Accept all as read",
       "acceptAllNote": "Every waiting mark of this issue is accepted as the reader left it, without a person's check, and is compared for alerts. Each mark keeps a note saying so. A mark with no number stays waiting. This cannot be undone here.",
       "acceptAllDo": "Accept {n} marks",
-      "acceptedLeft": "{n} marks stay waiting because the reader found no number for them: they can only be verified one by one."
+      "acceptedLeft": "{n} marks stay waiting because the reader found no number for them: they can only be verified one by one.",
+      "acceptedCount": "{n} accepted as read, without a person"
     },
     "pictures": {
       "title": "Pictures",

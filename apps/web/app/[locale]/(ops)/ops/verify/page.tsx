@@ -40,7 +40,7 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
                 <td>{i.published_on ? formatDate(i.published_on, locale) : "—"}</td>
                 <td className="num">{i.total}</td>
                 <td className="num">{i.waiting ? <span className="flag flag-amber">{i.waiting}</span> : 0}</td>
-                <td className="num">{i.total - i.waiting}{i.accepted ? <div className="ms-cap">{t("ops.verify.acceptedN", { n: i.accepted })}</div> : null}{i.corrected ? <div className="ms-cap">{t("ops.verify.correctedN", { n: i.corrected })}</div> : null}</td>
+                <td className="num">{i.total - i.waiting}{i.accepted ? <div className="ms-cap">{t(i.waiting_jobs > 0 ? "ops.verify.acceptedN" : "ops.verify.acceptedCount", { n: i.accepted })}</div> : null}{i.corrected ? <div className="ms-cap">{t("ops.verify.correctedN", { n: i.corrected })}</div> : null}</td>
                 <td className="num">{i.compared}{i.waiting_jobs ? <div className="ms-cap">{t("ops.verify.comparing", { n: i.waiting_jobs })}</div> : null}</td>
                 <td className="num">{i.watched ? i.watched : <span className="flag flag-amber">0</span>}</td>
                 <td className="num ops-wraps vq__alerts">{i.alerts}<div className="ms-cap">{t("ops.verify.matches", { n: i.matches })}{i.low ? ` · ${t("ops.verify.low", { n: i.low })}` : ""}{i.own ? ` · ${t("ops.verify.own", { n: i.own })}` : ""}</div>

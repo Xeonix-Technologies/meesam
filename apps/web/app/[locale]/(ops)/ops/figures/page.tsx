@@ -100,7 +100,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
             {error && error !== "move" ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`ops.figures.registered.errors.${error === "noNames" ? "noNames" : "generic"}`)}</div></div> : null}
             {f.registered.total > 0 ? (
               <>
-                <p><span className="fig-star" aria-hidden="true">★</span> {t("ops.figures.registered.state", { total: n(f.registered.total), seen: n(f.registered.seen), unseen: n(f.registered.unseen.length), date: f.registered.loaded_at ? formatDate(f.registered.loaded_at.slice(0, 10), locale) : "—" })}</p>
+                <p>{t("ops.figures.registered.state", { total: n(f.registered.total), seen: n(f.registered.seen), unseen: n(f.registered.unseen.length), date: f.registered.loaded_at ? formatDate(f.registered.loaded_at.slice(0, 10), locale) : "—" })}</p>
                 {f.registered.unseen.length > 0 ? <details><summary className="ms-cap">{t("ops.figures.registered.unseen", { n: n(f.registered.unseen.length) })}</summary><p className="ms-cap" dir="auto">{f.registered.unseen.join(" · ")}</p></details> : null}
               </>
             ) : <p className="ms-sub">{t("ops.figures.registered.none")}</p>}

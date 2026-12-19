@@ -3298,7 +3298,8 @@
         "printed": "As printed",
         "nonePrinted": "No e-mail is printed with this mark.",
         "saved": "The e-mail is saved. The registry's print is unchanged."
-      }
+      },
+      "countedAt": "Counted at {at} (Dubai time). Meesam counts again within ten minutes of a change in the published marks."
     },
     "failed": {
       "title": "This page could not be shown",

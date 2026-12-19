@@ -466,17 +466,20 @@ export interface Figures { months: FigureMonth[]; agents: FigureAgent[]; unnamed
 const DERIVE = sql`EXISTS (SELECT 1 FROM watch.reuse_register u WHERE u.registry_id = g.id AND u.may_derive IS TRUE)`;
 /** The registries whose published marks may be counted, with how many Meesam holds. */
 export const listFigureRegistries = () => read<FigureRegistry>(sql`
-  SELECT g.code::text, count(*)::int AS marks FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
+  SELECT g.code::text, count(*)::int AS marks FROM watch.figures_mark m JOIN registry.registry g ON g.id = m.registry_id
    WHERE ${DERIVE} GROUP BY g.code ORDER BY count(*) DESC`);
+/** When Meesam last counted the published marks for the Figures page (0227). */
+export const figuresCountedAt = async () => (await read<{ at: string }>(sql`SELECT counted_at::text AS at FROM watch.figures_state`))[0]?.at ?? null;
 /** One registry's figures: marks per month of publication, the agents named most often, the applicants' countries, and the notices by kind. */
 export async function getFigures(code: string, top = 40): Promise<Figures> {
   // an agent's name is counted as printed, whatever its spacing or letter case; the spelling shown is the one printed most often
   // names a person has approved as one office are counted under one key (0132): the printed key, then its 'spelling' and 'wording' decisions
-  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_name, m.applicant_country, m.verify_state, (m.extraction ->> 'part' = 'madrid') AS intl,
-                           watch.fn_agent_key(m.agent_name) AS raw_key, COALESCE(d2.counts_as, d1.counts_as, watch.fn_agent_key(m.agent_name)) AS agent_key
-                      FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
-                      LEFT JOIN watch.agent_name_decision d1 ON d1.registry_id = m.registry_id AND d1.level = 'spelling' AND d1.agent_key = watch.fn_agent_key(m.agent_name)
-                      LEFT JOIN watch.agent_name_decision d2 ON d2.registry_id = m.registry_id AND d2.level = 'wording' AND d2.agent_key = COALESCE(d1.counts_as, watch.fn_agent_key(m.agent_name))
+  // counted from Meesam's narrow copy of the published marks (0227), not from the marks themselves: the page opened in 17 s
+  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_name, m.applicant_country, m.verify_state, m.intl,
+                           m.raw_key, COALESCE(d2.counts_as, d1.counts_as, m.raw_key) AS agent_key
+                      FROM watch.figures_mark m JOIN registry.registry g ON g.id = m.registry_id
+                      LEFT JOIN watch.agent_name_decision d1 ON d1.registry_id = m.registry_id AND d1.level = 'spelling' AND d1.agent_key = m.raw_key
+                      LEFT JOIN watch.agent_name_decision d2 ON d2.registry_id = m.registry_id AND d2.level = 'wording' AND d2.agent_key = COALESCE(d1.counts_as, m.raw_key)
                      WHERE g.code = ${code} AND ${DERIVE}`;
   // the registry's own list of registered agents (0131): a printed name is on it when the two fold to the same key
   const listed = sql`SELECT a.name, a.name_key, a.loaded_at FROM watch.registered_agent a JOIN registry.registry g ON g.id = a.registry_id WHERE g.code = ${code}`;

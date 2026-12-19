@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { getFigures, listFigureRegistries, listNameGroups, type NameGroup } from "@/lib/ops";
+import { getFigures, listFigureRegistries, figuresCountedAt, listNameGroups, type NameGroup } from "@/lib/ops";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
 import { AgentFigures } from "@/components/AgentFigures";
@@ -21,7 +21,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   const { registry, saved, error, list } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
-  const registries = await listFigureRegistries();
+  const [registries, countedAt] = await Promise.all([listFigureRegistries(), figuresCountedAt()]);
   const code = registries.find((r) => r.code === registry)?.code ?? registries[0]?.code ?? null;
   // every agent name is listed (Founder, 29 Nov 2026: "list all of them"); the ceiling only guards the page against a runaway list
   const t0 = Date.now();
@@ -49,6 +49,7 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   return (
     <>
       <PageHead title={t("ops.figures.title")} sub={t("ops.figures.sub")} />
+      {countedAt ? <p className="ms-cap">{t("ops.figures.countedAt", { at: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" }).format(new Date(countedAt)) })}</p> : null}
       {!f || !code ? <Panel><p className="ms-sub">{t("ops.figures.none")}</p></Panel> : (
         <>
           <div className="ms-row" style={{ marginBlockEnd: 12 }}>

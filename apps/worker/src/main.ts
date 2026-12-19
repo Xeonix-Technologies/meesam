@@ -120,6 +120,12 @@ const handlers: Record<string, Handler> = {
     }
     log("info", "pages.slow", { pages: new Set(rows.map((r) => r.path)).size, told: by.size, failed: bad });
   },
+  // Figures (migration 0227): the narrow copy the console's Figures page counts from is made anew when the published
+  // marks have changed since it was made, or once a day; otherwise the call does nothing.
+  "figures.refresh": async (db) => {
+    const r = (await db.execute(sql`SELECT watch.fn_figures_refresh() AS made`)) as unknown as { made: boolean }[];
+    if (r[0]?.made) log("info", "figures.refresh", { made: true });
+  },
   // Nightly housekeeping: partitions ahead, stale running jobs back to the queue.
   "platform.housekeeping": async (db) => {
     await db.execute(sql`SELECT platform.ensure_month_partitions('platform', 'audit_event', 12)`);
@@ -240,6 +246,7 @@ const schedule: Array<{ kind: string; everyMs: number; last: number }> = [
   { kind: "accounts.unconfirmed", everyMs: 60 * 60 * 1000, last: 0 },
   { kind: "instructions.invites", everyMs: 60 * 60 * 1000, last: 0 },
   { kind: "pages.slow", everyMs: 10 * 60 * 1000, last: 0 },
+  { kind: "figures.refresh", everyMs: 10 * 60 * 1000, last: 0 },
 ];
 async function queueDue(conn: Db): Promise<void> {
   const now = Date.now();

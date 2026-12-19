@@ -450,7 +450,7 @@
       "pictureToo": "والصورتان متشابهتان أيضاً.",
       "itemLogo": "{mark} ({registry}): الكلمات داخل صورتها تُقرأ «{words}» وهي متشابهة، {band}، {cls}",
       "logoToo": "والكلمات داخل صورتها («{words}») متشابهة أيضاً.",
-      "itemMeaning": "{mark} ({registry}): يحمل معنى علامتك نفسه («{meaning}»)، {band}، {cls}",
+      "itemMeaning": "{mark} ({registry}): تشابه في المعنى مع علامتك («{meaning}»)، {band}، {cls}",
       "meaningToo": "ويحمل المعنى نفسه أيضاً («{meaning}»)."
     },
     "agencyInvite": {
@@ -3625,7 +3625,10 @@
       "looks_alike": "الصورتان متشابهتان ({band}).",
       "same_picture": "الصورتان هما الصورة نفسها.",
       "logo_words": "الكلمات داخل الصورة المنشورة تُقرأ «{words}» وهي متشابهة ({band}).",
-      "meaning": "العلامتان تحملان المعنى نفسه: «{meaning}» ({band})."
+      "meaning": "العلامتان تحملان المعنى نفسه: «{meaning}» ({band}).",
+      "meaningBoth": "تشابه في المعنى ({band}): تُقرأ علامتك بمعنى «{yours}» والعلامة المنشورة بمعنى «{theirs}».",
+      "meaningYours": "تشابه في المعنى ({band}): تُقرأ علامتك بمعنى «{yours}»، وهو وارد في لفظ العلامة المنشورة.",
+      "meaningTheirs": "تشابه في المعنى ({band}): تُقرأ العلامة المنشورة بمعنى «{theirs}»، وهو وارد في لفظ علامتك."
     },
     "enterDeadline": "آخر يوم للاعتراض",
     "dismissWhy": "سبب الاستبعاد",

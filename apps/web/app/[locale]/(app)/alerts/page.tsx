@@ -115,7 +115,14 @@ export default async function Alerts({ params, searchParams }: { params: Promise
                     {a.picture ? <li><b>{t(a.picture.same ? "alerts.reasons.same_picture" : "alerts.reasons.looks_alike", { band: t(`alerts.band.${a.picture.band}`) })}</b></li> : null}
                     {/* the words the AI reader read inside the published picture (migration 0144), shown as read */}
                     {/* a likeness of meaning (migration 0149): what each mark means, as the AI reader gave it */}
-                    {a.meaning && a.meaning.band !== "low" ? <li><b>{t("alerts.reasons.meaning", { meaning: [a.meaning.theirs?.en ?? a.meaning.yours?.en, a.meaning.theirs?.ar ?? a.meaning.yours?.ar].filter(Boolean).join(" · "), band: t(`alerts.band.${a.meaning.band}`) })}</b></li> : null}
+                    {a.meaning && a.meaning.band !== "low" ? (() => {
+                      // each side's own meaning is named (Founder's look of 19 Dec 2026: "The two marks mean the same: gold bull point"
+                      // was said of Oro Selekt, which shares one word of it): the line no longer claims the two mean the same
+                      const side = (m?: { en?: string; ar?: string } | null) => [m?.en, m?.ar].filter(Boolean).join(" · ");
+                      const yours = side(a.meaning.yours), theirs = side(a.meaning.theirs), band = t(`alerts.band.${a.meaning.band}`);
+                      const how = a.meaning.how === "both" && yours && theirs ? "both" : (a.meaning.how === "theirs" && theirs) || !yours ? "theirs" : "yours";
+                      return <li><b>{how === "both" ? t("alerts.reasons.meaningBoth", { yours, theirs, band }) : how === "yours" ? t("alerts.reasons.meaningYours", { yours, band }) : t("alerts.reasons.meaningTheirs", { theirs, band })}</b></li>;
+                    })() : null}
                     {a.logo && a.logo.band !== "low" ? <li><b>{t("alerts.reasons.logo_words", { words: [a.logo.words.en, a.logo.words.ar].filter(Boolean).join(" · "), band: t(`alerts.band.${a.logo.band}`) })}</b></li> : null}
                     {reasonText(a).map((x, k) => <li key={k}>{x}</li>)}
                   </ul>

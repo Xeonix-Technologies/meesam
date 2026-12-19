@@ -450,7 +450,7 @@
       "pictureToo": "The pictures look alike too.",
       "itemLogo": "{mark} ({registry}): the words inside its picture read “{words}”, alike, {band}, {cls}",
       "logoToo": "The words inside its picture (“{words}”) are alike too.",
-      "itemMeaning": "{mark} ({registry}): means the same as your trademark (“{meaning}”), {band}, {cls}",
+      "itemMeaning": "{mark} ({registry}): a likeness of meaning with your trademark (“{meaning}”), {band}, {cls}",
       "meaningToo": "It also means the same (“{meaning}”)."
     },
     "agencyInvite": {
@@ -3625,7 +3625,10 @@
       "looks_alike": "The two pictures look alike ({band}).",
       "same_picture": "The two pictures are the same image.",
       "logo_words": "The words inside the published picture read “{words}” and are alike ({band}).",
-      "meaning": "The two marks mean the same: “{meaning}” ({band})."
+      "meaning": "The two marks mean the same: “{meaning}” ({band}).",
+      "meaningBoth": "A likeness of meaning ({band}): your trademark is read as “{yours}” and the published mark as “{theirs}”.",
+      "meaningYours": "A likeness of meaning ({band}): your trademark is read as “{yours}”, which is found in the published mark's wording.",
+      "meaningTheirs": "A likeness of meaning ({band}): the published mark is read as “{theirs}”, which is found in your trademark's wording."
     },
     "enterDeadline": "Last day to oppose",
     "dismissWhy": "Reason for dismissing",

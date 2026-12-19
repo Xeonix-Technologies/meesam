@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { leadOnly } from "@/lib/opsGuard";
 import { formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
@@ -16,6 +17,7 @@ export default async function OpsWeakWordsPage({ params, searchParams }: { param
   const { locale } = await params;
   const { saved, error } = await searchParams;
   if (!isLocale(locale)) notFound();
+  await leadOnly();
   const t = translator(locale);
   const session = await getSession();
   const roles = session ? await staffRoles(session) : [];

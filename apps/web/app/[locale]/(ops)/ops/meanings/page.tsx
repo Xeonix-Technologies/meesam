@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { leadOnly } from "@/lib/opsGuard";
 import { formatDate, formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel } from "@/components/ms";
 import { AutoRefresh } from "@/components/AutoRefresh";
@@ -17,6 +18,7 @@ export default async function OpsMeaningsPage({ params, searchParams }: { params
   const { locale } = await params;
   const { saved, error } = await searchParams;
   if (!isLocale(locale)) notFound();
+  await leadOnly();
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;

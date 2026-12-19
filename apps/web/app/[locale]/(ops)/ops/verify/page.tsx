@@ -63,7 +63,7 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
             ))}
           </Table></div>
         )}
-        {issues.some((i) => i.held > 0) ? <div className="ms-note"><div className="ms-note__t">{t("ops.verify.heldNote")}</div><div><Link href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</Link></div></div> : null}
+        {issues.some((i) => i.held > 0) ? <div className="ms-note"><div className="ms-note__t">{t("ops.verify.heldNote")}</div>{lead ? <div><Link href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</Link></div> : null}</div> : null}
         {issues.some((i) => i.watched === 0 && i.total - i.waiting > 0) ? <div className="ms-note"><div className="ms-note__t">{t("ops.verify.noWatched")}</div></div> : null}
         <p className="ms-cap">{t("ops.verify.compareNote")}</p>
       </Panel>

@@ -26,6 +26,7 @@ export default async function OpsLayout({ children, params }: { children: ReactN
   if (!session) redirect(`/${locale}/login`);
   const roles = await staffRoles(session);
   if (!roles.includes("watch_lead") && !roles.includes("publication_reviewer")) notFound();
+  const lead = roles.includes("watch_lead");
   const t = translator(locale);
   const other: Locale = locale === "ar" ? "en" : "ar";
   return (
@@ -41,19 +42,20 @@ export default async function OpsLayout({ children, params }: { children: ReactN
         </div>
       </header>
       <nav className="ms-nav" aria-label={t("ops.title")}>
-        <NavLink href={`/${locale}/ops`} exact>{t("ops.nav.registries")}</NavLink>
-        <NavLink href={`/${locale}/ops/calendar`}>{t("ops.nav.calendar")}</NavLink>
-        <NavLink href={`/${locale}/ops/inbox`}>{t("ops.nav.inbox")}</NavLink>
-        <NavLink href={`/${locale}/ops/incidents`}>{t("ops.nav.incidents")}</NavLink>
+        {/* Founder ruling 19 Dec 2026: a publication reviewer's side list holds Verify marks, UAE pairs, Reading and the own login only */}
+        {lead ? <NavLink href={`/${locale}/ops`} exact>{t("ops.nav.registries")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/calendar`}>{t("ops.nav.calendar")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/inbox`}>{t("ops.nav.inbox")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/incidents`}>{t("ops.nav.incidents")}</NavLink> : null}
         <NavLink href={`/${locale}/ops/reading`}>{t("ops.nav.reading")}</NavLink>
         <NavLink href={`/${locale}/ops/verify`}>{t("ops.nav.verify")}</NavLink>
-        <NavLink href={`/${locale}/ops/pictures`}>{t("ops.nav.pictures")}</NavLink>
-        <NavLink href={`/${locale}/ops/meanings`}>{t("ops.nav.meanings")}</NavLink>
-        <NavLink href={`/${locale}/ops/weak-words`}>{t("ops.nav.weak")}</NavLink>
+        {lead ? <NavLink href={`/${locale}/ops/pictures`}>{t("ops.nav.pictures")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/meanings`}>{t("ops.nav.meanings")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/weak-words`}>{t("ops.nav.weak")}</NavLink> : null}
         <NavLink href={`/${locale}/ops/labels`}>{t("ops.nav.labels")}</NavLink>
-        <NavLink href={`/${locale}/ops/bench`}>{t("ops.nav.bench")}</NavLink>
-        <NavLink href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</NavLink>
-        {roles.includes("watch_lead") || roles.includes("system_admin") ? <NavLink href={`/${locale}/ops/figures`}>{t("ops.nav.figures")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/bench`}>{t("ops.nav.bench")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/figures`}>{t("ops.nav.figures")}</NavLink> : null}
         <Link href={`/${locale}/settings`} className="ms-nav__item">{t("admin.nav.myLogin")}</Link>
         {roles.includes("system_admin") ? <Link href={`/${locale}/admin`} className="ms-nav__item nav-sub--more">{t("admin.title")}</Link> : null}
       </nav>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { leadOnly } from "@/lib/opsGuard";
 import { formatDate, formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { Empty, PageHead, Panel, Table } from "@/components/ms";
 import { listIssues, listMailIntake, listSources } from "@/lib/ops";
@@ -19,6 +20,7 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
   const { locale } = await params;
   const { saved, error } = await searchParams;
   if (!isLocale(locale)) notFound();
+  await leadOnly();
   const t = translator(locale);
   const issues = await listIssues();
   const session = await getSession();

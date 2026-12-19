@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { leadOnly } from "@/lib/opsGuard";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
 import { listSources } from "@/lib/ops";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function OpsCalendar({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  await leadOnly();
   const t = translator(locale);
   const sources = (await listSources()).filter((s) => typeof s.fetch_spec.inside !== "string");
   const day = (v: string | null) => (v ? formatDate(v, locale) : t("ops.toConfirm"));

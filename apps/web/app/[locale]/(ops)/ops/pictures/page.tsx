@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { leadOnly } from "@/lib/opsGuard";
 import { notFound } from "next/navigation";
 import { formatDate, formatDateTime, isLocale, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
@@ -19,6 +20,7 @@ export default async function OpsPictures({ params, searchParams }: { params: Pr
   const { error, saved, cmp, s, d, same } = await searchParams;
   const fig = (v?: string) => (v && /^-?\d{1,3}\.\d$/.test(v) ? v : null);
   if (!isLocale(locale)) notFound();
+  await leadOnly();
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { formatDate, formatDateTime, isLocale, pickText, translator } from "@meesam/i18n";
 import { PageHead, Panel } from "@/components/ms";
 import { getSession } from "@/lib/session";
@@ -17,6 +17,8 @@ export default async function OpsRegistries({ params, searchParams }: { params: 
   const t = translator(locale);
   const session = await getSession();
   const lead = session ? (await staffRoles(session)).includes("watch_lead") : false;
+  // a reviewer is not offered this page (Founder ruling 19 Dec 2026): the console opens on Verify marks for them
+  if (!lead) redirect(`/${locale}/ops/verify`);
   const sources = await listSources();
   const when = (v: string | null) => (v ? formatDateTime(v, locale) : "—");
   return (

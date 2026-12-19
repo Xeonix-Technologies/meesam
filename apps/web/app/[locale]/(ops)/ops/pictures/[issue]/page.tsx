@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { leadOnly } from "@/lib/opsGuard";
 import { notFound } from "next/navigation";
 import { isLocale, pickText, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
@@ -18,6 +19,7 @@ export default async function OpsPictureIssue({ params, searchParams }: { params
   const { locale, issue } = await params;
   const { m, no, r, spread, pr, ps, pd, ls, ld, pk, ks, kd, k, error } = await searchParams;
   if (!isLocale(locale) || !/^[0-9a-f-]{36}$/.test(issue)) notFound();
+  await leadOnly();
   const t = translator(locale);
   const head = (await listPictureIssues()).find((i) => i.issue_id === issue);
   if (!head) notFound();

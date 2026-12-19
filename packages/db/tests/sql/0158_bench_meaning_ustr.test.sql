@@ -15,7 +15,7 @@ DO $$ DECLARE v uuid; s jsonb; r record; BEGIN
   INSERT INTO watch.bench_run DEFAULT VALUES RETURNING id INTO v;
   s := watch.fn_bench_run_do(v);
   SELECT * INTO r FROM watch.bench_result WHERE run_id = v AND pair_id = (SELECT id FROM watch.bench_pair WHERE ref = 'T158');
-  ASSERT r.mean_band = 'medium' AND r.mean_score = 0.75, 'same meaning reaches Medium at the 0.75 weight: ' || row_to_json(r)::text;
+  ASSERT r.mean_band = 'medium' AND r.mean_score = 0.70, 'same meaning reaches Medium at the 0.70 weight (0231): ' || row_to_json(r)::text;
   ASSERT r.band IN ('none', 'low'), 'the words alone do not: ' || r.band;
   SELECT * INTO r FROM watch.bench_result WHERE run_id = v AND pair_id = (SELECT id FROM watch.bench_pair WHERE ref = 'T158/x');
   ASSERT r.mean_band IN ('none', 'low'), 'another meaning does not: ' || row_to_json(r)::text;

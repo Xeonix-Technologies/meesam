@@ -1,5 +1,5 @@
 -- Tests for migration 0149: likeness of meaning, read by the AI reader on the lead's request, one issue until the
--- Founder's word; compared as meaning against meaning and against the other mark's wording, strict (weight 0.75).
+-- Founder's word; compared as meaning against meaning and against the other mark's wording, strict (weight 0.75 at first; 0.70 since 0231, Founder ruling 19 Dec 2026).
 BEGIN;
 SET client_min_messages = warning;
 -- since 0180 the settings in force let every issue be read; the gate itself is tested here with it closed again
@@ -7,7 +7,7 @@ INSERT INTO watch.engine_config (version, engine, rules)
   SELECT max(version) + 1, (array_agg(engine ORDER BY version DESC))[1], jsonb_set(jsonb_set((array_agg(rules ORDER BY version DESC))[1], '{logo_words,wider}', 'false'), '{meaning,wider}', 'false') FROM watch.engine_config;
 DO $$ DECLARE p jsonb; BEGIN
   SELECT rules -> 'meaning' INTO p FROM watch.engine_config ORDER BY version DESC LIMIT 1;
-  ASSERT p ->> 'on' = 'true' AND p ->> 'wider' = 'false' AND (p ->> 'weight')::numeric = 0.75, 'the settings are configuration';
+  ASSERT p ->> 'on' = 'true' AND p ->> 'wider' = 'false' AND (p ->> 'weight')::numeric = 0.70, 'the settings are configuration';
   ASSERT (SELECT rules ? 'logo_words' AND rules ? 'weak_words' FROM watch.engine_config ORDER BY version DESC LIMIT 1), 'earlier settings carried';
 END $$;
 SELECT set_config('t149.lead', platform.fn_staff_invite('lead@x149.test', 'Lead 149', 'watch_lead')::text, false);
@@ -71,7 +71,7 @@ DO $$ DECLARE x record; BEGIN
   FOR x IN SELECT pm.application_no AS no, a.risk_band::text AS band, c.meaning, c.explanation FROM watch.candidate c JOIN watch.published_mark pm ON pm.id = c.published_mark_id
              LEFT JOIN watch.alert a ON a.candidate_id = c.id WHERE c.record_id = '00000000-0000-0000-0000-000000149e01' AND c.meaning IS NOT NULL LOOP
     IF x.no IN ('BHASKAR', 'SUN', 'SHAMS') THEN
-      ASSERT x.band = 'medium' AND (x.meaning ->> 'score')::numeric = 0.75, x.no || ': the same meaning reaches Medium and no more: ' || COALESCE(x.band, '-') || ' ' || x.meaning::text;
+      ASSERT x.band = 'medium' AND (x.meaning ->> 'score')::numeric = 0.70, x.no || ': the same meaning reaches Medium and no more: ' || COALESCE(x.band, '-') || ' ' || x.meaning::text;
     ELSIF x.no = 'OWN' THEN ASSERT x.band IS NULL AND x.meaning ->> 'own' = 'true', 'the owner''s own: no alert';
     ELSE ASSERT false, 'unexpected match ' || x.no; END IF;
   END LOOP;

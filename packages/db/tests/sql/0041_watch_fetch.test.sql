@@ -27,7 +27,11 @@ BEGIN
   v := watch.fn_fetch_stored(src, '354', current_date - 2, 'https://x.test/354.rar', 'Bulletin 354', 'AE/national_bulletin/354_aa.rar', sha256('file-354'), 1000, 'rar');
   ASSERT v IS NOT NULL, 'stored';
   ASSERT (SELECT stored FROM watch.fn_fetch_known(src) WHERE issue_no = '354'), 'known as held';
-  ASSERT (SELECT expected_next FROM watch.publication_schedule WHERE source_id = src) = current_date + 12, 'the next release is expected a fortnight after this one';
+  -- since 0230 (Founder ruling 19 Dec 2026) the UAE is expected every working day: the first working day after the latest issue held
+  ASSERT (SELECT expected_next FROM watch.publication_schedule WHERE source_id = src)
+         = registry.fn_add_working_days((SELECT registry_id FROM watch.publication_source WHERE id = src),
+                                        (SELECT max(published_on) FROM watch.publication_issue WHERE source_id = src AND object_key IS NOT NULL), 1),
+         'the next release is expected on the first working day after the latest issue held';
   -- the same file under another number is not stored twice, and is not asked for again
   ASSERT watch.fn_fetch_stored(src, '354 (2)', current_date - 2, 'https://x.test/354b.rar', 'Bulletin 354', 'k', sha256('file-354'), 1000, 'rar') IS NULL, 'duplicate by checksum';
   ASSERT (SELECT stored FROM watch.fn_fetch_known(src) WHERE issue_no = '354 (2)'), 'the duplicate link is remembered';

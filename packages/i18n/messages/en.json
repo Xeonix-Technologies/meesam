@@ -3149,7 +3149,7 @@
       "shownOf": "the first {n} of {of} names",
       "registered": {
         "title": "Registered agents (the registry's own list)",
-        "sub": "The names on the registry's list of registered agents. A printed name that is on it carries a star below. Names only: no e-mail address of the list is kept.",
+        "sub": "The names on the registry's list of registered agents. A printed name that is on it is placed in the Agents list below. Names only: no e-mail address of the list is kept.",
         "state": "{total} names loaded on {date}. {seen} appear as an agent in the bulletins held; {unseen} do not.",
         "unseen": "The {n} names not seen in the bulletins",
         "none": "No list is loaded for this registry yet.",

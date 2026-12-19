@@ -2719,3 +2719,6 @@ marks), not Meesam's reminder dates.
 
 
 **19 Dec 2026, scenario 9 step 6, two findings of the Founder.** (1) The Staff list scrolled sideways: its seven columns are now four (status, two-step sign-in and last login are lines of one cell). (2) He opened the invitation of the new staff login in the browser where he was signed in as System Administrator, chose the password, and was back in his own login instead of the log-in page: accepting an invitation now signs out another login of the same browser. Figures: his choice A, left at 4 s.
+
+
+**19 Dec 2026, Figures closed to reviewers (Founder ruling, scenario 9 step 6).** A login holding only the role Publication reviewer could open Figures and "Marks printed under one name" (without contact details and without the name decisions, as built). The test sheet expected them closed; no ruling had said so. Ruled: "Close Figures to reviewers". Both pages now open for the watch operations lead and System Administrators only, and the menu item is not offered to a reviewer. What else a reviewer sees in the console's side list is to be settled by him next.

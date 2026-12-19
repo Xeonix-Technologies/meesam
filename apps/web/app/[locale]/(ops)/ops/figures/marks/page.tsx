@@ -21,7 +21,8 @@ export default async function OpsFigureMarksPage({ params, searchParams }: { par
   if (!isLocale(locale)) notFound();
   const session = await getSession();
   const roles = session ? await staffRoles(session) : [];
-  if (!session || !(roles.includes("watch_lead") || roles.includes("system_admin") || roles.includes("publication_reviewer"))) notFound();
+  // Founder ruling 19 Dec 2026 ("Close Figures to reviewers"): the watch operations lead and System Administrators only
+  if (!session || !(roles.includes("watch_lead") || roles.includes("system_admin"))) notFound();
   const code = (registry ?? "").trim().toUpperCase().slice(0, 4);
   const asked = (name ?? "").slice(0, 600).trim();
   const byKey = (key ?? "").slice(0, 600).trim();

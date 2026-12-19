@@ -20,6 +20,10 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   const { locale } = await params;
   const { registry, saved, error, list } = await searchParams;
   if (!isLocale(locale)) notFound();
+  // Founder ruling 19 Dec 2026 ("Close Figures to reviewers"): the watch operations lead and System Administrators only
+  const session = await getSession();
+  const roles = session ? await staffRoles(session) : [];
+  if (!session || !(roles.includes("watch_lead") || roles.includes("system_admin"))) notFound();
   const t = translator(locale);
   const [registries, countedAt] = await Promise.all([listFigureRegistries(), figuresCountedAt()]);
   const code = registries.find((r) => r.code === registry)?.code ?? registries[0]?.code ?? null;
@@ -33,8 +37,6 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   // the month a name was first and last printed: the day adds nothing in this table and the short form keeps it narrow
   const monthOf = (d: string) => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d.slice(0, 10)}T00:00:00Z`));
   // names printed in more than one way wait for a person's decision (0132): the lead and System Administrators see how many
-  const session = await getSession();
-  const roles = session ? await staffRoles(session) : [];
   const decides = roles.includes("watch_lead") || roles.includes("system_admin");
   const none: NameGroup[] = [];
   const [bySpelling, byWording] = session && decides && code

@@ -53,7 +53,7 @@ export default async function OpsLayout({ children, params }: { children: ReactN
         <NavLink href={`/${locale}/ops/labels`}>{t("ops.nav.labels")}</NavLink>
         <NavLink href={`/${locale}/ops/bench`}>{t("ops.nav.bench")}</NavLink>
         <NavLink href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</NavLink>
-        <NavLink href={`/${locale}/ops/figures`}>{t("ops.nav.figures")}</NavLink>
+        {roles.includes("watch_lead") || roles.includes("system_admin") ? <NavLink href={`/${locale}/ops/figures`}>{t("ops.nav.figures")}</NavLink> : null}
         <Link href={`/${locale}/settings`} className="ms-nav__item">{t("admin.nav.myLogin")}</Link>
         {roles.includes("system_admin") ? <Link href={`/${locale}/admin`} className="ms-nav__item nav-sub--more">{t("admin.title")}</Link> : null}
       </nav>

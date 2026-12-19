@@ -2487,7 +2487,8 @@
       "weekly": "Weekly",
       "fortnightly": "Every 14 days",
       "monthly": "Monthly",
-      "irregular": "Irregular"
+      "irregular": "Irregular",
+      "working_days": "Every working day"
     },
     "weekdays": {
       "0": "Sunday",

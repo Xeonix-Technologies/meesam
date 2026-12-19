@@ -2487,7 +2487,8 @@
       "weekly": "أسبوعيًا",
       "fortnightly": "كل 14 يومًا",
       "monthly": "شهريًا",
-      "irregular": "غير منتظم"
+      "irregular": "غير منتظم",
+      "working_days": "كل يوم عمل"
     },
     "weekdays": {
       "0": "الأحد",

@@ -596,8 +596,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         <div key={f.fix_id} className="ms-note ms-note--warn no-print" role="status"><div>
           <div className="ms-note__t">{t(`misprint.title.${f.field}`, { issue: f.issue_no, date: fmt(f.publication_date) })}</div>
           <div>{t("misprint.printed")}: <bdi>{f.printed}</bdi></div>
-          <div>{t("misprint.reading")}: <b><bdi>{f.reading}</bdi></b></div>
-          <div className="ms-cap">{t("misprint.kept")}</div>
+          <div>{t(f.in_use ? "misprint.readingInUse" : "misprint.reading")}: <b><bdi>{f.reading}</bdi></b></div>
+          <div className="ms-cap">{t(f.in_use ? "misprint.keptInUse" : "misprint.kept")}</div>
           {session.role !== "viewer" ? (
             <form method="post" action="/api/records/misprint" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap", marginBlockStart: 8 }}>
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="record" value={id} /><input type="hidden" name="fix" value={f.fix_id} />

@@ -12,13 +12,15 @@ import type { Session } from "./session";
 const rows = <T = Record<string, unknown>>(r: unknown) => r as unknown as T[];
 const ctx = (s: Session) => ({ accountId: s.accountId, userId: s.userId });
 
-export interface PrintFix { fix_id: string; field: "applicant" | "agent" | "wording"; printed: string; reading: string; issue_no: string; publication_date: string; answer: "right" | "not_right" | null }
+export interface PrintFix { fix_id: string; field: "applicant" | "agent" | "wording"; printed: string; reading: string; issue_no: string; publication_date: string; answer: "right" | "not_right" | null; /** the reading is already in use, a source bears it out (migration 0233) */ in_use: boolean }
 
 /** The misprints in the registry's print of one trademark, with Meesam's reading. A failure shows nothing, never an error page. */
 export async function listPrintFixes(s: Session, recordId: string): Promise<PrintFix[]> {
   try {
     return rows<PrintFix>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-      SELECT fix_id, field, printed, reading, issue_no, publication_date::text, answer FROM watch.fn_record_print_fixes(${recordId}::uuid)`)));
+      SELECT x.fix_id, x.field, x.printed, x.reading, x.issue_no, x.publication_date::text, x.answer,
+             (x.fix_id IN (SELECT u FROM watch.fn_record_print_fixes_in_use(${recordId}::uuid) u)) AS in_use
+        FROM watch.fn_record_print_fixes(${recordId}::uuid) x`)));
   } catch (e) {
     console.error(JSON.stringify({ level: "error", at: "printFix.list", message: (e as Error).message }));
     return [];

@@ -2828,7 +2828,8 @@
           "wordsNo": "Every word in the list: no",
           "missing": "Words no list has"
         },
-        "certificateSays": "The certificate of this number reads"
+        "certificateSays": "The certificate of this number reads",
+        "agreed": "The holder said it is right"
       }
     },
     "verify": {
@@ -3968,7 +3969,9 @@
     "saved": {
       "right": "Thank you. Your approval of the reading is recorded.",
       "notRight": "Thank you. The reading is no longer used; Meesam's staff will look at it again."
-    }
+    },
+    "readingInUse": "Meesam reads it as",
+    "keptInUse": "Meesam does not change what the registry printed and does not change your record. A source bears this reading out, so Meesam already uses it, only to find and compare this mark. If it is not right, say so and it is taken out of use. Is it right?"
   },
   "markEmail": {
     "record": "E-mail the registry printed with this trademark"

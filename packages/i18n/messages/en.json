@@ -956,7 +956,7 @@
     },
     "none": "none",
     "keyFacts": "Key facts",
-    "noAgentOfRecord": "None · filed by the owner",
+    "noAgentOfRecord": "None on Meesam",
     "verifiedWithRegistry": "Verified with registry",
     "notYetChecked": "Not yet checked",
     "nextDatesSub": "Computed from the registry profile; each day ends 23:59 {tz}.",

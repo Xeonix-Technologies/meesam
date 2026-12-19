@@ -956,7 +956,7 @@
     },
     "none": "لا يوجد",
     "keyFacts": "أهم البيانات",
-    "noAgentOfRecord": "لا يوجد · أودعه المالك",
+    "noAgentOfRecord": "لا يوجد على ميسم",
     "verifiedWithRegistry": "التحقق من السجل",
     "notYetChecked": "لم يُتحقق بعد",
     "nextDatesSub": "محسوبة من ملف السجل؛ ينتهي كل يوم في 23:59 بتوقيت {tz}.",

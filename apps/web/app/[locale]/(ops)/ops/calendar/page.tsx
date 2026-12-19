@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { leadOnly } from "@/lib/opsGuard";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
-import { listSources } from "@/lib/ops";
+import { fetcherState, listSources } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +26,15 @@ export default async function OpsCalendar({ params }: { params: Promise<{ locale
           {sources.map((s) => (
             <tr key={s.id}>
               <td title={pickText(s.registry_name, locale)}><b className="num">{s.code}</b></td>
-              <td>{t(`ops.streams.${s.stream}`)}</td>
+              {/* how the source is collected (Founder's look of 19 Dec 2026: the page did not say which sources are by hand or paused) */}
+              <td>{t(`ops.streams.${s.stream}`)}<div className="ms-cap">{t(`ops.state.${fetcherState(s)}`)}</div></td>
               <td>{s.frequency ? t(`ops.frequency.${s.frequency}`) : t("ops.toConfirm")}</td>
               <td>{s.weekday === null ? t("ops.toConfirm") : t(`ops.weekdays.${s.weekday}`)}</td>
               <td>{s.local_time ? <span className="num">{s.local_time.slice(0, 5)}</span> : t("ops.toConfirm")}<div className="ms-cap" dir="ltr">{s.timezone ?? ""}</div></td>
               <td>{s.active ? day(s.expected_next) : "—"}</td>
               <td>{s.last_release ? formatDate(s.last_release, locale) : "—"}</td>
-              <td>{s.days_late ? <span className="flag flag-amber">{t("ops.calendar.late", { n: s.days_late })}</span> : "—"}</td>
+              {/* lateness is said only of a source Meesam is collecting: a paused or switched-off one is not "late" */}
+              <td>{s.days_late && ["running", "failing", "manual"].includes(fetcherState(s)) ? <span className="flag flag-amber">{t("ops.calendar.late", { n: s.days_late })}</span> : "—"}</td>
             </tr>
           ))}
         </Table></div>

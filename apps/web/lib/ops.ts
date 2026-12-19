@@ -475,7 +475,7 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
   // an agent's name is counted as printed, whatever its spacing or letter case; the spelling shown is the one printed most often
   // names a person has approved as one office are counted under one key (0132): the printed key, then its 'spelling' and 'wording' decisions
   // counted from Meesam's narrow copy of the published marks (0227), not from the marks themselves: the page opened in 17 s
-  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_name, m.applicant_country, m.verify_state, m.intl,
+  const marks = sql`SELECT m.issue_id, m.publication_date, m.agent_name, m.applicant_name, m.applicant_country, m.verify_state, m.intl, m.raw_fold, m.own,
                            m.raw_key, COALESCE(d2.counts_as, d1.counts_as, m.raw_key) AS agent_key
                       FROM watch.figures_mark m JOIN registry.registry g ON g.id = m.registry_id
                       LEFT JOIN watch.agent_name_decision d1 ON d1.registry_id = m.registry_id AND d1.level = 'spelling' AND d1.agent_key = m.raw_key
@@ -488,8 +488,8 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international
       FROM (${marks}) x GROUP BY 1 ORDER BY 1`),
     read<Omit<FigureAgent, "years" | "kind" | "placed" | "known">>(sql`SELECT x.agent_key AS key, mode() WITHIN GROUP (ORDER BY btrim(x.agent_name)) AS name, count(*)::int AS marks,
-        COALESCE(bool_or(watch.fn_name_fold(x.raw_key) IN (SELECT l.name_key FROM (${listed}) l)), false) AS registered, count(DISTINCT x.raw_key)::int AS spellings,
-        (count(*) FILTER (WHERE watch.fn_agent_compact(x.agent_name) = watch.fn_agent_compact(x.applicant_name)))::int AS own,
+        COALESCE(bool_or(x.raw_fold IN (SELECT l.name_key FROM (${listed}) l)), false) AS registered, count(DISTINCT x.raw_key)::int AS spellings,
+        (count(*) FILTER (WHERE x.own))::int AS own,
         (count(*) FILTER (WHERE x.intl IS NOT TRUE))::int AS national, (count(*) FILTER (WHERE x.intl))::int AS international,
         min(x.publication_date)::text AS first, max(x.publication_date)::text AS last
       FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY x.agent_key ORDER BY count(*) DESC, 1 LIMIT ${top}::int`),
@@ -500,7 +500,7 @@ export async function getFigures(code: string, top = 40): Promise<Figures> {
       WHERE g.code = ${code} AND ${DERIVE} GROUP BY t.part ORDER BY count(*) DESC`),
     read<{ key: string; y: string; c: number }>(sql`SELECT x.agent_key AS key, to_char(x.publication_date, 'YYYY') AS y, count(*)::int AS c FROM (${marks}) x WHERE x.agent_key IS NOT NULL GROUP BY 1, 2`),
     read<{ total: number; loaded_at: string | null; unseen: string[] | null }>(sql`
-      WITH k AS (SELECT DISTINCT watch.fn_name_fold(d.raw_key) AS k FROM (SELECT DISTINCT x.raw_key FROM (${marks}) x WHERE x.raw_key IS NOT NULL) d)
+      WITH k AS (SELECT DISTINCT x.raw_fold AS k FROM (${marks}) x WHERE x.raw_key IS NOT NULL)
       SELECT count(*)::int AS total, max(l.loaded_at)::text AS loaded_at,
              array_agg(l.name ORDER BY l.name) FILTER (WHERE l.name_key NOT IN (SELECT k.k FROM k WHERE k.k IS NOT NULL)) AS unseen
         FROM (${listed}) l`),

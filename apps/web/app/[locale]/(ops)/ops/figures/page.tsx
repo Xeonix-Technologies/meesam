@@ -25,8 +25,10 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   const code = registries.find((r) => r.code === registry)?.code ?? registries[0]?.code ?? null;
   // every agent name is listed (Founder, 29 Nov 2026: "list all of them"); the ceiling only guards the page against a runaway list
   const t0 = Date.now();
-  const f = code ? await getFigures(code, 5000) : null;
-  const t1 = Date.now();
+  // the figures and the name proposals are asked for side by side (19 Dec 2026): neither waits for the other
+  let figuresMs = 0;
+  const figuresAsked = code ? getFigures(code, 5000).then((x) => { figuresMs = Date.now() - t0; return x; }) : Promise.resolve(null);
+  figuresAsked.catch(() => undefined);
   const n = (v: number) => new Intl.NumberFormat(locale).format(v);
   // the month a name was first and last printed: the day adds nothing in this table and the short form keeps it narrow
   const monthOf = (d: string) => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d.slice(0, 10)}T00:00:00Z`));
@@ -37,8 +39,10 @@ export default async function OpsFiguresPage({ params, searchParams }: { params:
   const none: NameGroup[] = [];
   const [bySpelling, byWording] = session && decides && code
     ? await Promise.all([listNameGroups(session, code, "spelling"), listNameGroups(session, code, "wording")]).catch(() => [none, none] as const) : [none, none] as const;
+  const namesMs = Date.now() - t0;
+  const f = await figuresAsked;
   // the page's parts, timed (the page timing of 18 Dec 2026 reported 24 s): a line only when they are slow
-  if (Date.now() - t0 > 1500) console.log(`figures.timing total=${Date.now() - t0} figures=${t1 - t0} names=${Date.now() - t1} groups=${bySpelling.length + byWording.length}`);
+  if (Date.now() - t0 > 1500) console.log(`figures.timing total=${Date.now() - t0} figures=${figuresMs} names=${namesMs} groups=${bySpelling.length + byWording.length}`);
   const total = f ? f.months.reduce((a, m) => a + m.national + m.international, 0) : 0;
   const national = f ? f.months.reduce((a, m) => a + m.national, 0) : 0;
   // a row for each year, growing as issues are loaded, older years included when they are added (Founder, 30 Nov 2026)

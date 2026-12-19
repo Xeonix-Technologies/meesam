@@ -1674,7 +1674,7 @@
       },
       "removed": "Copy removed on {date} under the keeping rule",
       "saved": {
-        "requested": "A copy has been asked for. Refresh this page in a minute."
+        "requested": "A copy has been asked for. This page shows its progress by itself."
       },
       "errors": {
         "busy": "A copy is already being made.",

@@ -43,12 +43,19 @@ END $$;
 REVOKE EXECUTE ON FUNCTION watch.fn_figures_refresh(boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION watch.fn_figures_refresh(boolean) TO meesam_worker, meesam_admin;
 
--- The marks printed under each agent name (0132): counted from the copy, no longer from every published mark.
+-- The marks printed under each agent name (0132): counted from the copy while it holds as many marks as are published;
+-- in the minutes between a change and the next copy, from the marks themselves as before (only one of the two is run).
 CREATE OR REPLACE FUNCTION watch.fn_agent_units(p_registry_id uuid) RETURNS TABLE (agent_key text, name text, marks integer) LANGUAGE sql STABLE AS $$
+  WITH f AS MATERIALIZED (SELECT (SELECT s.marks FROM watch.figures_state s) = (SELECT count(*) FROM watch.published_mark) AS ok,
+                                 EXISTS (SELECT 1 FROM watch.reuse_register u WHERE u.registry_id = p_registry_id AND u.may_derive IS TRUE) AS may)
   SELECT m.raw_key, mode() WITHIN GROUP (ORDER BY btrim(m.agent_name)), count(*)::int
     FROM watch.figures_mark m
-   WHERE m.registry_id = p_registry_id AND m.raw_key IS NOT NULL
-     AND EXISTS (SELECT 1 FROM watch.reuse_register u WHERE u.registry_id = p_registry_id AND u.may_derive IS TRUE)
+   WHERE (SELECT f.ok AND f.may FROM f) AND m.registry_id = p_registry_id AND m.raw_key IS NOT NULL
+   GROUP BY 1
+  UNION ALL
+  SELECT watch.fn_agent_key(m.agent_name), mode() WITHIN GROUP (ORDER BY btrim(m.agent_name)), count(*)::int
+    FROM watch.published_mark m
+   WHERE (SELECT f.may AND NOT f.ok FROM f) AND m.registry_id = p_registry_id AND watch.fn_agent_key(m.agent_name) IS NOT NULL
    GROUP BY 1
 $$;
 

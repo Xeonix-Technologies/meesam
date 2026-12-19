@@ -2,6 +2,7 @@ import { localeOf, redirectTo, text } from "@/lib/auth";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { acceptInvite } from "@/lib/users";
 import { recordConsent } from "@/lib/consent";
+import { destroySession, getSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -23,6 +24,13 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error(JSON.stringify({ level: "error", at: "auth.accept-invite.consent", message: (err as Error).message }));
   }
+  // Someone else may be signed in in this browser, often the administrator who sent the invitation (Founder's test of
+  // 19 Dec 2026: after choosing the password he was back in his own login). That login is signed out here, so the
+  // log-in page opens for the invited person.
+  try {
+    const current = await getSession();
+    if (current && current.userId !== userId) await destroySession();
+  } catch { /* no session to end */ }
   // Founder ruling 23 Nov 2026: setting a password from an invitation does not sign the person in. They sign in on
   // the log-in page like everyone else, so a second step that applies to them is asked from the first entry.
   return redirectTo(req, `/${locale}/login`, { reset: "1" });

@@ -24,7 +24,8 @@ export default async function AdminStaff({ params, searchParams }: { params: Pro
       {customer.length ? <div className="ms-note ms-note--warn" role="status"><div className="ms-note__t">{t("admin.staff.cutover", { n: customer.length })}</div></div> : null}
 
       <Panel title={`${t("admin.staff.list")} · ${staff.length}`}>
-        <Table head={[t("users.cols.name"), t("admin.staff.roles"), t("admin.staff.login"), t("users.cols.status"), t("admin.staff.twoStep"), t("users.cols.lastLogin"), ""]}>
+        {/* four columns (Founder, 19 Dec 2026: the list scrolled sideways): status, two-step sign-in and last login are lines of one cell */}
+        <Table head={[t("users.cols.name"), t("admin.staff.roles"), t("admin.staff.login"), ""]}>
           {staff.map((s) => (
             <tr key={s.id}>
               <td><b>{s.name}</b>{s.id === session?.userId ? <span className="ms-cap"> · {t("users.you")}</span> : null}<div className="ms-cap num" dir="ltr">{s.email}</div></td>
@@ -43,10 +44,12 @@ export default async function AdminStaff({ params, searchParams }: { params: Pro
                     <button type="submit" name="action" value="role_add" className="ms-btn ms-btn--sm ms-btn--quiet">{t("admin.staff.roleAdd")}</button></form>
                 ) : null}
               </td>
-              <td>{s.separate_login ? t("admin.staff.separate") : <span className="flag flag-amber">{t("admin.staff.customerLogin", { account: pickText(s.account_name, locale) })}</span>}</td>
-              <td>{t(`users.status.${s.status}`)}</td>
-              <td>{s.totp ? t("admin.staff.app") : t("admin.staff.emailCode")}</td>
-              <td>{s.last_login_at ? formatDate(s.last_login_at, locale) : "—"}</td>
+              <td>
+                {s.separate_login ? null : <div><span className="flag flag-amber">{t("admin.staff.customerLogin", { account: pickText(s.account_name, locale) })}</span></div>}
+                <div>{t(`users.status.${s.status}`)}</div>
+                <div className="ms-cap">{t("admin.staff.twoStep")}: {s.totp ? t("admin.staff.app") : t("admin.staff.emailCode")}</div>
+                <div className="ms-cap">{t("users.cols.lastLogin")}: {s.last_login_at ? formatDate(s.last_login_at, locale) : "—"}</div>
+              </td>
               <td>
                 {s.separate_login && s.id !== session?.userId ? (
                   <form method="post" action="/api/admin/staff" className="inline">

@@ -138,7 +138,7 @@ export default async function OpsPictureIssue({ params, searchParams }: { params
         {error && probeErrors.includes(error) ? <div className="ms-note"><div className="ms-note__t">{t(`ops.pictures.compare.errors.${error}`)}</div></div> : null}
         <form method="post" action="/api/ops/pictures/probe" encType="multipart/form-data" className="la__find">
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="issue" value={issue} />
-          <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.probe.picture")}</span><FileDrop choose={t("common.chooseFile")} none={t("common.noFile")} hint={t("common.dropHint")} className="ms-input" name="picture" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required /></label>
+          <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.probe.picture")}</span><FileDrop choose={t("common.chooseFile")} kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} hint={t("common.dropHint")} className="ms-input" name="picture" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required /></label>
           <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.probe.kind")}</span>
             <select className="ms-input" name="kind" defaultValue={pk ?? ""}><option value="">{t("ops.pictures.probe.kindAny")}</option>{kinds.map((x) => <option key={x.code} value={x.code}>{pickText(x.label, locale)}</option>)}</select></label>
           <button type="submit" className="ms-btn ms-btn--sm">{t("ops.pictures.probe.go")}</button>

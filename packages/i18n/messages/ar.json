@@ -67,7 +67,8 @@
     "selectAll": "تحديد الكل",
     "listSep": "، ",
     "chooseFile": "اختر ملفًا",
-    "noFile": "لم يُختر ملف"
+    "fileKb": "{n} كيلوبايت",
+    "fileMb": "{n} ميغابايت"
   },
   "who": {
     "title": "من أنت؟",

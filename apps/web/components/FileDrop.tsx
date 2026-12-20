@@ -6,20 +6,20 @@ import { useEffect, useRef, useState, type DragEvent, type InputHTMLAttributes, 
  * frame around it; without scripts it is a plain file input. With `auto` the form is sent as soon as a file is
  * chosen or dropped, so that uploading needs no second button. The server still checks type and size.
  */
-export function FileDrop({ hint, auto, busyHint, folderHint, choose, none, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** the button's own words and the words shown while no file is chosen (20 Dec 2026): with them the browser's own "Choose File / No file chosen", which follows the device's language and not the page's, is replaced by a button in the page's language */ choose?: string; none?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+export function FileDrop({ hint, auto, busyHint, folderHint, choose, kb, mb, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** the button's own words (20 Dec 2026): with them the browser's own "Choose File / No file chosen", which follows the device's language and not the page's, is replaced by a button in the page's language. Nothing is written while no file is chosen; once one is, its name and size are shown (Founder, 20 Dec 2026), the size in the wording given here ("{n} KB", "{n} MB") */ choose?: string; kb?: string; mb?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   const ref = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [folder, setFolder] = useState(false);
   // the page's own button takes the place of the browser's only once scripts run: without them it stays a plain file input
   const [own, setOwn] = useState(false);
-  const [names, setNames] = useState<string[]>([]);
+  const [picked, setPicked] = useState<Array<{ name: string; size: number }>>([]);
   useEffect(() => {
     if (!choose) return;
     setOwn(true);
     const el = ref.current;
     if (!el) return;
-    const show = () => setNames(Array.from(el.files ?? []).map((f) => f.name));
+    const show = () => setPicked(Array.from(el.files ?? []).map((f) => ({ name: f.name, size: f.size })));
     show();
     el.addEventListener("change", show);
     return () => el.removeEventListener("change", show);
@@ -50,8 +50,12 @@ export function FileDrop({ hint, auto, busyHint, folderHint, choose, none, ...in
       {own ? (
         <span className="file-drop__pick">
           <button type="button" className="ms-btn ms-btn--quiet ms-btn--sm" disabled={busy} onClick={() => ref.current?.click()}>{choose}</button>
-          <span className="file-drop__name">{names.length ? <bdi>{names.join(", ")}</bdi> : none}</span>
         </span>
+      ) : null}
+      {own && kb && mb && picked.length ? (
+        <ul className="file-drop__files" role="status">
+          {picked.map((f, i) => <li key={i}><bdi className="file-drop__name">{f.name}</bdi><span className="file-drop__size">{f.size >= 1048576 ? mb.replace("{n}", (f.size / 1048576).toFixed(1)) : kb.replace("{n}", String(Math.max(1, Math.round(f.size / 1024))))}</span></li>)}
+        </ul>
       ) : null}
       <div className="file-drop__hint" role={busy ? "status" : undefined}>{busy ? busyHint ?? hint : hint}</div>
       {folder && folderHint ? <div className="file-drop__hint file-drop__hint--warn" role="alert">{folderHint}</div> : null}

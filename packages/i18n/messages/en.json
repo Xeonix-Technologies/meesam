@@ -67,7 +67,8 @@
     "selectAll": "Select all",
     "listSep": ", ",
     "chooseFile": "Choose a file",
-    "noFile": "No file chosen"
+    "fileKb": "{n} KB",
+    "fileMb": "{n} MB"
   },
   "who": {
     "title": "Who are you?",

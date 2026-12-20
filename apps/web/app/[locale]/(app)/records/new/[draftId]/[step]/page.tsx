@@ -241,7 +241,7 @@ export default async function IntakeStep({ params, searchParams }: { params: Pro
         <form method="post" action={`/api/intake/${draftId}/upload`} encType="multipart/form-data" className="form">
           <input type="hidden" name="locale" value={locale} />
           {/* the file is stored and read as soon as it is chosen or dropped; Meesam identifies the type of document */}
-          <FileDrop choose={t("common.chooseFile")} kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} auto busyHint={t("common.dropBusy")} hint={t("intake.documents.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required />
+          <FileDrop kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} auto busyHint={t("common.dropBusy")} hint={t("intake.documents.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required />
           <p className="muted small">{t("intake.documents.fileHint")}</p>
           <noscript><button type="submit" className="button-secondary">{t("intake.documents.uploadRead")}</button></noscript>
         </form>

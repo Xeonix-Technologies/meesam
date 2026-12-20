@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type DragEvent, type InputHTMLAttributes, 
  * frame around it; without scripts it is a plain file input. With `auto` the form is sent as soon as a file is
  * chosen or dropped, so that uploading needs no second button. The server still checks type and size.
  */
-export function FileDrop({ hint, auto, busyHint, folderHint, choose, kb, mb, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** the button's own words (20 Dec 2026): with them the browser's own "Choose File / No file chosen", which follows the device's language and not the page's, is replaced by a button in the page's language. Nothing is written while no file is chosen; once one is, its name and size are shown (Founder, 20 Dec 2026), the size in the wording given here ("{n} KB", "{n} MB") */ choose?: string; kb?: string; mb?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+export function FileDrop({ hint, auto, busyHint, folderHint, kb, mb, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** once scripts run, the browser's own "Choose File / No file chosen", which follows the device's language and not the page's, is not drawn: the sentence in the box is the link that opens the file window, and nothing else is written while no file is chosen. Once one is, its name and size are shown (Founder, 20 Dec 2026), the size in the wording given here ("{n} KB", "{n} MB") */ kb?: string; mb?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   const ref = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -15,7 +15,6 @@ export function FileDrop({ hint, auto, busyHint, folderHint, choose, kb, mb, ...
   const [own, setOwn] = useState(false);
   const [picked, setPicked] = useState<Array<{ name: string; size: number }>>([]);
   useEffect(() => {
-    if (!choose) return;
     setOwn(true);
     const el = ref.current;
     if (!el) return;
@@ -23,7 +22,7 @@ export function FileDrop({ hint, auto, busyHint, folderHint, choose, kb, mb, ...
     show();
     el.addEventListener("change", show);
     return () => el.removeEventListener("change", show);
-  }, [choose]);
+  }, []);
   const send = () => { if (auto && ref.current?.files?.length && ref.current.form) { setBusy(true); ref.current.form.requestSubmit(); } };
   const drop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -47,17 +46,15 @@ export function FileDrop({ hint, auto, busyHint, folderHint, choose, kb, mb, ...
     <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
          className={over || busy ? "file-drop file-drop--over" : "file-drop"} aria-busy={busy}>
       <input ref={ref} type="file" {...input} className={own ? `${input.className ?? ""} file-drop__native`.trim() : input.className} onChange={(e) => { input.onChange?.(e); send(); }} />
-      {own ? (
-        <span className="file-drop__pick">
-          <button type="button" className="ms-btn ms-btn--quiet ms-btn--sm" disabled={busy} onClick={() => ref.current?.click()}>{choose}</button>
-        </span>
-      ) : null}
       {own && kb && mb && picked.length ? (
         <ul className="file-drop__files" role="status">
           {picked.map((f, i) => <li key={i}><bdi className="file-drop__name">{f.name}</bdi><span className="file-drop__size">{f.size >= 1048576 ? mb.replace("{n}", (f.size / 1048576).toFixed(1)) : kb.replace("{n}", String(Math.max(1, Math.round(f.size / 1024))))}</span></li>)}
         </ul>
       ) : null}
-      <div className="file-drop__hint" role={busy ? "status" : undefined}>{busy ? busyHint ?? hint : hint}</div>
+      {/* the sentence itself opens the file window (Founder, 20 Dec 2026: no separate button; "Choose a file, or drag it here" is the link) */}
+      {own && !busy
+        ? <button type="button" className="file-drop__hint file-drop__link" onClick={() => ref.current?.click()}>{hint}</button>
+        : <div className="file-drop__hint" role={busy ? "status" : undefined}>{busy ? busyHint ?? hint : hint}</div>}
       {folder && folderHint ? <div className="file-drop__hint file-drop__hint--warn" role="alert">{folderHint}</div> : null}
     </div>
   );

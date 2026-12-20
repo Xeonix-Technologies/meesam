@@ -87,13 +87,13 @@ export default async function AppLayout({ children, params }: { children: ReactN
         <NavLink href={`/${locale}/dashboard`}>{t("nav.dashboard")}</NavLink>
         {session.verificationStatus === "verified" ? <NavLink href={`/${locale}/alerts`}>{t("nav.alerts")}</NavLink> : null}
         <NavLink href={`/${locale}/records`} exact>{t("portfolio.title")}</NavLink>
-        {marks.map((m) => (
-          <NavLink key={m.record_id} href={`/${locale}/records/${m.record_id}`} sub>
-            <span className="nav-sub__name" dir="auto">{pickText(m.mark_text, locale) || m.registration_no || m.application_no || "—"}</span>
+        {marks.map((m) => { const name = pickText(m.mark_text, locale) || m.registration_no || m.application_no || "—"; return (
+          <NavLink key={m.record_id} href={`/${locale}/records/${m.record_id}`} sub latin={!/[\u0600-\u06FF]/.test(name)}>
+            <span className="nav-sub__name" dir="auto">{name}</span>
             {Array.isArray(m.classes) && m.classes.length ? <span className="nav-sub__reg" title={t("nav.classes", { list: m.classes.join(", ") })}>{t("nav.classes", { list: m.classes.length > 3 ? `${m.classes.slice(0, 3).join(", ")}…` : m.classes.join(", ") })}</span> : null}
             <UnreadBadge recordId={m.record_id} label={t("dashboard.unreadMessages", { n: "{n}" })}><span className="nav-sub__reg">{m.registry_code}</span></UnreadBadge>
           </NavLink>
-        ))}
+        ); })}
         {markCount > NAV_MARKS ? <Link href={`/${locale}/records`} className="ms-nav__item nav-sub nav-sub--more">{t("nav.allMarks", { n: markCount })}</Link> : null}
         {act.waiting + act.in_basket > 0 ? <NavLink href={`/${locale}/basket`}><span>{t("basket.title")}</span>{act.in_basket ? <span className="nav-badge">{act.in_basket}</span> : null}</NavLink> : null}
         {session.verificationStatus === "verified" ? (session.accountKind === "agency_office"

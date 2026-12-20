@@ -27,7 +27,7 @@ export default async function Feedback({ params, searchParams }: { params: Promi
           <label className="ms-field"><span className="ms-field__l">{t("feedback.body")}</span>
             <textarea className="ms-input" name="body" rows={7} minLength={5} maxLength={4000} required dir="auto" style={{ inlineSize: "100%", font: "inherit", lineHeight: 1.6 }} /></label>
           <div className="ms-field"><span className="ms-field__l">{t("feedback.shots")}</span>
-            <ShotsDrop choose={t("common.chooseFile")} id="feedback-shots" name="shots" max={3} hint={t("feedback.shotsHint")} waiting={t("feedback.shotsWaiting", { n: "{n}" })} /></div>
+            <ShotsDrop id="feedback-shots" name="shots" max={3} hint={t("feedback.shotsHint")} waiting={t("feedback.shotsWaiting", { n: "{n}" })} /></div>
           <p className="ms-cap">{t("feedback.note")}</p>
           <div><button type="submit" className="ms-btn">{t("feedback.send")}</button></div>
         </form>

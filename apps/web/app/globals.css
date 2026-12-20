@@ -211,12 +211,12 @@ html[dir="rtl"] .wizard-steps li { font-size: 14px; }
 /* the page's own "choose a file" button (20 Dec 2026): the browser's input stays in the page, reachable by keyboard and by its label, but is not drawn */
 .file-drop { position: relative; }
 .file-drop input[type="file"].file-drop__native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
-.file-drop__pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-inline-size: 100%; }
+button.file-drop__link { background: none; border: 0; padding: 0; font: inherit; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; max-inline-size: 100%; }
 .file-drop__files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-inline-size: 100%; }
 .file-drop__files li { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 14px; }
 .file-drop__name { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; min-inline-size: 0; }
 .file-drop__size { color: var(--ink-muted); }
-.file-drop input[type="file"].file-drop__native:focus-visible + .file-drop__pick .ms-btn { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+.file-drop:focus-within .file-drop__link { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
 .file-drop .file-drop__hint--warn { color: var(--danger, #a4262c); font-weight: 500; }
 /* the mark's image and the place to change it, in one box */
 .image-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 220px; min-height: 150px; padding: 10px; text-align: center; cursor: pointer;
@@ -306,6 +306,8 @@ html[dir="rtl"] .ms-nav__item.nav-sub { font-size: 14px; }
 .nav-sub__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nav-sub__reg { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); flex: none; }
 .nav-sub--more { color: var(--ink-muted); }
+/* Arabic pages: a name written in another script stands at the left edge of the list, its class and country at the right (Founder, 20 Dec 2026) */
+html[dir="rtl"] .ms-nav__item.nav-sub--latin .nav-sub__name { order: 9; }
 @media (max-width: 760px) { .ms-nav__item.nav-sub { display: none; } }
 /* class correction rows */
 .class-edit { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--line); }

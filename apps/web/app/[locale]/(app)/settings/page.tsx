@@ -77,7 +77,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         <form method="post" action="/api/account/logo" encType="multipart/form-data" className="form upload-form">
           <input type="hidden" name="locale" value={locale} />
           <div className="grid-2">
-            <Field label={a.logo_key ? t("settings.replaceLogo") : t("settings.uploadLogo")} name="logo" required={false} error={err("logo")} hint={t("settings.logoHint")}><FileDrop choose={t("common.chooseFile")} kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} hint={t("common.dropHint")} id="logo" name="file" accept=".png,.jpg,.jpeg,.webp" /></Field>
+            <Field label={a.logo_key ? t("settings.replaceLogo") : t("settings.uploadLogo")} name="logo" required={false} error={err("logo")} hint={t("settings.logoHint")}><FileDrop kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} hint={t("common.dropHint")} id="logo" name="file" accept=".png,.jpg,.jpeg,.webp" /></Field>
           </div>
           <div className="actions">
             {a.logo_key ? <button className="link-button" type="submit" name="remove" value="1" formNoValidate>{t("settings.removeLogo")}</button> : <span />}

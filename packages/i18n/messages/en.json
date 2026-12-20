@@ -4025,5 +4025,236 @@
       "title": "This link cannot be used",
       "body": "The link was already used or is more than seven days old. Log in and open Account Settings → Backup e-mail to send a new one."
     }
+  },
+  "_forms": {
+    "dashboard.unreadMessages": {
+      "one": "1 unread message",
+      "two": "2 unread messages",
+      "few": "{n} unread messages",
+      "many": "{n} unread messages"
+    },
+    "mail.alert.many": {
+      "one": "1 new watch alert",
+      "two": "2 new watch alerts",
+      "few": "{n} new watch alerts",
+      "many": "{n} new watch alerts"
+    },
+    "mail.slowPages.subject": {
+      "one": "Meesam: 1 page took longer than expected",
+      "two": "Meesam: 2 pages took longer than expected",
+      "few": "Meesam: {n} pages took longer than expected",
+      "many": "Meesam: {n} pages took longer than expected"
+    },
+    "portfolio.notActiveTitle": {
+      "one": "1 trademark not active",
+      "two": "2 trademarks not active",
+      "few": "{n} trademarks not active",
+      "many": "{n} trademarks not active"
+    },
+    "admin.feedback.fresh": {
+      "one": "1 new since you last opened this page.",
+      "two": "2 new since you last opened this page.",
+      "few": "{n} new since you last opened this page.",
+      "many": "{n} new since you last opened this page."
+    },
+    "links.clients.ownMarks": {
+      "one": "1 trademark",
+      "two": "2 trademarks",
+      "few": "{n} trademarks",
+      "many": "{n} trademarks"
+    },
+    "import.loadedN": {
+      "one": "1 trademark loaded",
+      "two": "2 trademarks loaded",
+      "few": "{n} trademarks loaded",
+      "many": "{n} trademarks loaded"
+    },
+    "import.rowsN": {
+      "one": "1 row",
+      "two": "2 rows",
+      "few": "{n} rows",
+      "many": "{n} rows"
+    },
+    "import.step2Sub": {
+      "one": "1 row found. For each of your columns, choose the Meesam field it holds. Meesam has suggested the ones it recognised.",
+      "two": "2 rows found. For each of your columns, choose the Meesam field it holds. Meesam has suggested the ones it recognised.",
+      "few": "{n} rows found. For each of your columns, choose the Meesam field it holds. Meesam has suggested the ones it recognised.",
+      "many": "{n} rows found. For each of your columns, choose the Meesam field it holds. Meesam has suggested the ones it recognised."
+    },
+    "import.load": {
+      "one": "Load 1 trademark",
+      "two": "Load 2 trademarks",
+      "few": "Load {n} trademarks",
+      "many": "Load {n} trademarks"
+    },
+    "ops.reading.pagesAsked": {
+      "one": "from page {from}, 1 page",
+      "two": "from page {from}, 2 pages",
+      "few": "from page {from}, {n} pages",
+      "many": "from page {from}, {n} pages"
+    },
+    "ops.reading.marksN": {
+      "one": "1 mark read",
+      "two": "2 marks read",
+      "few": "{n} marks read",
+      "many": "{n} marks read"
+    },
+    "ops.reading.pagesAuto": {
+      "one": "from the first page of entries, 1 page",
+      "two": "from the first page of entries, 2 pages",
+      "few": "from the first page of entries, {n} pages",
+      "many": "from the first page of entries, {n} pages"
+    },
+    "ops.reading.spans": {
+      "one": "1 page",
+      "two": "2 pages",
+      "few": "{n} pages",
+      "many": "{n} pages"
+    },
+    "ops.reading.whole.check.withoutNumber": {
+      "one": "1 mark was read without an application number.",
+      "two": "2 marks were read without an application number.",
+      "few": "{n} marks were read without an application number.",
+      "many": "{n} marks were read without an application number."
+    },
+    "ops.reading.findWords.count": {
+      "one": "1 mark found, newest first.",
+      "two": "2 marks found, newest first.",
+      "few": "{n} marks found, newest first.",
+      "many": "{n} marks found, newest first."
+    },
+    "ops.verify.acceptedN": {
+      "one": "1 waiting mark was accepted as read and is being compared; the counts update within a minute.",
+      "two": "2 waiting marks were accepted as read and are being compared; the counts update within a minute.",
+      "few": "{n} waiting marks were accepted as read and are being compared; the counts update within a minute.",
+      "many": "{n} waiting marks were accepted as read and are being compared; the counts update within a minute."
+    },
+    "ops.verify.acceptAllDo": {
+      "one": "Accept 1 mark",
+      "two": "Accept 2 marks",
+      "few": "Accept {n} marks",
+      "many": "Accept {n} marks"
+    },
+    "ops.verify.acceptedLeft": {
+      "one": "1 mark stays waiting because the reader found no number for it.",
+      "two": "2 marks stay waiting because the reader found no number for them: they can only be verified one by one.",
+      "few": "{n} marks stay waiting because the reader found no number for them: they can only be verified one by one.",
+      "many": "{n} marks stay waiting because the reader found no number for them: they can only be verified one by one."
+    },
+    "ops.verify.acceptedCount": {
+      "one": "1 accepted as read, without a person",
+      "two": "2 accepted as read, without a person",
+      "few": "{n} accepted as read, without a person",
+      "many": "{n} accepted as read, without a person"
+    },
+    "ops.past.load": {
+      "one": "Load 1 issue",
+      "two": "Load 2 issues",
+      "few": "Load {n} issues",
+      "many": "Load {n} issues"
+    },
+    "ops.past.noNumber": {
+      "one": "1 file was left out: no issue number in its folder or file name.",
+      "two": "2 files were left out: no issue number in their folder or file name.",
+      "few": "{n} files were left out: no issue number in their folder or file name.",
+      "many": "{n} files were left out: no issue number in their folder or file name."
+    },
+    "ops.figures.names.marksOf": {
+      "one": "1 mark",
+      "two": "2 marks",
+      "few": "{n} marks",
+      "many": "{n} marks"
+    },
+    "ops.figures.marksOf.countAll": {
+      "one": "1 mark",
+      "two": "2 marks",
+      "few": "{n} marks",
+      "many": "{n} marks"
+    },
+    "ops.figures.names.saved": {
+      "one": "1 name was decided.",
+      "two": "2 names were decided.",
+      "few": "{n} names were decided.",
+      "many": "{n} names were decided."
+    },
+    "ops.figures.marksOf.countFound": {
+      "one": "1 mark found",
+      "two": "2 marks found",
+      "few": "{n} marks found",
+      "many": "{n} marks found"
+    },
+    "ops.meanings.marks": {
+      "one": "1 worded mark",
+      "two": "2 worded marks",
+      "few": "{n} worded marks",
+      "many": "{n} worded marks"
+    },
+    "basket.activatedN": {
+      "one": "1 trademark activated.",
+      "two": "2 trademarks activated.",
+      "few": "{n} trademarks activated.",
+      "many": "{n} trademarks activated."
+    },
+    "basket.addedN": {
+      "one": "1 trademark put in the basket.",
+      "two": "2 trademarks put in the basket.",
+      "few": "{n} trademarks put in the basket.",
+      "many": "{n} trademarks put in the basket."
+    },
+    "basket.waitingTitle": {
+      "one": "1 trademark not active and not yet in the basket",
+      "two": "2 trademarks not active and not yet in the basket",
+      "few": "{n} trademarks not active and not yet in the basket",
+      "many": "{n} trademarks not active and not yet in the basket"
+    },
+    "basket.activate": {
+      "one": "Activate 1 trademark",
+      "two": "Activate 2 trademarks",
+      "few": "Activate {n} trademarks",
+      "many": "Activate {n} trademarks"
+    },
+    "agentMarks.count": {
+      "one": "1 mark not in your account yet",
+      "two": "2 marks not in your account yet",
+      "few": "{n} marks not in your account yet",
+      "many": "{n} marks not in your account yet"
+    },
+    "agentMarks.remind": {
+      "one": "1 mark published under your office's name is not in Meesam yet.",
+      "two": "2 marks published under your office's name are not in Meesam yet.",
+      "few": "{n} marks published under your office's name are not in Meesam yet.",
+      "many": "{n} marks published under your office's name are not in Meesam yet."
+    },
+    "sameMark.count": {
+      "one": "1 application not in your account yet",
+      "two": "2 applications not in your account yet",
+      "few": "{n} applications not in your account yet",
+      "many": "{n} applications not in your account yet"
+    },
+    "alerts.daysLeft": {
+      "one": "1 day left",
+      "two": "2 days left",
+      "few": "{n} days left",
+      "many": "{n} days left"
+    },
+    "ops.daysLeft": {
+      "one": "1 day left",
+      "two": "2 days left",
+      "few": "{n} days left",
+      "many": "{n} days left"
+    },
+    "ops.calendar.late": {
+      "one": "1 day late",
+      "two": "2 days late",
+      "few": "{n} days late",
+      "many": "{n} days late"
+    },
+    "admin.agents.confirm": {
+      "by": "marks",
+      "one": "I am tying “{name}”, printed on 1 mark, to {agency}. That agency will see that mark.",
+      "two": "I am tying “{name}”, printed on 2 marks, to {agency}. That agency will see those marks.",
+      "few": "I am tying “{name}”, printed on {marks} marks, to {agency}. That agency will see those marks.",
+      "many": "I am tying “{name}”, printed on {marks} marks, to {agency}. That agency will see those marks."
+    }
   }
 }

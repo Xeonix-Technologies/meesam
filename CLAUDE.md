@@ -33,7 +33,7 @@ the document wins and the discrepancy is reported to the Founder, never silently
 
 ## Non-negotiable product rules
 
-1. **Multilingual by construction.** Every user-facing string goes through `packages/i18n` (English and Arabic now; languages are data, more later). RTL is a first-class layout, not a patch. No hard-coded UI text, dates or number formats.
+1. **Multilingual by construction.** Every user-facing string goes through `packages/i18n` (English and Arabic now; languages are data, more later). RTL is a first-class layout, not a patch. No hard-coded UI text, dates or number formats. A wording that carries a count may have four forms under `_forms` in the messages files (1, 2, 3 to 10, 11 and more), picked by `t()` from the number (Founder ruling 20 Dec 2026: "both B"); a new counted wording is written with its forms in every language, never as "{n} mark(s)".
 2. **Row-level security on every tenant table.** Access is enforced in PostgreSQL policies, with the application setting the session context; the app layer is a second line, never the only one.
 3. **Every change to a record is audited** (who, when, what, from which account) and the other side (owner ↔ agency) is notified.
 4. **All deadlines are computed from the registry profile.** Never hard-code a period, a stage name or a status wording; each registry carries its own calendar block, timers and wording. Day ends 23:59 registry-local time; no rollover of the last day. Where a period is unverified the user must enter the deadline; the system supplies no default.

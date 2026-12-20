@@ -33,8 +33,23 @@ export function translator(locale: Locale): Translator {
   const fallback = catalog[defaultLocale] as unknown as Record<string, unknown>;
   const lookup = (obj: Record<string, unknown>, path: string): string | undefined =>
     path.split(".").reduce<unknown>((acc, k) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[k] : undefined), obj) as string | undefined;
+  // A counted wording may have four forms (1, 2, 3 to 10, 11 and more), the ones Arabic needs for a number and its
+  // noun (Founder ruling 20 Dec 2026: "both B"). They stand under "_forms" by the wording's own key; the count is the
+  // variable "n" unless the entry names another ("by"). A count that is not a whole number above zero, or that is
+  // filled in later in the browser, takes the wording itself.
+  type Forms = { by?: string; one?: string; two?: string; few?: string; many?: string };
+  const formsOf = (obj: Record<string, unknown>, key: string): Forms | undefined => (obj._forms as Record<string, Forms> | undefined)?.[key];
+  const counted = (key: string, vars?: Record<string, string | number>): string | undefined => {
+    if (!vars) return undefined;
+    const f = formsOf(primary, key) ?? formsOf(fallback, key);
+    const v = f ? vars[f.by ?? "n"] : undefined;
+    // a count read from the database may arrive as text ("8"); a placeholder left for the browser ("{n}") is not a count
+    const n = typeof v === "string" && /^\d+$/.test(v) ? Number(v) : v;
+    if (!f || typeof n !== "number" || !Number.isInteger(n) || n < 1) return undefined;
+    return n === 1 ? f.one : n === 2 ? f.two : n <= 10 ? f.few : f.many;
+  };
   return (key, vars) => {
-    const raw = lookup(primary, key) ?? lookup(fallback, key) ?? key;
+    const raw = counted(key, vars) ?? lookup(primary, key) ?? lookup(fallback, key) ?? key;
     return vars ? raw.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : raw;
   };
 }

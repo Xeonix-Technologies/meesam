@@ -67,6 +67,18 @@ export function MarkName({ runs, size, as: Tag = "span" }: { runs: Array<string 
   );
 }
 
+/**
+ * "6 days", "6 days overdue", "Today" (20 Dec 2026: a date already passed was written with a minus sign, which reads
+ * on the wrong side of the number in Arabic). The four forms are the ones Arabic needs for a number (1, 2, 3 to 10,
+ * 11 and more); a language that needs fewer repeats its wording.
+ */
+export function daysWording(n: number, t: ReturnType<typeof translator>): string {
+  if (n === 0) return t("record.days.today");
+  const a = Math.abs(n);
+  const form = a === 1 ? "one" : a === 2 ? "two" : a <= 10 ? "few" : "many";
+  return t(`record.days.${n < 0 ? "overdue" : "left"}.${form}`, { n: a });
+}
+
 /** A due date with its urgency tone; `awaiting` when the registry period is unverified and the user must enter the date. */
 export function Due({ what, date, dateLabel, awaiting, t }: { what: ReactNode; date: string | null; dateLabel?: string; awaiting?: boolean; t: ReturnType<typeof translator> }) {
   if (awaiting || !date) return <span className="ms-due ms-due--none"><span className="ms-due__what">{what}</span><span className="ms-due__left">{t("record.flags.deadline")}</span></span>;
@@ -76,7 +88,7 @@ export function Due({ what, date, dateLabel, awaiting, t }: { what: ReactNode; d
     <span className={`ms-due ms-due--${tone}`}>
       <span className="ms-due__what">{what}</span>
       <span className="ms-due__date">{dateLabel ?? date}</span>
-      <span className="ms-due__left">{t("record.daysRemaining", { n })}</span>
+      <span className="ms-due__left">{daysWording(n, t)}</span>
     </span>
   );
 }

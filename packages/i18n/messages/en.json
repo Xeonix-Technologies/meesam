@@ -65,7 +65,9 @@
     "dropBusy": "Uploading and reading… please wait.",
     "dropFolder": "That is a folder, and a folder cannot be added. Choose the file itself: the archive as the registry gave it, or one PDF from inside it.",
     "selectAll": "Select all",
-    "listSep": ", "
+    "listSep": ", ",
+    "chooseFile": "Choose a file",
+    "noFile": "No file chosen"
   },
   "who": {
     "title": "Who are you?",
@@ -814,7 +816,6 @@
     "terminal": "Closed",
     "nextDate": "Next date",
     "nextDates": "Next dates",
-    "daysRemaining": "{n} days",
     "enterDeadline": "Enter the deadline (the registry's period is not yet verified):",
     "agentOfRecord": "Agent of record",
     "heldBy": "Held by {name} under an appointment.",
@@ -1261,7 +1262,22 @@
       "relevant": "Watch alert marked relevant",
       "actioned": "Watch alert: opposition recorded"
     },
-    "heldByYourOffice": "Your office holds this trademark in its own account. Its owner does not have it on Meesam yet; an owner pass, above, hands it over."
+    "heldByYourOffice": "Your office holds this trademark in its own account. Its owner does not have it on Meesam yet; an owner pass, above, hands it over.",
+    "days": {
+      "today": "Today",
+      "left": {
+        "one": "1 day",
+        "two": "2 days",
+        "few": "{n} days",
+        "many": "{n} days"
+      },
+      "overdue": {
+        "one": "1 day overdue",
+        "two": "2 days overdue",
+        "few": "{n} days overdue",
+        "many": "{n} days overdue"
+      }
+    }
   },
   "settings": {
     "title": "Account Settings",

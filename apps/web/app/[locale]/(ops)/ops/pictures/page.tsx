@@ -109,8 +109,8 @@ export default async function OpsPictures({ params, searchParams }: { params: Pr
         ) : null}
         <form method="post" action="/api/ops/pictures/compare" encType="multipart/form-data" className="la__find">
           <input type="hidden" name="locale" value={locale} />
-          <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.compare.first")}</span><FileDrop hint={t("common.dropHint")} className="ms-input" name="a" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required /></label>
-          <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.compare.second")}</span><FileDrop hint={t("common.dropHint")} className="ms-input" name="b" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required /></label>
+          <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.compare.first")}</span><FileDrop choose={t("common.chooseFile")} none={t("common.noFile")} hint={t("common.dropHint")} className="ms-input" name="a" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required /></label>
+          <label className="ms-field"><span className="ms-field__l">{t("ops.pictures.compare.second")}</span><FileDrop choose={t("common.chooseFile")} none={t("common.noFile")} hint={t("common.dropHint")} className="ms-input" name="b" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required /></label>
           <button type="submit" className="ms-btn ms-btn--sm">{t("ops.pictures.compare.go")}</button>
         </form>
         <p className="ms-cap">{t("ops.pictures.compare.note")}</p>

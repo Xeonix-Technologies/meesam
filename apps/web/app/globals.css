@@ -208,6 +208,12 @@ html[dir="rtl"] .wizard-steps li { font-size: 14px; }
 .file-drop--over { border-style: solid; background: var(--surface-sunken); }
 .file-drop input[type="file"] { width: auto; max-width: 100%; border: 0; padding: 0; background: transparent; }
 .file-drop__hint { color: var(--ink-muted); }
+/* the page's own "choose a file" button (20 Dec 2026): the browser's input stays in the page, reachable by keyboard and by its label, but is not drawn */
+.file-drop { position: relative; }
+.file-drop input[type="file"].file-drop__native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.file-drop__pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-inline-size: 100%; }
+.file-drop__name { color: var(--ink-muted); font-size: 13px; overflow-wrap: anywhere; min-inline-size: 0; }
+.file-drop input[type="file"].file-drop__native:focus-visible + .file-drop__pick .ms-btn { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
 .file-drop .file-drop__hint--warn { color: var(--danger, #a4262c); font-weight: 500; }
 /* the mark's image and the place to change it, in one box */
 .image-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 220px; min-height: 150px; padding: 10px; text-align: center; cursor: pointer;

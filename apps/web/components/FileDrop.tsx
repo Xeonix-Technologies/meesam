@@ -1,16 +1,29 @@
 "use client";
-import { useRef, useState, type DragEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type InputHTMLAttributes, type ReactNode } from "react";
 
 /**
  * A file field that also takes a file dragged onto it (Founder, 29 Nov 2026). It is the ordinary file input with a
  * frame around it; without scripts it is a plain file input. With `auto` the form is sent as soon as a file is
  * chosen or dropped, so that uploading needs no second button. The server still checks type and size.
  */
-export function FileDrop({ hint, auto, busyHint, folderHint, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+export function FileDrop({ hint, auto, busyHint, folderHint, choose, none, ...input }: { hint: string; auto?: boolean; busyHint?: string; /** the button's own words and the words shown while no file is chosen (20 Dec 2026): with them the browser's own "Choose File / No file chosen", which follows the device's language and not the page's, is replaced by a button in the page's language */ choose?: string; none?: string; /** said when a folder is dropped: a folder cannot be sent, and the browser answers the form with an error page of its own (seen 5 Dec 2026) */ folderHint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   const ref = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [folder, setFolder] = useState(false);
+  // the page's own button takes the place of the browser's only once scripts run: without them it stays a plain file input
+  const [own, setOwn] = useState(false);
+  const [names, setNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (!choose) return;
+    setOwn(true);
+    const el = ref.current;
+    if (!el) return;
+    const show = () => setNames(Array.from(el.files ?? []).map((f) => f.name));
+    show();
+    el.addEventListener("change", show);
+    return () => el.removeEventListener("change", show);
+  }, [choose]);
   const send = () => { if (auto && ref.current?.files?.length && ref.current.form) { setBusy(true); ref.current.form.requestSubmit(); } };
   const drop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -33,7 +46,13 @@ export function FileDrop({ hint, auto, busyHint, folderHint, ...input }: { hint:
   return (
     <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
          className={over || busy ? "file-drop file-drop--over" : "file-drop"} aria-busy={busy}>
-      <input ref={ref} type="file" {...input} onChange={(e) => { input.onChange?.(e); send(); }} />
+      <input ref={ref} type="file" {...input} className={own ? `${input.className ?? ""} file-drop__native`.trim() : input.className} onChange={(e) => { input.onChange?.(e); send(); }} />
+      {own ? (
+        <span className="file-drop__pick">
+          <button type="button" className="ms-btn ms-btn--quiet ms-btn--sm" disabled={busy} onClick={() => ref.current?.click()}>{choose}</button>
+          <span className="file-drop__name">{names.length ? <bdi>{names.join(", ")}</bdi> : none}</span>
+        </span>
+      ) : null}
       <div className="file-drop__hint" role={busy ? "status" : undefined}>{busy ? busyHint ?? hint : hint}</div>
       {folder && folderHint ? <div className="file-drop__hint file-drop__hint--warn" role="alert">{folderHint}</div> : null}
     </div>

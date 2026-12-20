@@ -764,7 +764,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               <input type="hidden" name="locale" value={locale} />
               <div className="grid-2">
                 <Field label={t("intake.documents.type")} name="doc_type"><select id="doc_type" name="doc_type" defaultValue={poaRelevant && r.poa_state !== "present" ? "POA" : "ORC"}>{DOC_TYPES.map((c) => <option key={c} value={c}>{c} — {t(`docTypes.${c}`)}</option>)}</select></Field>
-                <Field label={t("intake.documents.file")} name="file"><FileDrop hint={t("common.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
+                <Field label={t("intake.documents.file")} name="file"><FileDrop choose={t("common.chooseFile")} none={t("common.noFile")} hint={t("common.dropHint")} id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /></Field>
                 <Field label={t("record.validUntil")} name="valid_until" required={false} hint={t("record.validUntilHint")}><input id="valid_until" name="valid_until" type="date" max="9999-12-31" dir="ltr" /></Field>
               </div>
               <div className="actions"><span /><button className="ms-btn ms-btn--quiet" type="submit">{t("intake.documents.upload")}</button></div>

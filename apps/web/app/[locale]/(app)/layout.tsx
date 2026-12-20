@@ -61,8 +61,8 @@ export default async function AppLayout({ children, params }: { children: ReactN
               account details (administrators only); the person's name opens their own details. */}
           {session.accountKind === "owner_individual" ? (
             <Link href={`/${locale}/settings`} className="ms-acct__btn" title={t("settings.title")}>
-              <span className="ms-acct__mono" aria-hidden="true">{session.userName.slice(0, 1)}</span>
-              <span className="ms-acct__txt"><span className="ms-acct__name">{session.userName}</span></span>
+              <span className="ms-acct__mono" aria-hidden="true">{(acc || session.userName).slice(0, 1)}</span>
+              <span className="ms-acct__txt"><span className="ms-acct__name">{acc || session.userName}</span></span>
             </Link>
           ) : (
             <span className="ms-acct__btn">
@@ -89,7 +89,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
         <NavLink href={`/${locale}/records`} exact>{t("portfolio.title")}</NavLink>
         {marks.map((m) => (
           <NavLink key={m.record_id} href={`/${locale}/records/${m.record_id}`} sub>
-            <span className="nav-sub__name">{pickText(m.mark_text, locale) || m.registration_no || m.application_no || "—"}</span>
+            <span className="nav-sub__name" dir="auto">{pickText(m.mark_text, locale) || m.registration_no || m.application_no || "—"}</span>
             {Array.isArray(m.classes) && m.classes.length ? <span className="nav-sub__reg" title={t("nav.classes", { list: m.classes.join(", ") })}>{t("nav.classes", { list: m.classes.length > 3 ? `${m.classes.slice(0, 3).join(", ")}…` : m.classes.join(", ") })}</span> : null}
             <UnreadBadge recordId={m.record_id} label={t("dashboard.unreadMessages", { n: "{n}" })}><span className="nav-sub__reg">{m.registry_code}</span></UnreadBadge>
           </NavLink>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { translator, type Locale } from "@meesam/i18n";
+import { pickText, translator, type Locale } from "@meesam/i18n";
 import { Logo } from "./Logo";
 import { LegalLinks } from "./LegalLinks";
 import { CookieNotice } from "./CookieNotice";
@@ -20,7 +20,7 @@ export async function AuthShell({ locale, path, title, children, wide = false }:
         <Link href={`/${locale}`} className="brand-link brand-link--auth" aria-label={t("brand")}><Logo height={36} /></Link>
         <nav>
           {session ? (
-            <><span className="muted">{session.userName}</span><Link href={`/${locale}/dashboard`}>{t("nav.backToApp")}</Link></>
+            <><span className="muted">{session.accountKind === "owner_individual" ? pickText(session.accountName, locale) || session.userName : session.userName}</span><Link href={`/${locale}/dashboard`}>{t("nav.backToApp")}</Link></>
           ) : <Link href={`/${locale}/login`}>{t("nav.login")}</Link>}
           <Link href={`/${other}${path}`} hrefLang={other} lang={other}>{t("lang.switch")}</Link>
         </nav>

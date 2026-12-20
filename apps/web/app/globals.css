@@ -311,6 +311,11 @@ html[dir="rtl"] .ms-nav__item.nav-sub { font-size: 14px; }
 .nav-sub__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nav-sub__reg { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); flex: none; }
 .nav-sub--more { color: var(--ink-muted); }
+/* the Arabic word for "class" is not set in the font kept for numbers, which draws its letters apart */
+html[dir="rtl"] .nav-sub__reg { font-family: inherit; font-size: 12px; }
+/* the nine stage names are shown whole, on as many lines as they need, never cut with "…" (20 Dec 2026) */
+.ms-stage__label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ms-stage__meta { align-items: flex-start; }
 /* Arabic pages: a name written in another script stands at the left edge of the list, its class and country at the right (Founder, 20 Dec 2026) */
 html[dir="rtl"] .ms-nav__item.nav-sub--latin .nav-sub__name { order: 9; }
 @media (max-width: 760px) { .ms-nav__item.nav-sub { display: none; } }
@@ -706,7 +711,9 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
   .ms-nav .ms-nav__item { padding: 6px 10px; white-space: nowrap; }
   .ms-top { flex-wrap: wrap; row-gap: 8px; padding: 10px 16px; }
   .ms-top .ms-top__sp { display: none; }
-  .app-account { inline-size: 100%; flex-wrap: nowrap; gap: 14px; justify-content: space-between; }
+  .app-account { inline-size: 100%; flex-wrap: nowrap; gap: 10px; justify-content: space-between; }
+  .ms-top .app-account .ms-langbtn, .ms-top .app-account .ms-btn--quiet { font-size: 13px; padding-inline: 0; }
+  .ms-top .app-account .ms-acct__btn { gap: 6px; }
   .app-account .ms-acct__btn { min-inline-size: 0; flex: 1 1 auto; padding: 4px 8px; }
   .app-account .ms-acct__mono, .app-account .ms-acct__logo { inline-size: 28px; block-size: 28px; }
   .app-account .ms-acct__name, .app-account .ms-acct__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

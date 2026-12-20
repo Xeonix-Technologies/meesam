@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tzLabel } from "@/lib/tz";
 import { notFound, redirect } from "next/navigation";
 import { sql } from "drizzle-orm";
 import { withAccount } from "@meesam/db";
@@ -193,7 +194,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
     ...r.events.map((e) => ({ key: `e${e.id}`, date: e.event_date, sort: e.created_at, event: t(`events.${e.event_type}`) + (e.registry_status ? ` — ${e.registry_status}` : ""), by: e.created_by_account ? pickText(e.created_by_account, locale) : e.created_through ? t("record.handledThrough", { agency: pickText(e.created_through, locale) }) : "Meesam", stage: true, pending: e.source === "suggested" && !e.confirmed_at })),
     // a recorded event is its own line; the edit that created it would only repeat it
     ...r.edits.filter((e) => !(e.table_name === "record_event" && !e.changed?.before)).map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: editLine(e), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : "—", stage: false, pending: false })),
-    ...messages.map((m) => ({ key: `m${m.id}`, date: String(m.created_at).slice(0, 10), sort: String(m.created_at), event: `${t("record.messages.entry")}: ${m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body}`, by: m.author_name === pickText(m.author_account, locale) ? m.author_name : `${m.author_name} · ${pickText(m.author_account, locale)}`, stage: false, pending: false })),
+    ...messages.map((m) => ({ key: `m${m.id}`, date: String(m.created_at).slice(0, 10), sort: String(m.created_at), event: `${t("record.messages.entry")}: ${m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body}`, by: Object.values(m.author_account ?? {}).includes(m.author_name) ? pickText(m.author_account, locale) || m.author_name : `${m.author_name} · ${pickText(m.author_account, locale)}`, stage: false, pending: false })),
   ].sort((a, b) => (a.sort < b.sort ? 1 : -1));
   const Timeline = ({ items }: { items: typeof tl }) => (
     <ol className="ms-timeline">
@@ -477,7 +478,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                 <dt>{t("record.madrid.title")}</dt><dd><span className="ms-cap">{r.is_madrid ? JSON.stringify(r.madrid) : t("record.madrid.none")}</span></dd>
               </dl>
             </Panel>
-            <Panel title={t("record.nextDates")} sub={t("record.nextDatesSub", { tz })}>
+            <Panel title={t("record.nextDates")} sub={t("record.nextDatesSub", { tz: tzLabel(tz, locale) })}>
               <div id="next-dates" />
               {saved?.startsWith("timer") ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`record.ack.saved.${saved}`)}</div></div> : null}
               {openTimers.length === 0 ? <p className="ms-sub">{t("dashboard.none")}</p> : (
@@ -711,7 +712,10 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
             <div className="grid-2">
               <Field label={t("intake.applicationNo")} name="application_no" required={false} error={warnFor("application_no")}><input id="application_no" name="application_no" dir="ltr" defaultValue={r.application_no ?? ""} disabled={!r.can_edit} /></Field>
               <Field label={t("intake.filingDate")} name="filing_date" required={false} error={warnFor("filing_date")}><input id="filing_date" name="filing_date" type="date" max="9999-12-31" dir="ltr" defaultValue={r.filing_date ?? ""} disabled={!r.can_edit} /></Field>
+              {/* a registry that keeps one number from filing to registration is not asked for a second one (the UAE; Founder, 14 Dec 2026); what the record holds is carried unchanged */}
+              {r.rules?.numbers?.one_number ? <input type="hidden" name="registration_no" value={r.registration_no ?? ""} /> : (
               <Field label={t("intake.registrationNo")} name="registration_no" required={false} error={warnFor("registration_no")}><input id="registration_no" name="registration_no" dir="ltr" defaultValue={r.registration_no ?? ""} disabled={!r.can_edit} /></Field>
+              )}
               <Field label={t("intake.registrationDate")} name="registration_date" required={false} error={warnFor("registration_date")}><input id="registration_date" name="registration_date" type="date" max="9999-12-31" dir="ltr" defaultValue={r.registration_date ?? ""} disabled={!r.can_edit} /></Field>
               <Field label={t("intake.expiryDate")} name="expiry_date" required={false} error={warnFor("expiry_date")}><input id="expiry_date" name="expiry_date" type="date" max="9999-12-31" dir="ltr" defaultValue={r.expiry_date ?? ""} disabled={!r.can_edit} /></Field>
             </div>

@@ -808,7 +808,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
             <ol className="msg-list">
               {messages.map((m) => (
                 <li key={m.id} className={`msg${m.mine ? " msg--mine" : ""}`}>
-                  <div className="msg__meta"><b>{m.author_name}</b> · {pickText(m.author_account, locale)}{manyAgencies && m.mine ? <> → {pickText(m.other_account, locale)}</> : null} · <LocalTime iso={new Date(String(m.created_at)).toISOString()} locale={locale} fallback={formatDateTime(String(m.created_at), locale)} /></div>
+                  <div className="msg__meta">{Object.values(m.author_account ?? {}).includes(m.author_name) ? <b>{pickText(m.author_account, locale) || m.author_name}</b> : <><b><bdi>{m.author_name}</bdi></b> · <bdi>{pickText(m.author_account, locale)}</bdi></>}{manyAgencies && m.mine ? <> → {pickText(m.other_account, locale)}</> : null} · <LocalTime iso={new Date(String(m.created_at)).toISOString()} locale={locale} fallback={formatDateTime(String(m.created_at), locale)} /></div>
                   <div className="msg__body">{m.body}</div>
                 </li>
               ))}

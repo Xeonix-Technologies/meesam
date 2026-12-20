@@ -20,7 +20,7 @@ export default async function Publications({ params }: { params: Promise<{ local
   if (!session.isStaff && session.verificationStatus !== "verified") redirect(`/${locale}/verification`);
   const t = translator(locale);
   const issues = await listAccountIssues(session);
-  const where = (x: IssueItem) => (x.page ? (x.file ? t("publications.where", { file: x.file, page: x.page }) : t("publications.wherePage", { page: x.page })) : x.file ?? "");
+  const where = (x: IssueItem) => (x.page ? (x.file ? t("publications.where", { file: `\u2068${x.file}\u2069`, page: x.page }) : t("publications.wherePage", { page: x.page })) : x.file ? `\u2068${x.file}\u2069` : "");
   const registries = [...new Map(issues.map((i) => [i.registry_code, i])).values()];
   return (
     <>

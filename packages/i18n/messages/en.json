@@ -1710,7 +1710,29 @@
       "openShot": "Open the screenshot",
       "shot": "Screenshot {n}",
       "new": "New",
-      "fresh": "{n} new since you last opened this page."
+      "fresh": "{n} new since you last opened this page.",
+      "handling": "Handling",
+      "stateLabel": "State",
+      "sortLabel": "Kind",
+      "any": "Any",
+      "words": "Words",
+      "find": "Find",
+      "save": "Save",
+      "saved": "Saved.",
+      "error": "Not saved. Try again.",
+      "note": "Staff note (never shown to the writer)",
+      "state": {
+        "new": "New",
+        "handling": "Being handled",
+        "done": "Done"
+      },
+      "sort": {
+        "none": "No kind yet",
+        "fault": "Fault",
+        "wish": "Wish",
+        "question": "Question",
+        "praise": "Praise"
+      }
     },
     "certificates": {
       "title": "Certificates",

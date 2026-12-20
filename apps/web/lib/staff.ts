@@ -140,12 +140,22 @@ export const requestBackup = (by: Session, restoreTest: boolean) =>
 /** Feedback written by signed-in users (ruling R11; migration 0077), newest first. */
 export interface FeedbackItem { id: string; created_at: string; body: string; page: string | null; user_name: string | null; account_name: I18nText | null;
   /** 'contact': a message from the public Contact form (0163), with its topic and the visitor's name and address */ kind: "feedback" | "contact"; topic: string | null; contact_name: string | null; contact_email: string | null;
-  /** how many screenshots came with the note (migration 0199) */ shots: number }
+  /** how many screenshots came with the note (migration 0199) */ shots: number;
+  /** how staff handle it (migration 0234): a message nobody has touched is new */ state: "new" | "handling" | "done"; sort: "fault" | "wish" | "question" | "praise" | null; handler_name: string | null; staff_note: string | null }
 export async function listFeedback(): Promise<FeedbackItem[]> {
   return rows<FeedbackItem>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`
     SELECT f.id, f.created_at, f.body, f.page, f.kind, f.topic, f.contact_name, f.contact_email, jsonb_array_length(f.attachments) AS shots, (SELECT u.name FROM core.app_user u WHERE u.id = f.user_id) AS user_name,
+           COALESCE(h.state, 'new') AS state, h.sort, h.staff_note, (SELECT u.name FROM core.app_user u WHERE u.id = h.handler_user_id) AS handler_name,
            (SELECT a.name FROM core.account a WHERE a.id = f.account_id) AS account_name
-      FROM platform.feedback f ORDER BY f.created_at DESC LIMIT 200`)));
+      FROM platform.feedback f LEFT JOIN platform.feedback_handling h ON h.feedback_id = f.id ORDER BY f.created_at DESC LIMIT 500`)));
+}
+
+/** A System Administrator sets a message's state, kind and private note (migration 0234); the database checks the role. */
+export async function handleFeedback(by: Session, id: string, state: string, sort: string, note: string): Promise<void> {
+  await withRole(db(), "meesam_staff", async (tx) => {
+    await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+    await tx.execute(sql`SELECT platform.fn_feedback_handle(${id}::uuid, ${state}, ${sort}, ${note})`);
+  });
 }
 
 /** How many messages arrived since this login last opened System Admin, Feedback (migration 0223). */

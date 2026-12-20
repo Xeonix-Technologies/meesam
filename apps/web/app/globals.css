@@ -125,11 +125,16 @@ form.inline { display: inline-flex; gap: 8px; align-items: center; }
 .ms-top { background: var(--bar); color: var(--on-bar); border-block-end: 0; }
 .ms-top .brand-link { color: var(--on-bar); text-decoration: none; }
 .ms-top .ms-word { line-height: 1; }
-.app-account { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.app-account { display: flex; gap: 6px 22px; align-items: center; flex-wrap: wrap; }
 .app-account .ms-acct__btn { cursor: default; text-decoration: none; }
 .app-account .ms-acct__name a, .app-account .ms-acct__sub a { color: inherit; text-decoration: none; }
 .app-account .ms-acct__name a:hover, .app-account .ms-acct__sub a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .app-account .ms-langbtn { text-decoration: none; display: inline-flex; align-items: center; }
+/* The top bar's items carry no frame (Founder, 20 Dec 2026: "remove the frame and keep each as hyperlink"): the name, Feedback,
+   the language and Log out are plain links, underlined when pointed at; the square with the initial is not part of any link. */
+.ms-top .app-account .ms-acct__btn { border: 0; padding: 0; background: transparent; }
+.ms-top .app-account .ms-langbtn, .ms-top .app-account .ms-btn--quiet { border: 0; background: transparent; padding: 8px 2px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--on-bar); text-decoration: none; cursor: pointer; }
+.ms-top .app-account .ms-langbtn:hover, .ms-top .app-account .ms-btn--quiet:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 /* min-height 0: the general "main" rule above asks for a full window, which under the top bar made every signed-in
    page taller than the window and scroll with nothing below (Founder, 29 Nov 2026). The shell already fills the window. */
 .ms-main.app-main { width: 100%; max-width: none; margin: 0; min-height: 0; }
@@ -701,7 +706,7 @@ html[dir="rtl"] .ops-facts dt { font-size: 13px; line-height: 20px; }
   .ms-nav .ms-nav__item { padding: 6px 10px; white-space: nowrap; }
   .ms-top { flex-wrap: wrap; row-gap: 8px; padding: 10px 16px; }
   .ms-top .ms-top__sp { display: none; }
-  .app-account { inline-size: 100%; flex-wrap: nowrap; gap: 8px; justify-content: space-between; }
+  .app-account { inline-size: 100%; flex-wrap: nowrap; gap: 14px; justify-content: space-between; }
   .app-account .ms-acct__btn { min-inline-size: 0; flex: 1 1 auto; padding: 4px 8px; }
   .app-account .ms-acct__mono, .app-account .ms-acct__logo { inline-size: 28px; block-size: 28px; }
   .app-account .ms-acct__name, .app-account .ms-acct__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

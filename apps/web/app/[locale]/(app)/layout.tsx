@@ -60,10 +60,10 @@ export default async function AppLayout({ children, params }: { children: ReactN
           {/* Owner (individual): the person's name opens the account. Company or agency: the account name opens the
               account details (administrators only); the person's name opens their own details. */}
           {session.accountKind === "owner_individual" ? (
-            <Link href={`/${locale}/settings`} className="ms-acct__btn" title={t("settings.title")}>
+            <span className="ms-acct__btn">
               <span className="ms-acct__mono" aria-hidden="true">{(acc || session.userName).slice(0, 1)}</span>
-              <span className="ms-acct__txt"><span className="ms-acct__name">{acc || session.userName}</span></span>
-            </Link>
+              <span className="ms-acct__txt"><span className="ms-acct__name"><Link href={`/${locale}/settings`} title={t("settings.title")}>{acc || session.userName}</Link></span></span>
+            </span>
           ) : (
             <span className="ms-acct__btn">
               {session.logoKey ? <img className="ms-acct__logo" src="/api/account/logo" alt="" /> : <span className="ms-acct__mono" aria-hidden="true">{(acc || session.userName).slice(0, 1)}</span>}

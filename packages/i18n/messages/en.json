@@ -1609,7 +1609,8 @@
         "backup": "backup in use",
         "noBackup": "no confirmed backup"
       },
-      "ownerAuto": "Owner account: verified on confirming the e-mail address"
+      "ownerAuto": "Owner account: verified on confirming the e-mail address",
+      "ownerByPass": "Owner account: verified by an owner pass issued by {agency}"
     },
     "staff": {
       "title": "Staff",

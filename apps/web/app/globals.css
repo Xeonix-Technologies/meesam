@@ -313,6 +313,12 @@ html[dir="rtl"] .ms-nav__item.nav-sub { font-size: 14px; }
 .nav-sub__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nav-sub__reg { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); flex: none; }
 .nav-sub--more { color: var(--ink-muted); }
+/* System Admin, Accounts: the columns take the width their words need, so that no word is broken in its middle («شرك/ة») and a kind, a country and a date stay on one line (Founder's screenshots, 20 Dec 2026) */
+.acc-table { overflow-x: auto; }
+.acc-table .ms-table { table-layout: auto; }
+.acc-table .ms-table td, .acc-table .ms-table th { overflow-wrap: normal; word-break: normal; }
+.acc-table .ms-table td.nw { white-space: nowrap; }
+.acc-table .acc-user + .acc-user { margin-block-start: 6px; }
 /* a date and time in a staff table stays on one line */
 .ms-table td.when { white-space: nowrap; }
 /* a date written in Arabic reads right to left, day first, also where it stands in a number cell (the timeline) */

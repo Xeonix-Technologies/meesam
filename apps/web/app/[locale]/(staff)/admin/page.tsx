@@ -27,7 +27,15 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
       {!a.registration_ref && !a.licences?.length ? <span className="ms-cap">{t("admin.accounts.noRef")}</span> : null}
     </>
   );
-  const users = (a: AdminAccount) => (a.users ?? []).map((u) => <div key={u.id}>{u.name} <span className="ms-cap num">{u.email}</span>{u.status !== "active" ? <span className="ms-cap"> · {t(`users.status.${u.status}`)}</span> : null}</div>);
+  // each login on its own lines: the name (with its state, when it is not active), then the address kept in one piece
+  const users = (a: AdminAccount) => (a.users ?? []).map((u) => <div key={u.id} className="acc-user"><div><bdi>{u.name}</bdi>{u.status !== "active" ? <span className="ms-cap"> · {t(`users.status.${u.status}`)}</span> : null}</div><div className="ms-cap"><bdi dir="ltr">{u.email}</bdi></div></div>);
+  // notes the database wrote in English are shown in the page's language; a note a person typed stays as typed
+  const note = (text: string) => {
+    if (text === OWNER_AUTO_NOTE) return t("admin.accounts.ownerAuto");
+    const pass = /^Verified by owner pass issued by account ([0-9a-f-]{36})$/.exec(text);
+    if (pass) { const by = accounts.find((x) => x.id === pass[1]); return t("admin.accounts.ownerByPass", { agency: by ? pickText(by.name, locale) : "—" }); }
+    return text;
+  };
 
   return (
     <>
@@ -67,20 +75,20 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
       </Panel>
 
       <Panel title={`${t("admin.accounts.all")} · ${accounts.length}`}>
-        <Table head={[t("admin.accounts.cols.account"), t("admin.accounts.cols.kind"), t("admin.accounts.cols.country"), t("admin.accounts.cols.reference"), t("admin.accounts.cols.users"), t("admin.accounts.cols.records"), t("admin.accounts.cols.status"), t("admin.accounts.cols.created")]}>
+        <div className="acc-table"><Table head={[t("admin.accounts.cols.account"), t("admin.accounts.cols.kind"), t("admin.accounts.cols.country"), t("admin.accounts.cols.reference"), t("admin.accounts.cols.users"), t("admin.accounts.cols.records"), t("admin.accounts.cols.status"), t("admin.accounts.cols.created")]}>
           {accounts.map((a) => (
             <tr key={a.id}>
               <td><b>{pickText(a.name, locale)}</b></td>
-              <td>{t(`settings.kinds.${a.kind}`)}</td>
-              <td>{country(a.country)}</td>
+              <td className="nw">{t(`settings.kinds.${a.kind}`)}</td>
+              <td className="nw">{country(a.country)}</td>
               <td>{ref(a)}</td>
               <td className="small">{users(a)}</td>
               <td className="num">{a.records}</td>
-              <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap">{a.review_note === OWNER_AUTO_NOTE ? t("admin.accounts.ownerAuto") : a.review_note}</div> : null}</td>
-              <td className="ms-cap">{formatDate(a.created_at, locale)}</td>
+              <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap" dir="auto">{note(a.review_note)}</div> : null}</td>
+              <td className="ms-cap nw">{formatDate(a.created_at, locale)}</td>
             </tr>
           ))}
-        </Table>
+        </Table></div>
       </Panel>
     </>
   );

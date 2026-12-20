@@ -1774,7 +1774,9 @@
         "confirm": "Tick the line that names the printed name and the agency, then tie."
       },
       "confirm": "I am tying “{name}”, printed on {marks} mark(s), to {agency}. That agency will see those marks.",
-      "confirmUnlisted": "“{name}” is not one of the names offered: it is already tied, rarely printed, or spelled differently. Tick only if this is the name you mean, for {agency}."
+      "confirmUnlisted": "“{name}” is not one of the names offered: it is already tied, rarely printed, or spelled differently. Tick only if this is the name you mean, for {agency}.",
+      "like": "Printed names this may be, most likely first. Press one to choose it.",
+      "likeNone": "No printed name sounds like this. Try fewer words, or type it in Arabic."
     },
     "pages": {
       "title": "Slow pages",

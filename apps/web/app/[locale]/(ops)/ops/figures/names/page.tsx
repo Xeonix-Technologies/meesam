@@ -74,7 +74,7 @@ export default async function OpsFigureNamesPage({ params, searchParams }: { par
                       ? <><input type="hidden" name={`n${i}`} value={JSON.stringify(g.names.map((x) => x.name))} /><input type="hidden" name={`c${i}`} value={JSON.stringify(g.names.map((x) => x.core))} /><input type="hidden" name={`a${i}`} value={JSON.stringify(g.names.map((x) => x.cores))} /></>
                       : <input type="hidden" name={`k${i}`} value={g.key} />}
                     {/* spelling groups are the same letters, so "same" is offered first; a wording group is left for the person to judge */}
-                    <select className="ms-input" name={`d${i}`} id={`d${i}`} defaultValue={level === "spelling" ? "same" : "later"} aria-label={t("ops.figures.names.head.decision")}>
+                    <select className="ms-input" style={{ inlineSize: "auto", minInlineSize: 220 }} name={`d${i}`} id={`d${i}`} defaultValue={level === "spelling" ? "same" : "later"} aria-label={t("ops.figures.names.head.decision")}>
                       <option value="same">{t("ops.figures.names.same")}</option>
                       <option value="apart">{t("ops.figures.names.apart")}</option>
                       <option value="later">{t("ops.figures.names.later")}</option>

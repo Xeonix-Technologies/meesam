@@ -73,7 +73,7 @@ export const listFreeAgentNames = (code: string) => staff<{ name: string; marks:
     FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
    WHERE g.code = ${code} AND m.agent_name IS NOT NULL AND watch.fn_agent_key(m.agent_name) IS NOT NULL
      AND NOT EXISTS (SELECT 1 FROM watch.agent_link l WHERE l.registry_id = m.registry_id AND l.agent_key = watch.fn_agent_key(m.agent_name) AND l.removed_at IS NULL)
-   GROUP BY watch.fn_agent_key(m.agent_name) ORDER BY count(*) DESC LIMIT 400`);
+   GROUP BY watch.fn_agent_key(m.agent_name) ORDER BY count(*) DESC LIMIT 3000`);
 
 export const listAgentRegistries = () => staff<{ code: string }>(sql`
   SELECT DISTINCT g.code::text AS code FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id

@@ -7,6 +7,9 @@ import { COUNTRIES } from "@/components/countries";
 export const dynamic = "force-dynamic";
 
 /** System Admin → Accounts: the verification queue first, then every account (Staff Services and Pages, Section 4). */
+/** the note migration 0031 wrote, in English, on every owner account verified by its e-mail: shown in the page's language (20 Dec 2026) */
+const OWNER_AUTO_NOTE = "Owner account: verified on confirming the e-mail address";
+
 export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { locale } = await params;
   const { saved, error } = await searchParams;
@@ -24,7 +27,7 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
       {!a.registration_ref && !a.licences?.length ? <span className="ms-cap">{t("admin.accounts.noRef")}</span> : null}
     </>
   );
-  const users = (a: AdminAccount) => (a.users ?? []).map((u) => <div key={u.id}>{u.name} <span className="ms-cap num">{u.email}</span>{u.status !== "active" ? <span className="ms-cap"> · {u.status}</span> : null}</div>);
+  const users = (a: AdminAccount) => (a.users ?? []).map((u) => <div key={u.id}>{u.name} <span className="ms-cap num">{u.email}</span>{u.status !== "active" ? <span className="ms-cap"> · {t(`users.status.${u.status}`)}</span> : null}</div>);
 
   return (
     <>
@@ -73,7 +76,7 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
               <td>{ref(a)}</td>
               <td className="small">{users(a)}</td>
               <td className="num">{a.records}</td>
-              <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap">{a.review_note}</div> : null}</td>
+              <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap">{a.review_note === OWNER_AUTO_NOTE ? t("admin.accounts.ownerAuto") : a.review_note}</div> : null}</td>
               <td className="ms-cap">{formatDate(a.created_at, locale)}</td>
             </tr>
           ))}

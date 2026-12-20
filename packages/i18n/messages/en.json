@@ -1608,7 +1608,8 @@
         "sub": "Logins whose main e-mail address came back undelivered. Where a backup is confirmed, notices and alerts go there.",
         "backup": "backup in use",
         "noBackup": "no confirmed backup"
-      }
+      },
+      "ownerAuto": "Owner account: verified on confirming the e-mail address"
     },
     "staff": {
       "title": "Staff",

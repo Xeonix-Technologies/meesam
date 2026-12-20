@@ -47,7 +47,7 @@ export default async function AdminBackups({ params, searchParams }: { params: P
           <div className="ops-table"><Table head={[t("admin.backups.cols.started"), t("admin.backups.cols.why"), t("admin.backups.cols.result"), t("admin.backups.cols.size"), t("admin.backups.cols.objects"), t("admin.backups.cols.restore"), t("admin.backups.cols.detail")]}>
             {runs.map((r) => (
               <tr key={r.id}>
-                <td>{formatDateTime(r.started_at, locale)}</td>
+                <td className="when">{formatDateTime(r.started_at, locale)}</td>
                 <td>{t(`admin.backups.trigger.${r.trigger}`)}{r.requested_by_name ? <div className="ms-cap">{r.requested_by_name}</div> : null}</td>
                 <td>{r.ok === null ? <span className="flag flag-amber">{t("admin.backups.result.running")}</span> : r.ok ? <span className="flag flag-green">{t("admin.backups.result.ok")}</span> : <span className="flag flag-red">{t("admin.backups.result.failed")}</span>}</td>
                 <td className="num">{size(r.bytes)}</td>

@@ -22,6 +22,14 @@ export const MARK_IMAGE_TYPE = "IMG";
 
 export interface StoredUpload { object_key: string; doc_type: string; file_name: string; content_type: string; size: number; sha256: string; uploaded_at: string }
 
+/** Whether the registry keeps one number from filing to registration (`rules.numbers.one_number`, migration 0197). */
+export async function registryOneNumber(s: Session, registryCode: string): Promise<boolean> {
+  const r = (await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
+    SELECT COALESCE(bool_or((p.rules -> 'numbers' ->> 'one_number')::boolean), false) AS one
+      FROM registry.registry g JOIN registry.registry_profile p ON p.registry_id = g.id WHERE g.code = ${registryCode}`))) as unknown as Array<{ one: boolean }>;
+  return Boolean(r[0]?.one);
+}
+
 /** Validates, names per item 43 and stores one uploaded file in the vault bucket. */
 export async function storeUpload(file: File, docType: string, registryCode: string, registrationNo: string | null, applicationNo: string | null, taken: Set<string>, s: Session): Promise<StoredUpload | { error: string }> {
   if (docType !== MARK_IMAGE_TYPE && !(DOC_TYPES as readonly string[]).includes(docType)) return { error: "docType" };
@@ -30,7 +38,7 @@ export async function storeUpload(file: File, docType: string, registryCode: str
   if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) return { error: "fileSize" };
   const body = Buffer.from(await file.arrayBuffer());
   const sha256 = createHash("sha256").update(body).digest("hex");
-  let name = vaultKey(registrationNo, applicationNo, new Date(), docType, ext);
+  let name = vaultKey(registrationNo, applicationNo, new Date(), docType, ext, await registryOneNumber(s, registryCode));
   let key = `${registryCode}/${name}`;
   for (const k of await vaultNamesTaken(s, key)) taken.add(k);
   const first = name;

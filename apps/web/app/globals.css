@@ -313,6 +313,8 @@ html[dir="rtl"] .ms-nav__item.nav-sub { font-size: 14px; }
 .nav-sub__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nav-sub__reg { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); flex: none; }
 .nav-sub--more { color: var(--ink-muted); }
+/* a date written in Arabic reads right to left, day first, also where it stands in a number cell (the timeline) */
+[dir="rtl"] .ms-tl__date.num { direction: rtl; }
 /* Arabic pages: the font kept for numbers has no Arabic letters, and the browser drew them from a spaced typewriter face (dates in the timeline, a message's line, class and number lines). Arabic letters now come from the Arabic face, the digits stay as they were (20 Dec 2026). */
 [dir="rtl"] { --font-mono: "IBM Plex Mono", var(--font-arabic), ui-monospace, Menlo, monospace; }
 /* the Arabic word for "class" is not set in the font kept for numbers, which draws its letters apart */

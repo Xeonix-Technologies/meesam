@@ -189,9 +189,10 @@ export async function commitDraft(s: Session, draft: Draft, confirmations: Recor
     // documents from the draft's uploads: filed under the record's final vault name (item 43) now that the
     // registry and numbers are known; the draft copy is removed afterwards, outside the transaction
     const taken = new Set<string>();
+    const oneNumber = Boolean((rows(await tx.execute(sql`SELECT COALESCE(bool_or((p.rules -> 'numbers' ->> 'one_number')::boolean), false) AS one FROM registry.registry g JOIN registry.registry_profile p ON p.registry_id = g.id WHERE g.code = ${data.registry_code}`))[0] as { one?: boolean } | undefined)?.one);
     for (const u of draft.uploads) {
       const ext = u.object_key.split(".").pop() ?? "bin";
-      let name = vaultKey(data.registration_no ?? null, data.application_no ?? null, new Date(u.uploaded_at), u.doc_type, ext);
+      let name = vaultKey(data.registration_no ?? null, data.application_no ?? null, new Date(u.uploaded_at), u.doc_type, ext, oneNumber);
       let key = `${data.registry_code}/${name}`;
       // a name in use anywhere in Meesam is not given again (migration 0115); the draft's own file keeps its name
       const stem = key.replace(/\.[a-z0-9]+$/, "");

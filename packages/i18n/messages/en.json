@@ -3827,7 +3827,6 @@
       "alert": "Watch alert",
       "notice": "Notice about your trademark"
     },
-    "where": "{file}, page {page}",
     "wherePage": "page {page}",
     "source": "Source: {registry}. The bulletin itself is on",
     "sourceLink": "the registry's publications page",

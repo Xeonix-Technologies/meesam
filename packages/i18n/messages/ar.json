@@ -3827,7 +3827,6 @@
       "alert": "تنبيه مراقبة",
       "notice": "إشعار عن علامتك"
     },
-    "where": "{file}، صفحة {page}",
     "wherePage": "صفحة {page}",
     "source": "المصدر: {registry}. النشرة نفسها على",
     "sourceLink": "صفحة نشرات مكتب التسجيل",

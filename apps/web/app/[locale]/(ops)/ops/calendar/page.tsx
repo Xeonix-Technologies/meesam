@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { tzLabel } from "@/lib/tz";
 import { leadOnly } from "@/lib/opsGuard";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { PageHead, Panel, Table } from "@/components/ms";
@@ -30,7 +31,7 @@ export default async function OpsCalendar({ params }: { params: Promise<{ locale
               <td>{t(`ops.streams.${s.stream}`)}<div className="ms-cap">{t(`ops.state.${fetcherState(s)}`)}</div></td>
               <td>{s.frequency ? t(`ops.frequency.${s.frequency}`) : t("ops.toConfirm")}</td>
               <td>{s.weekday === null ? t("ops.toConfirm") : t(`ops.weekdays.${s.weekday}`)}</td>
-              <td>{s.local_time ? <span className="num">{s.local_time.slice(0, 5)}</span> : t("ops.toConfirm")}<div className="ms-cap" dir="ltr">{s.timezone ?? ""}</div></td>
+              <td>{s.local_time ? <span className="num">{s.local_time.slice(0, 5)}</span> : t("ops.toConfirm")}<div className="ms-cap" title={s.timezone ?? undefined}>{s.timezone ? tzLabel(s.timezone, locale) : ""}</div></td>
               <td>{s.active ? day(s.expected_next) : "—"}</td>
               <td>{s.last_release ? formatDate(s.last_release, locale) : "—"}</td>
               {/* lateness is said only of a source Meesam is collecting: a paused or switched-off one is not "late" */}

@@ -3,7 +3,6 @@ import { pageExpectedMs } from "@/lib/staff";
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
 import { myAppearance } from "@/lib/appearance";
-import { FeedbackLink } from "@/components/FeedbackLink";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { isLocale, translator, type Locale } from "@meesam/i18n";
@@ -39,7 +38,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
         <span className="ms-top__sp" />
         <div className="app-account">
           <span className="ms-acct__btn"><span className="ms-acct__mono" aria-hidden="true">{session.userName.slice(0, 1)}</span><span className="ms-acct__txt"><span className="ms-acct__name">{session.userName}</span><span className="ms-acct__sub">{t("admin.title")}</span></span></span>
-          <FeedbackLink locale={locale} label={t("feedback.title")} />
+          {/* no Feedback link here: staff read the feedback, they do not send it (Founder, 20 Dec 2026) */}
           <LangSwitch locale={locale} other={other} label={t("lang.switch")} fallback={`/${other}/admin`} />
           <form method="post" action="/api/auth/logout"><input type="hidden" name="locale" value={locale} /><button type="submit" className="ms-btn ms-btn--quiet">{t("nav.logout")}</button></form>
         </div>

@@ -42,7 +42,7 @@ export default async function ImportStart({ params, searchParams }: { params: Pr
         <Panel title={t("import.earlier")}>
           {batches.map((b) => (
             <div key={b.id} className="ag-line">
-              <span><b>{b.summary.file_name ?? "—"}</b> <span className="ms-cap">{formatDate(b.created_at, locale)} · {t(`import.status.${isLoading(b) ? "loading" : b.status}`)}{b.status === "committed" ? ` · ${t("import.loadedN", { n: b.summary.loaded ?? 0 })}` : ` · ${t("import.rowsN", { n: b.summary.rows ?? 0 })}`}</span></span>
+              <span><b><bdi>{b.summary.file_name ?? "—"}</bdi></b> <span className="ms-cap">{formatDate(b.created_at, locale)} · {t(`import.status.${isLoading(b) ? "loading" : b.status}`)}{b.status === "committed" ? ` · ${t("import.loadedN", { n: b.summary.loaded ?? 0 })}` : ` · ${t("import.rowsN", { n: b.summary.rows ?? 0 })}`}</span></span>
               <Link href={`/${locale}/records/import/${b.id}`} className="ms-link">{t(b.status === "committed" ? "import.viewResult" : "import.continue")}</Link>
             </div>
           ))}

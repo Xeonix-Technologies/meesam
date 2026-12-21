@@ -2271,7 +2271,7 @@
     "rowsShown": "Showing {n} of {total} rows; the rows that need a look come first.",
     "rowNumberActive": "Not loaded: this number is already on an active trademark in Meesam. Ask the owner to send you the trademark from their account.",
     "near": {
-      "title": "Some new client names look like clients you already have",
+      "title": "Some new client names look like another client",
       "sub": "Answer if you wish. A name you do not answer is added as a new client.",
       "inFile": "In this file:",
       "yours": "Your client:",

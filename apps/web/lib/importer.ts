@@ -258,7 +258,8 @@ export async function validateBatch(s: Session, id: string, mapping: Record<stri
   let questions: { client_questions: ClientQuestion[]; client_questions_more: number } = { client_questions: [], client_questions_more: 0 };
   if (clientNames.size) {
     const c = rows<{ names: number; fresh: number }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
-      SELECT count(DISTINCT k)::int AS names, count(DISTINCT k) FILTER (WHERE NOT EXISTS (SELECT 1 FROM core.client c WHERE c.name_key = k))::int AS fresh
+      SELECT count(DISTINCT k)::int AS names, count(DISTINCT k) FILTER (WHERE NOT EXISTS (SELECT 1 FROM core.client c WHERE c.name_key = k)
+                                         AND NOT EXISTS (SELECT 1 FROM core.client_alias a WHERE a.name_key = k))::int AS fresh   -- a spelling the agency said is one of its clients is not new (0236)
         FROM (SELECT core.fn_client_key(n) AS k FROM jsonb_array_elements_text(${JSON.stringify([...clientNames.keys()])}::jsonb) n) x WHERE k <> ''`)))[0];
     counts.clients = c?.names ?? 0; counts.new_clients = c?.fresh ?? 0;
     // new names that look like a client the agency already has, or like another new name: asked on the review page, never joined by itself

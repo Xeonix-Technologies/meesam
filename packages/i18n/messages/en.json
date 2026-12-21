@@ -1358,7 +1358,7 @@
       "worksAgain": "Thank you. Meesam will write to your main address again.",
       "appearance": "Saved. The background is changed.",
       "calendarKind": "Your calendar is saved.",
-      "emailSent": "If that address can be used, Meesam has sent a confirmation link to it. Nothing changes until the link is pressed."
+      "emailSent": "Meesam has sent a confirmation link to the new address. Nothing changes until the link is pressed."
     },
     "errors": {
       "required": "This field is required.",
@@ -1378,7 +1378,8 @@
       "backupLimit": "Too many confirmation e-mails in a short time. Please try again in an hour.",
       "emailSame": "That is already the e-mail address of this login.",
       "emailMail": "The e-mail could not be sent. Please try again.",
-      "emailLimit": "Too many tries in a short time. Please try again in an hour."
+      "emailLimit": "Too many tries in a short time. Please try again in an hour.",
+      "emailTaken": "This address cannot be used: another Meesam login already has it, or has the same mailbox. Choose another address."
     },
     "noLogo": "No logo yet",
     "logoWhy": "Your logo appears in the top bar and, later, on reports and on documents Meesam prepares for you. It is seen only by your own users.",

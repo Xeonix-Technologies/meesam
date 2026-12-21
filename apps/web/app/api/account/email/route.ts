@@ -23,6 +23,7 @@ export async function POST(req: Request) {
     const out = await requestEmailChange(auth.session, email, password, locale);
     if (out === "wrongPassword") return go(req, back, { error: "wrongCurrent", field: "email_password" }, "email");
     if (out === "bad") return go(req, back, { error: "backupBad", field: "new_email" }, "email");
+    if (out === "taken") return go(req, back, { error: "emailTaken", field: "new_email" }, "email");
     if (out === "same") return go(req, back, { error: "emailSame", field: "new_email" }, "email");
     if (out === "mail") return go(req, back, { error: "emailMail", field: "new_email" }, "email");
     return go(req, back, { saved: "emailSent" }, "email");

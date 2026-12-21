@@ -9,7 +9,7 @@ import { sendEmailChangeConfirmMail, sendEmailChangeNoticeMail } from "./mail";
 /**
  * A user changes the main e-mail address of his own login (migration 0240; Founder, 14 Dec 2026: "Add it"). The new
  * address is used only after its own confirmation link; the old address is told when the change is asked for and when
- * it is made. An address another login has is not taken, and the page says the same either way.
+ * it is made. An address another login has is not taken, and the page says so at the box (Founder ruling 21 Dec 2026).
  */
 const ctx = (s: Session) => ({ accountId: s.accountId, userId: s.userId });
 
@@ -24,7 +24,7 @@ export async function myEmailChange(s: Session): Promise<string | null> {
   }
 }
 
-export async function requestEmailChange(s: Session, email: string, password: string, locale: Locale): Promise<"sent" | "same" | "bad" | "wrongPassword" | "mail"> {
+export async function requestEmailChange(s: Session, email: string, password: string, locale: Locale): Promise<"sent" | "same" | "taken" | "bad" | "wrongPassword" | "mail"> {
   const h = (await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_my_password_hash() AS password_hash`))) as unknown as Array<{ password_hash: string | null }>;
   if (!(await verifyPassword(password, h[0]?.password_hash))) return "wrongPassword";
   const { token, hash } = newToken();
@@ -38,11 +38,12 @@ export async function requestEmailChange(s: Session, email: string, password: st
     throw e;
   }
   if (out === "same") return "same";
-  // the old address is told in every case; the link goes out only when the address can be taken
+  // Founder ruling 21 Dec 2026: an address another login has is refused on the page, at the box, before anything is sent
+  if (out !== "sent") return "taken";
   const to = email.trim().toLowerCase();
   try {
     await sendEmailChangeNoticeMail(s.email, locale, "asked");
-    if (out === "sent") await sendEmailChangeConfirmMail(to, locale, token, s.email);
+    await sendEmailChangeConfirmMail(to, locale, token, s.email);
   } catch { return "mail"; }
   return "sent";
 }

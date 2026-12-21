@@ -49,7 +49,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   return (
     <div className="stack">
       <h1>{t("settings.title")}</h1>
-      {saved ? <p className="success" role="status">{t(`settings.saved.${saved}`)}</p> : null}
+      {saved && saved !== "emailSent" ? <p className="success" role="status">{t(`settings.saved.${saved}`)}</p> : null}
       {error && !field ? <p className="error" role="alert">{t(`settings.errors.${error}`)}</p> : null}
 
       {canEditAccount ? <section className="card">
@@ -157,6 +157,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
       <section className="card" id="email">
         <h2>{t("settings.emailChange.title")}</h2>
         <p className="muted">{t("settings.emailChange.lead")}</p>
+        {saved === "emailSent" ? <p className="success" role="status">{t("settings.saved.emailSent")}</p> : null}
         {waitingEmail ? <p className="muted small" role="status">{t("settings.emailChange.waiting", { email: waitingEmail })}</p> : null}
         <form method="post" action="/api/account/email" className="form">
           <input type="hidden" name="locale" value={locale} />

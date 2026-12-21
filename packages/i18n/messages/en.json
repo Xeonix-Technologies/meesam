@@ -547,7 +547,7 @@
       "confirmBody": "Hello,\n\nA change of the e-mail address of the Meesam login {main} to this address was asked for.\n\nConfirm that this address is yours:\n{link}\n\nThe link is valid for 24 hours. Until you press it, nothing changes. If you did not ask for this, ignore this message.\n\nMeesam",
       "confirmButton": "Confirm this address",
       "askedSubject": "A change of your Meesam e-mail address was asked for",
-      "askedBody": "Hello,\n\nSomebody signed in to your Meesam login, with its password, asked to change its e-mail address. Nothing has changed yet: the new address must confirm first.\n\nIf this was you, there is nothing to do here.\nIf it was not you, log in and change your password now:\n{link}\n\nMeesam",
+      "askedBody": "Hello,\n\nSomebody who signed in to your Meesam login with its password has asked to change its e-mail address. Nothing has changed yet: the new address must confirm first.\n\nIf this was you, there is nothing to do here.\nIf it was not you, log in and change your password now:\n{link}\n\nMeesam",
       "madeSubject": "The e-mail address of your Meesam login was changed",
       "madeBody": "Hello,\n\nThe e-mail address of your Meesam login was changed. Meesam now writes to the new address, and this address no longer signs in.\n\nIf you did not do this, write to Meesam through the Contact form at once:\n{link}\n\nMeesam"
     }

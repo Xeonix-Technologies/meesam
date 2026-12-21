@@ -774,3 +774,6 @@ html:root[data-bg="white"], html:root:has([data-bg="white"]) {
 .end-ask > summary::-webkit-details-marker { display: none; }
 .end-ask__box { display: grid; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--danger-soft); max-width: 44rem; }
 .end-ask__box label { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
+.end-ask__box label { background: none; padding: 0; margin: 0; }
+.end-ask__box .ms-btn { justify-self: start; }
+.ms-row:has(> .end-ask) { align-items: flex-start; }

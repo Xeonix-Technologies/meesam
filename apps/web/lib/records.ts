@@ -219,6 +219,11 @@ export async function listOwnClients(s: Session): Promise<Array<{ id: string; na
   if (s.accountKind !== "agency_office") return [];
   return rows(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT id, name, marks FROM core.fn_clients()`))) as unknown as Array<{ id: string; name: string; marks: number }>;
 }
+/** Two clients of the agency's own list are one: the first's trademarks move under the second (migration 0237). */
+export async function joinOwnClients(s: Session, from: string, into: string): Promise<void> {
+  if (s.accountKind !== "agency_office") return;
+  await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_client_join(${from}::uuid, ${into}::uuid)`));
+}
 export interface RecordState {
   record_id: string; mark_family_id: string; registry_id: string; registry_code: string; application_no: string | null; registration_no: string | null;
   filing_date: string | null; registration_date: string | null; expiry_date: string | null; mark_text: I18nText | null; stage: string; status_label: I18nText | null;

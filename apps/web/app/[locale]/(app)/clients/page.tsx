@@ -91,6 +91,20 @@ export default async function Clients({ params, searchParams }: { params: Promis
         {own.length === 0 ? <p className="ms-sub">{t("links.clients.ownNone")}</p> : own.map((c) => (
           <div key={c.id} className="ag-line"><span><b>{c.name}</b></span><span className="ms-cap num">{t("links.clients.ownMarks", { n: c.marks })}</span></div>
         ))}
+        {own.length >= 2 && session.role !== "viewer" ? (
+          <form method="post" action="/api/clients" className="form" style={{ marginBlockStart: 16 }}>
+            <input type="hidden" name="locale" value={locale} />
+            <div className="ms-cap">{t("links.clients.join.sub")}</div>
+            <div className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+              <label className="ms-field" style={{ flex: "1 1 240px" }}><span className="ms-field__l">{t("links.clients.join.from")}</span>
+                <select name="from" className="ms-input" required defaultValue="">{[<option key="" value="" disabled>{t("links.clients.join.choose")}</option>, ...own.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)]}</select></label>
+              <label className="ms-field" style={{ flex: "1 1 240px" }}><span className="ms-field__l">{t("links.clients.join.into")}</span>
+                <select name="into" className="ms-input" required defaultValue="">{[<option key="" value="" disabled>{t("links.clients.join.choose")}</option>, ...own.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)]}</select></label>
+            </div>
+            <label className="check" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}><input type="checkbox" name="confirm" value="1" required /> <span>{t("links.clients.join.confirm")}</span></label>
+            <div className="ms-row" style={{ justifyContent: "flex-end" }}><button type="submit" className="ms-btn ms-btn--sm ms-btn--quiet">{t("links.clients.join.button")}</button></div>
+          </form>
+        ) : null}
       </Panel>
 
       {canAnswer ? (

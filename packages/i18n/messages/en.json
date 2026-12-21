@@ -1874,7 +1874,15 @@
       "own": "Your own client list",
       "ownSub": "Names you entered trademarks for, from the Client column of a bulk import. They are your own filing and are not Meesam accounts. To give a client access, issue an owner pass from the trademark.",
       "ownNone": "No names yet. Add a Client column to your spreadsheet in Bulk import.",
-      "ownMarks": "{n} trademark(s)"
+      "ownMarks": "{n} trademark(s)",
+      "join": {
+        "sub": "Two names that are one client? Join them here.",
+        "from": "Join this client",
+        "into": "into this client",
+        "choose": "Choose",
+        "confirm": "These two are the same client. Move the trademarks of the first under the second, and keep the first name as another spelling of it. This cannot be undone here.",
+        "button": "Join the two clients"
+      }
     },
     "status": {
       "requestedByYou": "Waiting for their answer",
@@ -1902,7 +1910,8 @@
       "scope": "Trademarks updated. The agency has been notified.",
       "invited": "Invitation sent by e-mail. Your request reaches the owner as soon as they create the account and confirm the address.",
       "inviteWithdrawn": "Invitation withdrawn.",
-      "agencyInvited": "Invitation sent by e-mail. Your request reaches the agency as soon as it opens its account and the account is verified."
+      "agencyInvited": "Invitation sent by e-mail. Your request reaches the agency as soon as it opens its account and the account is verified.",
+      "joined": "The two clients are joined. A later file that uses the first name files under the same client."
     },
     "errors": {
       "noRecords": "Choose at least one trademark.",
@@ -1915,7 +1924,9 @@
       "inviteLimit": "Your office has reached the limit of invitations for today. Try again tomorrow.",
       "inviteMail": "The invitation was recorded but the e-mail could not be sent. Withdraw it and send it again.",
       "agencyInviteOpen": "You already have an invitation waiting for this address.",
-      "notAgency": "This address belongs to an owner account and cannot be invited as an agency."
+      "notAgency": "This address belongs to an owner account and cannot be invited as an agency.",
+      "joinSame": "Choose two different clients.",
+      "joinConfirm": "Tick the line that says the two are the same client, then join."
     }
   },
   "users": {

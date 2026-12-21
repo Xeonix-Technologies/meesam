@@ -18,11 +18,13 @@ DO $$ DECLARE code text := ''; n int; BEGIN
   ASSERT core.fn_email_change_mine() IS NULL, 'nothing waits after a refused request';
   ASSERT core.fn_email_change_request('New@x240.test', '\x03'::bytea) = 'sent', 'a free address waits for its link';
   ASSERT core.fn_email_change_mine() = 'new@x240.test', 'Settings shows the address that waits';
-  ASSERT (SELECT email FROM core.app_user WHERE id = '00000000-0000-0000-0000-000000240c00') = 'old@x240.test', 'the main address is not changed before the link';
   SELECT count(*) INTO n FROM core.sp_email_change_confirm('\x09'::bytea);
   ASSERT n = 0, 'a wrong link changes nothing';
 END $$;
+-- the rows themselves are read as the owner of the database: the application's role reads them through functions only
+RESET ROLE;
 DO $$ DECLARE r record; u core.app_user; n int; BEGIN
+  ASSERT (SELECT email FROM core.app_user WHERE id = '00000000-0000-0000-0000-000000240c00') = 'old@x240.test', 'the main address is not changed before the link';
   SELECT * INTO r FROM core.sp_email_change_confirm('\x03'::bytea);
   ASSERT r.old_email = 'old@x240.test' AND r.new_email = 'new@x240.test', 'the link makes the change and names both addresses';
   SELECT * INTO u FROM core.app_user WHERE id = '00000000-0000-0000-0000-000000240c00';

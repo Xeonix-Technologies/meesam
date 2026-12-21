@@ -1802,8 +1802,8 @@
       "like": "Printed names this may be, most likely first. Press one to choose it.",
       "likeNone": "No printed name sounds like this. Try fewer words, or type it in Arabic.",
       "also": "The bulletins also print names that may be the same office. Tick each one that is {agency}; it is tied together with the name above.",
-      "alsoSame": "counted as one office on Figures",
-      "alsoLike": "looks alike, not decided yet"
+      "alsoLike": "looks alike, not decided yet",
+      "alsoGroup": "Approved as one office on Figures, so tied together with it:"
     },
     "pages": {
       "title": "Slow pages",

@@ -15,7 +15,7 @@ import { namesLike } from "@/lib/nameSearch";
 export function TieConfirm({ agencies, names, labels }: {
   agencies: { id: string; name: string }[];
   names: { name: string; marks: string; grp?: string; core?: string | null; decided?: boolean }[];
-  labels: { account: string; name: string; add: string; confirm: string; confirmUnlisted: string; like: string; likeNone: string; also: string; alsoSame: string; alsoLike: string };
+  labels: { account: string; name: string; add: string; confirm: string; confirmUnlisted: string; like: string; likeNone: string; also: string; alsoGroup: string; alsoLike: string };
 }) {
   const [account, setAccount] = useState(agencies[0]?.id ?? "");
   const [name, setName] = useState("");
@@ -25,13 +25,11 @@ export function TieConfirm({ agencies, names, labels }: {
   // typed in Latin letters: the printed names (Arabic) it may stand for are proposed, and one is chosen by a press
   const latin = !hit && /[A-Za-z]{2}/.test(typed) && !/[\u0600-\u06FF]/.test(typed);
   const like = latin ? namesLike(typed, names) : [];
-  // the other printed names of the same office: approved as one on Figures, or alike and not ruled to be apart
-  // RULING NEEDED: should tying one name of a group approved on Figures tie the whole group without ticks? Built: each name ticked by a person.
-  const also = !hit ? [] : names.filter((x) => x.name !== hit.name).flatMap((x) => {
-    if (x.grp && x.grp === hit.grp) return [{ ...x, same: true }];
-    if (x.core && x.core === hit.core && !(x.decided && hit.decided)) return [{ ...x, same: false }];
-    return [];
-  }).slice(0, 20);
+  // the other printed names of the same office. Names a person approved as one office on Figures are tied with the chosen
+  // one, without ticks (Founder ruling 21 Dec 2026: "Yes"); names that only look alike are each ticked by a person, and
+  // two names ruled to be apart are not offered to each other.
+  const group = !hit ? [] : names.filter((x) => x.name !== hit.name && !!x.grp && x.grp === hit.grp).slice(0, 50);
+  const also = !hit ? [] : names.filter((x) => x.name !== hit.name && !(x.grp && x.grp === hit.grp) && !!x.core && x.core === hit.core && !(x.decided && hit.decided)).slice(0, 20);
   const fill = (text: string) => text.replace("{name}", typed).replace("{marks}", hit?.marks ?? "").replace("{agency}", agency);
   return (
     <>
@@ -58,12 +56,18 @@ export function TieConfirm({ agencies, names, labels }: {
           <label className="check" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
             <input type="checkbox" name="confirm" value="1" required /> <span dir="auto">{fill(hit ? labels.confirm : labels.confirmUnlisted)}</span>
           </label>
+          {group.length ? (
+            <div style={{ marginBlockStart: 10 }}>
+              <div className="ms-cap">{labels.alsoGroup}</div>
+              {group.map((x) => <div key={x.name} style={{ marginBlockStart: 4 }}><input type="hidden" name="also" value={x.name} /><bdi>{x.name}</bdi> · <span className="num">{x.marks}</span></div>)}
+            </div>
+          ) : null}
           {also.length ? (
             <div style={{ marginBlockStart: 10 }}>
               <div className="ms-cap">{fill(labels.also)}</div>
               {also.map((x) => (
                 <label key={`${hit?.name}|${x.name}`} className="check" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBlockStart: 6 }}>
-                  <input type="checkbox" name="also" value={x.name} /> <span><bdi>{x.name}</bdi> · <span className="num">{x.marks}</span> <span className="ms-cap">· {x.same ? labels.alsoSame : labels.alsoLike}</span></span>
+                  <input type="checkbox" name="also" value={x.name} /> <span><bdi>{x.name}</bdi> · <span className="num">{x.marks}</span> <span className="ms-cap">· {labels.alsoLike}</span></span>
                 </label>
               ))}
             </div>

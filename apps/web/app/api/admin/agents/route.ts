@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       await addAgentLink(session, accountId, registry, name);
       // the other printed names of the same office that staff ticked under the line (Founder, 15 Dec 2026); a name tied
       // meanwhile, or no longer printed, is passed over and the others are still tied
-      const also = [...new Set(form.getAll("also").map((v) => String(v).trim().slice(0, 300)).filter((v) => v && v !== name))].slice(0, 20);
+      const also = [...new Set(form.getAll("also").map((v) => String(v).trim().slice(0, 300)).filter((v) => v && v !== name))].slice(0, 70);
       let extra = 0;
       for (const other of also) {
         try { await addAgentLink(session, accountId, registry, other); extra += 1; }

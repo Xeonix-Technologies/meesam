@@ -345,3 +345,11 @@ function mailHtml(locale: Locale, text: string, link: string, button: string): s
 <p dir="${dir}" style="color:#6b7280;font-size:12px;margin:16px 0 0;word-break:break-all;direction:${dir};text-align:${align}">${esc(button)}: <a href="${href(link)}" style="color:#6b7280">${esc(link)}</a></p></td></tr>
 </table></td></tr></table></body></html>`;
 }
+
+/** A System Administrator's invitation to open an account while sign-up is closed (migration 0245): the link opens the sign-up pages for this address only. */
+export async function sendSignupInviteMail(to: string, locale: Locale, token: string, days: number): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/create-account?invite=${encodeURIComponent(token)}`;
+  const body = t("mail.signupInvite.body", { link, days: String(days) });
+  await sendMail(to, t("mail.signupInvite.subject"), body, mailHtml(locale, body, link, t("mail.signupInvite.button")));
+}

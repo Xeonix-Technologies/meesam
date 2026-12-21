@@ -211,3 +211,18 @@ export async function pageExpectedMs(): Promise<number> {
     return Number(rows<{ n: number }>(await withRole(db(), "meesam_app", (tx) => tx.execute(sql`SELECT platform.fn_page_expected_ms() AS n`)))[0]?.n ?? 3000);
   } catch { return 3000; }
 }
+
+/** Invitations to open an account while sign-up is closed (migration 0245; Founder, 21 Dec 2026). System Administrators only; the database checks it again. */
+export interface SignupInvite { id: string; email: string; by_name: string; created_at: string; expires_at: string; state: "waiting" | "used" | "withdrawn" | "expired" }
+export async function listSignupInvites(): Promise<SignupInvite[]> {
+  try { return rows<SignupInvite>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`SELECT id, email, by_name, created_at::text, expires_at::text, state FROM platform.fn_signup_invites()`))); }
+  catch (e) { console.error(JSON.stringify({ level: "error", at: "staff.signupInvites", message: (e as Error).message })); return []; }
+}
+export const createSignupInvite = (by: Session, email: string, tokenHash: Buffer, days: number) => withRole(db(), "meesam_staff", async (tx) => {
+  await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+  await tx.execute(sql`SELECT platform.fn_signup_invite_create(${email}, ${tokenHash}, ${days}::int)`);
+});
+export const withdrawSignupInvite = (by: Session, id: string) => withRole(db(), "meesam_staff", async (tx) => {
+  await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+  await tx.execute(sql`SELECT platform.fn_signup_invite_withdraw(${id}::uuid)`);
+});

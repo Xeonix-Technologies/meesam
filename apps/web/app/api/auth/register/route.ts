@@ -8,7 +8,7 @@ import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { sendAccountExistsMail, sendVerifyMail } from "@/lib/mail";
 import { initBackup } from "@/lib/backup";
 import { recordConsent } from "@/lib/consent";
-import { signupOpen } from "@/lib/signup";
+import { signupInvite, signupOpen, useSignupInvite } from "@/lib/signup";
 
 export const runtime = "nodejs";
 
@@ -22,7 +22,10 @@ export async function POST(req: Request) {
   const kindKey = text(form, "kind") as KindKey;
   const back = `/${locale}/create-account/${kindKey}`;
   // sign-up closed in this environment (SIGNUP): nothing is read or stored; the page says so
-  if (!signupOpen() || !(kindKey in KINDS)) return redirectTo(req, `/${locale}/create-account`);
+  // ... unless a System Administrator invited this address (migration 0245): the link opens the form for that address only
+  const inviteToken = text(form, "invite", 120);
+  const invitedEmail = signupOpen() ? null : await signupInvite(inviteToken);
+  if ((!signupOpen() && !invitedEmail) || !(kindKey in KINDS)) return redirectTo(req, `/${locale}/create-account`);
 
   // On any error the user gets the form back with what they typed (never the passwords) and the field named.
   const keep: Record<string, string> = {};
@@ -45,6 +48,7 @@ export async function POST(req: Request) {
   const uiLocale = text(form, "ui_locale") === "ar" ? "ar" : "en";
 
   if (!EMAIL_RE.test(email)) return fail("email", "email");
+  if (invitedEmail && email !== invitedEmail.toLowerCase()) return fail("inviteEmail", "email");
   // the backup address is not required; when given it must be an address and differ from the main one (migration 0196)
   const backupEmail = text(form, "backup_email", 254).toLowerCase();
   if (backupEmail && !EMAIL_RE.test(backupEmail)) return fail("email", "backup_email");
@@ -119,6 +123,7 @@ export async function POST(req: Request) {
     return fail("generic", "");
   }
 
+  if (invitedEmail) await useSignupInvite(inviteToken, email);
   try {
     await recordConsent(userId, "sign_up");
   } catch (err) {

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
-import { listAdminAccounts, listBouncing, type AdminAccount } from "@/lib/staff";
+import { listAdminAccounts, listBouncing, listSignupInvites, type AdminAccount } from "@/lib/staff";
+import { signupOpen } from "@/lib/signup";
 import { Empty, PageHead, Panel, Table } from "@/components/ms";
 import { COUNTRIES } from "@/components/countries";
 
@@ -17,6 +18,7 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
   const t = translator(locale);
   const accounts = await listAdminAccounts();
   const bouncing = await listBouncing();
+  const invites = await listSignupInvites();
   const pending = accounts.filter((a) => a.verification_status === "pending_review");
   const country = (code: string) => { const c = COUNTRIES.find((x) => x.code === code); return c ? (locale === "ar" ? c.ar : c.en) : code; };
   const tone = (s: string) => (s === "verified" ? "progress" : s === "rejected" ? "terminal" : "user");
@@ -52,6 +54,29 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
           </ul>
         </Panel>
       ) : null}
+
+      {/* an invitation opens the sign-up pages for one address while sign-up is closed (migration 0245; Founder, 21 Dec 2026) */}
+      <div id="invite">
+        <Panel title={t("admin.accounts.invite.title")} sub={t(signupOpen() ? "admin.accounts.invite.subOpen" : "admin.accounts.invite.sub")}>
+          <form method="post" action="/api/admin/accounts/invite" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
+            <input type="hidden" name="locale" value={locale} />
+            <label className="ms-field" style={{ flex: "1 1 18rem" }}><span className="ms-field__l">{t("admin.accounts.invite.email")}</span><input className="ms-input" name="email" type="email" dir="ltr" required maxLength={254} autoComplete="off" /></label>
+            <label className="ms-field"><span className="ms-field__l">{t("admin.accounts.invite.language")}</span>
+              <select className="ms-input" name="mail_locale" defaultValue={locale}><option value="en">English</option><option value="ar">العربية</option></select></label>
+            <button className="ms-btn" type="submit">{t("admin.accounts.invite.send")}</button>
+          </form>
+          {invites.length ? (
+            <ul className="ms-list" style={{ marginTop: 12 }}>
+              {invites.map((i) => (
+                <li key={i.id}>
+                  <bdi dir="ltr" className="num">{i.email}</bdi> · <span className="ms-cap">{t(`admin.accounts.invite.state.${i.state}`)} · {formatDate(i.created_at, locale)} · {i.by_name}{i.state === "waiting" ? <> · {t("admin.accounts.invite.until", { date: formatDate(i.expires_at, locale) })}</> : null}</span>
+                  {i.state === "waiting" ? <form method="post" action="/api/admin/accounts/invite" className="inline"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="action" value="withdraw" /><input type="hidden" name="invite_id" value={i.id} /> <button className="ms-btn ms-btn--sm ms-btn--quiet" type="submit">{t("admin.accounts.invite.withdraw")}</button></form> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </Panel>
+      </div>
 
       <Panel title={`${t("admin.accounts.pending")} · ${pending.length}`}>
         {pending.length === 0 ? <Empty title={t("admin.accounts.pendingNone")} /> : pending.map((a) => (

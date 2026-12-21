@@ -90,7 +90,8 @@
       "title": "Meesam opens soon",
       "body": "New accounts cannot be created yet. Meesam is in its final preparation and will open for registration shortly.",
       "have": "If you already have an account, you can log in."
-    }
+    },
+    "leadStaffInvite": "You were invited to open an account. Choose the account that fits."
   },
   "register": {
     "individual": {
@@ -128,10 +129,12 @@
       "fixField": "Please check the highlighted field.",
       "consent": "Please tick the box to accept the terms before continuing.",
       "throttled": "Too many accounts were created from this network in the last hour. Please try again later.",
-      "backupSame": "The backup address must differ from your main address."
+      "backupSame": "The backup address must differ from your main address.",
+      "inviteEmail": "The invitation is for another address. Use the address the invitation was sent to."
     },
     "backupEmail": "Backup e-mail",
-    "backupHint": "Not required. Used for notices and alerts only if your main address stops receiving."
+    "backupHint": "Not required. Used for notices and alerts only if your main address stops receiving.",
+    "invitedHint": "The invitation is for this address."
   },
   "checkEmail": {
     "title": "Check your e-mail",
@@ -550,6 +553,11 @@
       "askedBody": "Hello,\n\nSomebody who signed in to your Meesam login with its password has asked to change its e-mail address. Nothing has changed yet: the new address must confirm first.\n\nIf this was you, there is nothing to do here.\nIf it was not you, log in and change your password now:\n{link}\n\nMeesam",
       "madeSubject": "The e-mail address of your Meesam login was changed",
       "madeBody": "Hello,\n\nThe e-mail address of your Meesam login was changed. Meesam now writes to the new address, and this address no longer signs in.\n\nIf you did not do this, write to Meesam through the Contact form at once:\n{link}\n\nMeesam"
+    },
+    "signupInvite": {
+      "subject": "You are invited to open your Meesam account",
+      "body": "Hello,\n\nYou are invited to open an account on Meesam, the trademark management platform.\n\nOpen your account with this link. It works for this e-mail address only, once, for {days} days:\n{link}\n\nIf you did not expect this invitation, ignore this message.\n\nMeesam",
+      "button": "Open my account"
     }
   },
   "portfolio": {
@@ -1643,11 +1651,16 @@
       "noRef": "No reference given",
       "saved": {
         "approved": "Account approved; its users have been told by e-mail.",
-        "rejected": "Account rejected; its users have been told by e-mail."
+        "rejected": "Account rejected; its users have been told by e-mail.",
+        "invited": "Invitation sent.",
+        "inviteWithdrawn": "Invitation withdrawn; its link no longer works."
       },
       "errors": {
         "noteRequired": "A rejection needs a note telling the account what to correct.",
-        "generic": "Something went wrong. Please try again."
+        "generic": "Something went wrong. Please try again.",
+        "inviteEmail": "That is not an e-mail address.",
+        "inviteExists": "That address already has a Meesam login, so it needs no invitation.",
+        "inviteMail": "The invitation was recorded but its e-mail could not be sent. Withdraw it and send it again."
       },
       "bouncing": {
         "title": "Main addresses that do not receive",
@@ -1656,7 +1669,23 @@
         "noBackup": "no confirmed backup"
       },
       "ownerAuto": "Owner account: verified on confirming the e-mail address",
-      "ownerByPass": "Owner account: verified by an owner pass issued by {agency}"
+      "ownerByPass": "Owner account: verified by an owner pass issued by {agency}",
+      "invite": {
+        "title": "Invite to open an account",
+        "sub": "Sign-up is closed here. The address you invite receives a link that opens the sign-up pages for that address only. The account then goes the usual way: the e-mail is confirmed, and an agency waits for your approval.",
+        "subOpen": "Sign-up is open here, so nobody needs an invitation. An invitation still sends the link.",
+        "email": "E-mail address to invite",
+        "language": "Language of the e-mail",
+        "send": "Send the invitation",
+        "withdraw": "Withdraw",
+        "until": "works until {date}",
+        "state": {
+          "waiting": "Waiting",
+          "used": "Account opened",
+          "withdrawn": "Withdrawn",
+          "expired": "Too old"
+        }
+      }
     },
     "staff": {
       "title": "Staff",

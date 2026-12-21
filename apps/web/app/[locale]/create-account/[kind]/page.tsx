@@ -5,7 +5,7 @@ import { AuthShell } from "@/components/AuthShell";
 import { Field } from "@/components/Field";
 import { Consent } from "@/components/Consent";
 import { COUNTRIES, LICENCE_REGISTRIES } from "@/components/countries";
-import { signupOpen } from "@/lib/signup";
+import { signupInvite, signupOpen } from "@/lib/signup";
 import { SignupClosed } from "@/components/SignupClosed";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,9 @@ export default async function Register({ params, searchParams }: { params: Promi
   const { error, field } = q;
   if (!isLocale(locale) || !(KINDS as readonly string[]).includes(kind)) notFound();
   const k = kind as Kind;
-  if (!signupOpen()) return <SignupClosed locale={locale} path={`/create-account/${k}`} />;
+  // a System Administrator's invitation opens the form for its address while sign-up is closed (migration 0245)
+  const invited = signupOpen() ? null : await signupInvite(q.invite);
+  if (!signupOpen() && !invited) return <SignupClosed locale={locale} path={`/create-account/${k}`} />;
   const t = translator(locale);
   const name = (c: { en: string; ar: string }) => (locale === "ar" ? c.ar : c.en);
   // after a failed submit the typed values come back in the query string (passwords never do)
@@ -35,6 +37,7 @@ export default async function Register({ params, searchParams }: { params: Promi
       <form method="post" action="/api/auth/register" className="form">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="kind" value={k} />
+        {invited ? <input type="hidden" name="invite" value={q.invite ?? ""} /> : null}
 
         {k === "individual" ? (
           <>
@@ -83,7 +86,7 @@ export default async function Register({ params, searchParams }: { params: Promi
         )}
 
         {k === "individual" ? null : <Field label={t("common.name")} name="user_name" defaultValue={v("user_name")} error={err("user_name")} />}
-        <Field label={t("common.email")} name="email" error={err("email")}><input id="email" name="email" type="email" required dir="ltr" autoComplete="email" defaultValue={v("email")} aria-invalid={inv("email")} /></Field>
+        <Field label={t("common.email")} name="email" error={err("email")} hint={invited ? t("register.invitedHint") : undefined}><input id="email" name="email" type="email" required dir="ltr" autoComplete="email" defaultValue={invited ?? v("email")} readOnly={invited ? true : undefined} aria-invalid={inv("email")} /></Field>
         {/* a backup address, used for notices and alerts only if the main one bounces (migration 0196); not required */}
         <Field label={t("register.backupEmail")} name="backup_email" required={false} hint={t("register.backupHint")} error={err("backup_email")}><input id="backup_email" name="backup_email" type="email" dir="ltr" autoComplete="off" defaultValue={v("backup_email")} aria-invalid={inv("backup_email")} /></Field>
         <div className="grid-2">

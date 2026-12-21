@@ -639,7 +639,9 @@ export const findPublishedWording = (words: string) => read<FoundWording>(sql`
  */
 export interface OpsPrintFix { id: string; code: string; issue_no: string; application_no: string | null; page: string | null; field: string; printed: string; reading: string;
   how: string | null; state: string; source: string | null; said: string | null; by_name: string | null; issue_id: string; mark_id: string; waiting: number; /** what a certificate of this number reads, where it differs from the reading held (migration 0191) */ certificate_says: string | null; /** how many holders said the reading is right */ agreed: number }
-export const listPrintFixes = (digits = "", all = false, goods = false) => read<OpsPrintFix>(sql`
+/** `rule` "lamalef": the names and wordings whose "?" after an alef was read as a lam-alef (0242), so that a person can
+ * hold one against its printed page (Founder, 21 Dec 2026: "B"). A view only. */
+export const listPrintFixes = (digits = "", all = false, goods = false, rule = "") => read<OpsPrintFix>(sql`
   SELECT f.id, g.code::text, i.issue_no::text, m.application_no, m.extraction ->> 'page' AS page, f.field, f.printed, f.reading, f.how, f.state, f.source, f.certificate_says,
          (SELECT string_agg(COALESCE(a.note, ''), ' · ') FROM watch.print_fix_answer a WHERE a.fix_id = f.id AND a.answer = 'not_right') AS said,
          (SELECT count(*)::int FROM watch.print_fix_answer a WHERE a.fix_id = f.id AND a.answer = 'right') AS agreed,
@@ -647,6 +649,10 @@ export const listPrintFixes = (digits = "", all = false, goods = false) => read<
          m.issue_id, m.id AS mark_id, (count(*) FILTER (WHERE f.state = 'waiting') OVER ())::int AS waiting
     FROM watch.print_fix f JOIN watch.published_mark m ON m.id = f.mark_id JOIN registry.registry g ON g.id = m.registry_id JOIN watch.publication_issue i ON i.id = m.issue_id
    WHERE CASE WHEN ${digits} <> '' THEN regexp_replace(COALESCE(m.application_no, ''), '[^0-9]', '', 'g') = ${digits}
+              WHEN ${rule} = 'lamalef' THEN f.field <> 'goods' AND f.reading IS NOT NULL AND EXISTS (
+                SELECT 1 FROM regexp_matches(f.printed, '([ء-يٱ-ۓ]*ا[?�][ء-يٱ-ۓ]+)', 'g') AS x(w)
+                 WHERE position(regexp_replace(x.w[1], 'ا[?�]', 'الا') IN f.reading) > 0 OR position(regexp_replace(x.w[1], 'ا[?�]', 'الأ') IN f.reading) > 0
+                    OR position(regexp_replace(x.w[1], 'ا[?�]', 'الإ') IN f.reading) > 0 OR position(regexp_replace(x.w[1], 'ا[?�]', 'الآ') IN f.reading) > 0)
               ELSE ${all} OR (f.state = 'waiting' AND (f.field = 'goods') = ${goods}) END      -- the list is of what waits; the read ones on request
    ORDER BY (f.state = 'waiting') DESC, f.created_at DESC, f.id LIMIT 60`);
 /**

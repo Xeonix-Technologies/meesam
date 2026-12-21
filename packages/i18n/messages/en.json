@@ -2952,7 +2952,9 @@
           "missing": "Words no list has"
         },
         "certificateSays": "The certificate of this number reads",
-        "agreed": "The holder said it is right"
+        "agreed": "The holder said it is right",
+        "lamAlef": "Show the names and wordings read as a lam-alef (لا)",
+        "lamAlefNone": "No stored line was read as a lam-alef."
       }
     },
     "verify": {

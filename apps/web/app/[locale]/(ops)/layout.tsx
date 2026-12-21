@@ -52,6 +52,7 @@ export default async function OpsLayout({ children, params }: { children: ReactN
         {lead ? <NavLink href={`/${locale}/ops/pictures`}>{t("ops.nav.pictures")}</NavLink> : null}
         {lead ? <NavLink href={`/${locale}/ops/meanings`}>{t("ops.nav.meanings")}</NavLink> : null}
         {lead ? <NavLink href={`/${locale}/ops/weak-words`}>{t("ops.nav.weak")}</NavLink> : null}
+        {lead ? <NavLink href={`/${locale}/ops/headings`}>{t("ops.nav.headings")}</NavLink> : null}
         <NavLink href={`/${locale}/ops/labels`}>{t("ops.nav.labels")}</NavLink>
         {lead ? <NavLink href={`/${locale}/ops/bench`}>{t("ops.nav.bench")}</NavLink> : null}
         {lead ? <NavLink href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</NavLink> : null}

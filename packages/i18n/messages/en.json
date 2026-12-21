@@ -2483,7 +2483,8 @@
       "bench": "Test bench",
       "meanings": "Meanings",
       "weak": "Weak words",
-      "labels": "UAE pairs"
+      "labels": "UAE pairs",
+      "headings": "Class headings"
     },
     "noUploadTitle": "Meesam downloads publications itself",
     "noUpload": "When a download fails it is retried automatically. A file is taken from a person only for a registry switched to \"collected by hand\", a temporary exception (ruling of 19 Nov 2026) for sites that refuse the downloader.",
@@ -3682,6 +3683,39 @@
       "noMeanings": "No UAE mark has a meaning read yet, so there is nothing to pair. In the Operations Console, Meanings: read the meanings of one recent UAE issue (AI reader, cost shown), then come back and draw.",
       "printed": "Printed page",
       "pageCutting": "The ministry's page for this mark is being cut from its bulletin. This page refreshes by itself; it usually takes under a minute."
+    },
+    "headings": {
+      "title": "Class headings",
+      "sub": "A registry often writes a class heading in its own words. Each part is shown to an owner beside the same part of the official heading only after a person has approved it here. Meesam never works a pairing out by itself.",
+      "approve": "Approve a wording",
+      "approveSub": "For the registry {registry}. Choose the edition and the class, then say which part the registry's wording stands for.",
+      "noEdition": "No earlier edition's headings are held yet.",
+      "edition": "Edition",
+      "class": "Class",
+      "choose": "Choose",
+      "show": "Show its parts",
+      "parts": "The official heading of class {cls}, {edition}, part by part",
+      "wording": "The wording as {registry} writes it",
+      "part": "It stands for part",
+      "note": "On what the pairing rests (a certificate, a bulletin page, who confirmed it)",
+      "button": "Approve the pairing",
+      "approved": "Approved wordings",
+      "none": "No wording is approved yet.",
+      "remove": "Take away",
+      "cols": {
+        "wording": "Registry's wording",
+        "official": "Official part",
+        "ground": "Ground, by whom and when"
+      },
+      "saved": {
+        "approved": "Approved. The wording is now shown beside that part of the official heading.",
+        "removed": "Taken away. The wording is no longer paired."
+      },
+      "errors": {
+        "required": "Give the wording, the part and the ground of the pairing.",
+        "part": "That edition's heading of that class has no such part.",
+        "generic": "That could not be done. Please try again."
+      }
     }
   },
   "alerts": {

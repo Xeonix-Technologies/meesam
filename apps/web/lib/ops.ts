@@ -876,6 +876,16 @@ export const stopMeaningRun = (s: Session, runId: string) => act(s, sql`SELECT w
 export const benchImagesState = async () => (await read<{ held: number; ready: number; failed: number; working: boolean; step: string | null; last_error: string | null }>(sql`SELECT * FROM watch.fn_bench_images_state()`))[0] ?? { held: 0, ready: 0, failed: 0, working: false, step: null, last_error: null };
 export const requestBenchPictures = (s: Session) => act(s, sql`SELECT watch.fn_bench_pictures_request('cmad')`);
 
+/* ── Class headings (migration 0241): a registry's own wording approved as one part of an edition's official heading ── */
+export interface HeadingRendering { id: string; class_number: number; edition: string; part_no: number; wording: string; approved_note: string; approved_by: string | null; created_at: string; part: Record<string, string> | null }
+export const headingRenderings = (code: string) => read<HeadingRendering>(sql`
+  SELECT id, class_number, edition, part_no, wording, approved_note, approved_by, created_at::text, part FROM watch.fn_heading_renderings(${code})`);
+export const headingEditions = () => read<{ edition: string; classes: number[] }>(sql`SELECT edition, classes FROM watch.fn_heading_editions()`);
+export const headingParts = (edition: string, cls: number) => read<{ part_no: number; part: Record<string, string> | null }>(sql`SELECT part_no, part FROM watch.fn_heading_parts(${edition}, ${cls}::int)`);
+export const setHeadingRendering = (s: Session, code: string, cls: number, edition: string, part: number, wording: string, note: string) =>
+  act(s, sql`SELECT watch.fn_heading_rendering_set(${code}, ${cls}::int, ${edition}, ${part}::int, ${wording}, ${note})`);
+export const removeHeadingRendering = (s: Session, id: string) => act(s, sql`SELECT watch.fn_heading_rendering_remove(${id}::uuid)`);
+
 /* ── Weak words (migration 0155; list approved by the Founder 4 Dec 2026): a setting changed only as a new engine version ── */
 export async function weakWords(): Promise<{ version: number; en: string[]; ar: string[] }> {
   const r = await read<{ version: number; en: string[] | null; ar: string[] | null }>(sql`

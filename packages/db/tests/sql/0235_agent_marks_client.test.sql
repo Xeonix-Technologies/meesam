@@ -20,6 +20,9 @@ INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, appli
                      ('2350005', 'Client Test 235 Trading', NULL),
                      ('2350006', 'client test 235  trading', NULL),
                      ('2350007', 'مؤسسة بلا مصدر ت?ربة', NULL)) x(no, applicant, read);
+-- the reading in use is set after the insert (the misprint trigger works its own reading out when a mark arrives)
+UPDATE watch.published_mark SET applicant_read = 'شركة نخيل تجربة مئتين' WHERE application_no = '2350004' AND registry_id = (SELECT registry_id FROM _t);
+UPDATE watch.published_mark SET applicant_read = NULL WHERE application_no = '2350007' AND registry_id = (SELECT registry_id FROM _t);
 INSERT INTO watch.agent_link (account_id, registry_id, agent_key, agent_name)
   SELECT '00000000-0000-0000-0000-000000235a00', registry_id, watch.fn_agent_key('Agency 235 LLC'), 'Agency 235 LLC' FROM _t;
 SET LOCAL ROLE meesam_app;
@@ -29,7 +32,7 @@ DO $$ DECLARE v text; BEGIN
   -- three spellings and one print with a "?" (its reading in use): one name, the one printed whole most often
   ASSERT (SELECT count(DISTINCT c.client) = 1 AND min(c.client) = 'شركة نخيل تجربة مئتين'
             FROM watch.fn_agent_marks_client() c JOIN watch.published_mark m ON m.id = c.mark_id WHERE m.application_no IN ('2350001', '2350002', '2350003', '2350004')),
-    'the Arabic spellings become one client';
+    'the Arabic spellings become one client: ' || (SELECT string_agg(m.application_no || '=' || COALESCE(c.client, 'null'), ' | ' ORDER BY m.application_no) FROM watch.fn_agent_marks_client() c JOIN watch.published_mark m ON m.id = c.mark_id);
   ASSERT (SELECT count(DISTINCT c.client) FROM watch.fn_agent_marks_client() c JOIN watch.published_mark m ON m.id = c.mark_id WHERE m.application_no IN ('2350005', '2350006')) = 1,
     'the Latin spellings become one client';
   -- nothing bears a reading out: the name stays as printed

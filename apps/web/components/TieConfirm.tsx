@@ -7,11 +7,15 @@ import { namesLike } from "@/lib/nameSearch";
  * System Admin → Agents in the bulletins: the agency, the printed name, and a line to confirm before the tie is made
  * (Founder, 16 Dec 2026, after one wrong pick from the list tied a name with 13,954 marks to an agency). The line names
  * the printed name, how many marks carry it and the agency, and the tie is made only once it is ticked.
+ * One office printed under several names (Founder, 15 Dec 2026): under the line, the other free names of the same office
+ * are offered, each with its own tick and none ticked: the names a person approved as one office on Figures, and the
+ * names that differ only in the company-form words or their dots. A ticked name is tied with the chosen one; nothing is
+ * tied by itself.
  */
 export function TieConfirm({ agencies, names, labels }: {
   agencies: { id: string; name: string }[];
-  names: { name: string; marks: string }[];
-  labels: { account: string; name: string; add: string; confirm: string; confirmUnlisted: string; like: string; likeNone: string };
+  names: { name: string; marks: string; grp?: string; core?: string | null; decided?: boolean }[];
+  labels: { account: string; name: string; add: string; confirm: string; confirmUnlisted: string; like: string; likeNone: string; also: string; alsoSame: string; alsoLike: string };
 }) {
   const [account, setAccount] = useState(agencies[0]?.id ?? "");
   const [name, setName] = useState("");
@@ -21,6 +25,13 @@ export function TieConfirm({ agencies, names, labels }: {
   // typed in Latin letters: the printed names (Arabic) it may stand for are proposed, and one is chosen by a press
   const latin = !hit && /[A-Za-z]{2}/.test(typed) && !/[\u0600-\u06FF]/.test(typed);
   const like = latin ? namesLike(typed, names) : [];
+  // the other printed names of the same office: approved as one on Figures, or alike and not ruled to be apart
+  // RULING NEEDED: should tying one name of a group approved on Figures tie the whole group without ticks? Built: each name ticked by a person.
+  const also = !hit ? [] : names.filter((x) => x.name !== hit.name).flatMap((x) => {
+    if (x.grp && x.grp === hit.grp) return [{ ...x, same: true }];
+    if (x.core && x.core === hit.core && !(x.decided && hit.decided)) return [{ ...x, same: false }];
+    return [];
+  }).slice(0, 20);
   const fill = (text: string) => text.replace("{name}", typed).replace("{marks}", hit?.marks ?? "").replace("{agency}", agency);
   return (
     <>
@@ -47,6 +58,16 @@ export function TieConfirm({ agencies, names, labels }: {
           <label className="check" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
             <input type="checkbox" name="confirm" value="1" required /> <span dir="auto">{fill(hit ? labels.confirm : labels.confirmUnlisted)}</span>
           </label>
+          {also.length ? (
+            <div style={{ marginBlockStart: 10 }}>
+              <div className="ms-cap">{fill(labels.also)}</div>
+              {also.map((x) => (
+                <label key={`${hit?.name}|${x.name}`} className="check" style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBlockStart: 6 }}>
+                  <input type="checkbox" name="also" value={x.name} /> <span><bdi>{x.name}</bdi> · <span className="num">{x.marks}</span> <span className="ms-cap">· {x.same ? labels.alsoSame : labels.alsoLike}</span></span>
+                </label>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </>

@@ -27,7 +27,15 @@ export async function POST(req: Request) {
       // the tie is made only once staff have ticked the line that names the printed name and the agency (Founder, 16 Dec 2026)
       if (form.get("confirm") !== "1") return go(req, back, { ...more, error: "confirm" });
       await addAgentLink(session, accountId, registry, name);
-      return go(req, back, { ...more, saved: "tied" });
+      // the other printed names of the same office that staff ticked under the line (Founder, 15 Dec 2026); a name tied
+      // meanwhile, or no longer printed, is passed over and the others are still tied
+      const also = [...new Set(form.getAll("also").map((v) => String(v).trim().slice(0, 300)).filter((v) => v && v !== name))].slice(0, 20);
+      let extra = 0;
+      for (const other of also) {
+        try { await addAgentLink(session, accountId, registry, other); extra += 1; }
+        catch (e2) { const c = (e2 as { code?: string; cause?: { code?: string } }).cause?.code ?? (e2 as { code?: string }).code ?? ""; if (c !== "23505" && c !== "P0002") throw e2; }
+      }
+      return go(req, back, { ...more, saved: extra ? "tiedMore" : "tied" });
     }
     if (action === "remove") {
       const id = String(form.get("id") ?? "");

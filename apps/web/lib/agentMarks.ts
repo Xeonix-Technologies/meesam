@@ -67,13 +67,23 @@ export const listAgentLinks = () => staff<AgentLink>(sql`
     FROM watch.agent_link l JOIN platform.v_admin_account a ON a.id = l.account_id JOIN registry.registry g ON g.id = l.registry_id
    WHERE l.removed_at IS NULL ORDER BY a.name ->> 'en', l.agent_name`);
 
-/** The names a registry's bulletins print most often that no account is tied to yet, to choose from. */
-export const listFreeAgentNames = (code: string) => staff<{ name: string; marks: number }>(sql`
-  SELECT mode() WITHIN GROUP (ORDER BY btrim(m.agent_name)) AS name, count(*)::int AS marks
-    FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
-   WHERE g.code = ${code} AND m.agent_name IS NOT NULL AND watch.fn_agent_key(m.agent_name) IS NOT NULL
-     AND NOT EXISTS (SELECT 1 FROM watch.agent_link l WHERE l.registry_id = m.registry_id AND l.agent_key = watch.fn_agent_key(m.agent_name) AND l.removed_at IS NULL)
-   GROUP BY watch.fn_agent_key(m.agent_name) ORDER BY count(*) DESC LIMIT 3000`);
+/**
+ * The names a registry's bulletins print most often that no account is tied to yet, to choose from. Each carries the name it
+ * is counted under on Figures (`grp`: the same for the names a person approved as one office) and its name without the
+ * company-form words (`core`: the same for names that only look like one office), so that the page can offer the other
+ * printed names of the office being tied (Founder, 15 Dec 2026: one office still printed under several names). `decided`
+ * says a person has ruled on the name, so that two names ruled to be apart are not offered to each other.
+ */
+export const listFreeAgentNames = (code: string) => staff<{ name: string; marks: number; grp: string; core: string | null; decided: boolean }>(sql`
+  SELECT x.name, x.marks, COALESCE(d2.counts_as, d1.counts_as, x.k) AS grp, watch.fn_agent_core(x.k) AS core, (d1.agent_key IS NOT NULL OR d2.agent_key IS NOT NULL) AS decided
+    FROM (SELECT m.registry_id, watch.fn_agent_key(m.agent_name) AS k, mode() WITHIN GROUP (ORDER BY btrim(m.agent_name)) AS name, count(*)::int AS marks
+            FROM watch.published_mark m JOIN registry.registry g ON g.id = m.registry_id
+           WHERE g.code = ${code} AND m.agent_name IS NOT NULL AND watch.fn_agent_key(m.agent_name) IS NOT NULL
+             AND NOT EXISTS (SELECT 1 FROM watch.agent_link l WHERE l.registry_id = m.registry_id AND l.agent_key = watch.fn_agent_key(m.agent_name) AND l.removed_at IS NULL)
+           GROUP BY m.registry_id, watch.fn_agent_key(m.agent_name) ORDER BY count(*) DESC LIMIT 3000) x
+    LEFT JOIN watch.agent_name_decision d1 ON d1.registry_id = x.registry_id AND d1.level = 'spelling' AND d1.agent_key = x.k
+    LEFT JOIN watch.agent_name_decision d2 ON d2.registry_id = x.registry_id AND d2.level = 'wording' AND d2.agent_key = COALESCE(d1.counts_as, x.k)
+   ORDER BY x.marks DESC`);
 
 export const listAgentRegistries = () => staff<{ code: string }>(sql`
   SELECT DISTINCT g.code::text AS code FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id

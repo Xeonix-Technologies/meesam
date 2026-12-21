@@ -34,8 +34,8 @@ export default async function AdminAgents({ params, searchParams }: { params: Pr
             {registries.length > 1 ? <div className="ms-row" style={{ marginBlockEnd: 12 }}>{registries.map((r) => <Link key={r.code} href={`/${locale}/admin/agents?registry=${r.code}`} className={r.code === code ? "ms-btn ms-btn--sm" : "ms-btn ms-btn--sm ms-btn--quiet"}><span className="num">{r.code}</span></Link>)}</div> : null}
             <form method="post" action="/api/admin/agents" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
               <input type="hidden" name="locale" value={locale} /><input type="hidden" name="registry" value={code} />
-              <TieConfirm agencies={agencies.map((a) => ({ id: a.id, name: pickText(a.name, locale) }))} names={names.map((x) => ({ name: x.name, marks: n(x.marks) }))}
-                labels={{ account: t("admin.agents.account"), name: t("admin.agents.name", { registry: code }), add: t("admin.agents.add"), confirm: t("admin.agents.confirm"), confirmUnlisted: t("admin.agents.confirmUnlisted"), like: t("admin.agents.like"), likeNone: t("admin.agents.likeNone") }} />
+              <TieConfirm agencies={agencies.map((a) => ({ id: a.id, name: pickText(a.name, locale) }))} names={names.map((x) => ({ name: x.name, marks: n(x.marks), grp: x.grp, core: x.core, decided: x.decided }))}
+                labels={{ account: t("admin.agents.account"), name: t("admin.agents.name", { registry: code }), add: t("admin.agents.add"), confirm: t("admin.agents.confirm"), confirmUnlisted: t("admin.agents.confirmUnlisted"), like: t("admin.agents.like"), likeNone: t("admin.agents.likeNone"), also: t("admin.agents.also"), alsoSame: t("admin.agents.alsoSame"), alsoLike: t("admin.agents.alsoLike") }} />
             </form>
             <p className="ms-cap">{t("admin.agents.hint")}</p>
           </>

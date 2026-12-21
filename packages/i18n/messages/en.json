@@ -1787,7 +1787,8 @@
       "noBulletins": "No bulletin is held yet.",
       "saved": {
         "tied": "Tied. The agency now sees those marks.",
-        "untied": "Untied."
+        "untied": "Untied.",
+        "tiedMore": "Tied, with the other names you ticked. The agency now sees those marks."
       },
       "errors": {
         "required": "Choose an agency account and a name.",
@@ -1799,7 +1800,10 @@
       "confirm": "I am tying “{name}”, printed on {marks} mark(s), to {agency}. That agency will see those marks.",
       "confirmUnlisted": "“{name}” is not one of the names offered: it is already tied, rarely printed, or spelled differently. Tick only if this is the name you mean, for {agency}.",
       "like": "Printed names this may be, most likely first. Press one to choose it.",
-      "likeNone": "No printed name sounds like this. Try fewer words, or type it in Arabic."
+      "likeNone": "No printed name sounds like this. Try fewer words, or type it in Arabic.",
+      "also": "The bulletins also print names that may be the same office. Tick each one that is {agency}; it is tied together with the name above.",
+      "alsoSame": "counted as one office on Figures",
+      "alsoLike": "looks alike, not decided yet"
     },
     "pages": {
       "title": "Slow pages",

@@ -46,8 +46,11 @@ export async function stageAgentMarks(s: Session, ids: string[] | "all"): Promis
   const all = await listAgentMarks(s);
   const chosen = ids === "all" ? all : all.filter((m) => ids.includes(m.mark_id));
   if (chosen.length === 0) return { error: "none" };
+  // the Client column: one name for one client however the bulletins spell it, and a reading in use in place of a "?" (migration 0235)
+  const client = new Map(rows<{ mark_id: string; client: string | null }>(await withAccount(db(), { accountId: s.accountId, userId: s.userId }, (tx) => tx.execute(sql`
+    SELECT mark_id, client FROM watch.fn_agent_marks_client()`))).map((c) => [c.mark_id, c.client]));
   const head = ["Client", "Registry", "Mark (English)", "Mark (Arabic)", "Classes", "Goods and services", "Stage", "Application number", "Filing date", "Publication date"];
-  const lines = chosen.map((m) => [m.applicant ?? "", m.registry_code, m.mark_text_en ?? "", m.mark_text_ar ?? "", (m.classes ?? []).join(", "), (m.goods ?? "").replace(/\s+/g, " "), "published",
+  const lines = chosen.map((m) => [client.get(m.mark_id) ?? m.applicant ?? "", m.registry_code, m.mark_text_en ?? "", m.mark_text_ar ?? "", (m.classes ?? []).join(", "), (m.goods ?? "").replace(/\s+/g, " "), "published",
     m.application_no, m.filing_date ?? "", m.publication_date].map(q).join(","));
   return stageFile(s, `bulletins-${new Date().toISOString().slice(0, 10)}.csv`, `${head.join(",")}\r\n${lines.join("\r\n")}\r\n`);
 }

@@ -3,17 +3,16 @@
 BEGIN;
 SET client_min_messages = warning;
 INSERT INTO core.account (id, kind, name, country, verified_at, verification_method, verification_status) VALUES
-  ('00000000-0000-0000-0000-000000245a00', 'owner_company', '{"en": "Staff home 245"}', 'AE', now(), 'staff', 'verified');
+  ('00000000-0000-0000-0000-000000245a00', 'owner_company', '{"en": "Owner 245"}', 'AE', now(), 'staff', 'verified');
 INSERT INTO core.app_user (id, account_id, email, name, role, status, locale) VALUES
-  ('00000000-0000-0000-0000-000000245c00', '00000000-0000-0000-0000-000000245a00', 'admin@x245.test', 'Admin', 'company_admin', 'active', 'en'),
-  ('00000000-0000-0000-0000-000000245c01', '00000000-0000-0000-0000-000000245a00', 'plain@x245.test', 'Plain', 'tm_manager', 'active', 'en');
-INSERT INTO platform.staff_role (user_id, role) VALUES ('00000000-0000-0000-0000-000000245c00', 'system_admin');
+  ('00000000-0000-0000-0000-000000245c01', '00000000-0000-0000-0000-000000245a00', 'plain@x245.test', 'Plain', 'company_admin', 'active', 'en');
+SELECT set_config('t245.admin', platform.fn_staff_invite('admin@x245.test', 'Admin TwoFortyFive', 'system_admin')::text, false);
 SELECT set_config('meesam.user_id', '00000000-0000-0000-0000-000000245c01', true);
 DO $$ DECLARE code text := ''; BEGIN
   BEGIN PERFORM platform.fn_signup_invite_create('new@x245.test', '\x01'::bytea, 14); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
   ASSERT code = '42501', 'a login that is no System Administrator cannot invite: ' || code;
 END $$;
-SELECT set_config('meesam.user_id', '00000000-0000-0000-0000-000000245c00', true);
+SELECT set_config('meesam.user_id', current_setting('t245.admin'), true);
 DO $$ DECLARE code text := ''; v uuid; BEGIN
   BEGIN PERFORM platform.fn_signup_invite_create('not an address', '\x02'::bytea, 14); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
   ASSERT code = '22023', 'a text that is no address is refused: ' || code;

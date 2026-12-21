@@ -1,3 +1,5 @@
+import { clientQuestions, type ClientQuestion } from "@/lib/clientNear";
+import { pairKey } from "@/lib/agentNames";
 import { sql } from "drizzle-orm";
 import { withAccount } from "@meesam/db";
 import type { I18nText } from "@meesam/db";
@@ -182,6 +184,7 @@ export function readRow(cells: string[], mapping: Record<string, ImportField | "
 export interface ImportBatch {
   id: string; status: "staged" | "validated" | "committed" | "cancelled"; created_at: string; committed_at: string | null;
   summary: { file_name?: string; headers?: string[]; mapping?: Record<string, ImportField | "">; rows?: number; ready?: number; with_warnings?: number; unreadable?: number; duplicates?: number; clients?: number; new_clients?: number;
+             /** new client names that look like a client already in the list or another new name (migration 0236); the first few, and how many more */ client_questions?: ClientQuestion[]; client_questions_more?: number;
              loaded?: number; warnings?: number; timers?: number; overdue?: number; due_90?: number; failed?: number;
              load_started_at?: string; progress_at?: string; load_finished_at?: string };
 }
@@ -233,7 +236,7 @@ export async function validateBatch(s: Session, id: string, mapping: Record<stri
   const rulesCache = new Map<string, Awaited<ReturnType<typeof profileRules>>>();
   const seen = new Set<string>();
   const counts = { ready: 0, with_warnings: 0, unreadable: 0, duplicates: 0, clients: 0, new_clients: 0 };
-  const clientNames = new Set<string>();
+  const clientNames = new Map<string, number>();
   const out: Array<{ id: string; raw: ImportRow["raw"]; warnings: Warning[]; errors: string[] }> = [];
   for (const r of got.rows) {
     const p = readRow(r.raw.cells, mapping, regs);
@@ -247,16 +250,30 @@ export async function validateBatch(s: Session, id: string, mapping: Record<stri
       duplicate = keys.some((k) => existing.has(k) || seen.has(k));
       keys.forEach((k) => seen.add(k));
     }
-    if (!p.errors.length && !duplicate && p.data.client_name) clientNames.add(p.data.client_name);
+    if (!p.errors.length && !duplicate && p.data.client_name) clientNames.set(p.data.client_name, (clientNames.get(p.data.client_name) ?? 0) + 1);
     if (p.errors.length) counts.unreadable++; else if (duplicate) counts.duplicates++; else { counts.ready++; if (warnings.length || p.notes.length) counts.with_warnings++; }
     out.push({ id: r.id, raw: { cells: r.raw.cells, data: p.data, notes: p.notes, duplicate }, warnings, errors: p.errors });
   }
   // the clients named in the rows that will load: how many names, and how many are not in the agency's list yet
+  let questions: { client_questions: ClientQuestion[]; client_questions_more: number } = { client_questions: [], client_questions_more: 0 };
   if (clientNames.size) {
     const c = rows<{ names: number; fresh: number }>(await withAccount(db(), ctx(s), (tx) => tx.execute(sql`
       SELECT count(DISTINCT k)::int AS names, count(DISTINCT k) FILTER (WHERE NOT EXISTS (SELECT 1 FROM core.client c WHERE c.name_key = k))::int AS fresh
-        FROM (SELECT core.fn_client_key(n) AS k FROM jsonb_array_elements_text(${JSON.stringify([...clientNames])}::jsonb) n) x WHERE k <> ''`)))[0];
+        FROM (SELECT core.fn_client_key(n) AS k FROM jsonb_array_elements_text(${JSON.stringify([...clientNames.keys()])}::jsonb) n) x WHERE k <> ''`)))[0];
     counts.clients = c?.names ?? 0; counts.new_clients = c?.fresh ?? 0;
+    // new names that look like a client the agency already has, or like another new name: asked on the review page, never joined by itself
+    if (counts.new_clients && s.accountKind === "agency_office") {
+      try {
+        const [sides, words, pairs] = await withAccount(db(), ctx(s), async (tx) => [
+          rows<{ mine: boolean; name: string; key: string; fold: string | null }>(await tx.execute(sql`SELECT mine, name, key, fold FROM core.fn_client_near_data(${JSON.stringify([...clientNames.keys()])}::jsonb)`)),
+          rows<{ w: string }>(await tx.execute(sql`SELECT core.fn_client_form_words() AS w`)),
+          rows<{ key_a: string; key_b: string }>(await tx.execute(sql`SELECT key_a, key_b FROM core.client_apart`)),
+        ] as const);
+        const near = clientQuestions(sides.filter((x) => !x.mine).map((x) => ({ ...x, rows: clientNames.get(x.name) ?? 0 })), sides.filter((x) => x.mine),
+          new Set(words.map((x) => x.w)), new Set(pairs.map((x) => pairKey(x.key_a, x.key_b))));
+        questions = { client_questions: near.list, client_questions_more: near.more };
+      } catch (e) { console.error(JSON.stringify({ level: "error", at: "import.clientQuestions", message: (e as Error).message.slice(0, 200) })); }
+    }
   }
   await withAccount(db(), ctx(s), async (tx) => {
     for (let i = 0; i < out.length; i += 500) {
@@ -264,7 +281,7 @@ export async function validateBatch(s: Session, id: string, mapping: Record<stri
                              FROM jsonb_to_recordset(${JSON.stringify(out.slice(i, i + 500))}::jsonb) AS x(id uuid, raw jsonb, warnings jsonb, errors jsonb)
                             WHERE r.id = x.id AND r.batch_id = ${id}::uuid`);
     }
-    await tx.execute(sql`UPDATE platform.import_batch SET status = 'validated', summary = summary || ${JSON.stringify({ mapping, ...counts })}::jsonb WHERE id = ${id}::uuid`);
+    await tx.execute(sql`UPDATE platform.import_batch SET status = 'validated', summary = summary || ${JSON.stringify({ mapping, ...counts, ...questions })}::jsonb WHERE id = ${id}::uuid`);
   });
   return true;
 }
@@ -280,6 +297,21 @@ export const isStalled = (b: ImportBatch) => isLoading(b) && Date.now() - new Da
  * refused unless the first has shown no progress for two minutes (the server was restarted), in which case it
  * carries on from the rows not loaded yet.
  */
+/**
+ * The agency's answers on the review page (migration 0236): "the same client" ties the spelling to that client, "a
+ * different client" keeps the pair so that it is not asked about again. Only pairs this batch asked about are taken.
+ */
+export async function answerClientQuestions(s: Session, id: string, answers: Array<{ name: string; other: string; same: boolean }>): Promise<void> {
+  if (s.accountKind !== "agency_office" || answers.length === 0) return;
+  const got = await getBatch(s, id);
+  const asked = new Set((got?.batch.summary.client_questions ?? []).map((q) => `${q.name}\u0001${q.other}`));
+  const mine = answers.filter((a) => asked.has(`${a.name}\u0001${a.other}`));
+  if (mine.length === 0) return;
+  await withAccount(db(), ctx(s), async (tx) => {
+    for (const a of mine) await tx.execute(a.same ? sql`SELECT core.fn_client_same(${a.name}, ${a.other})` : sql`SELECT core.fn_client_apart(${a.name}, ${a.other})`);
+  });
+}
+
 export async function startCommit(s: Session, id: string): Promise<boolean> {
   const stale = new Date(Date.now() - STALE_MS).toISOString();
   const now = new Date().toISOString();

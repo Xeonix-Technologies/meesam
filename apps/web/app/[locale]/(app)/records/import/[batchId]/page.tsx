@@ -107,6 +107,28 @@ export default async function ImportBatchPage({ params, searchParams }: { params
               {sum.new_clients ? <p className="ms-cap">{t("import.newClientsNote")}</p> : null}
               <form method="post" action={`/api/records/import/${batchId}`} className="form">
                 {hidden}
+                {sum.client_questions?.length ? (
+                  <div className="ms-note ms-note--warn" role="group" aria-label={t("import.near.title")}>
+                    <div style={{ inlineSize: "100%" }}>
+                      <div className="ms-note__t">{t("import.near.title")}</div>
+                      <div className="ms-cap">{t("import.near.sub")}</div>
+                      {sum.client_questions.map((q, i) => (
+                        <div key={i} className="near-q">
+                          <input type="hidden" name={`q_name_${i}`} value={q.name} /><input type="hidden" name={`q_other_${i}`} value={q.other} />
+                          <div><span className="ms-cap">{t("import.near.inFile")}</span> <bdi>{q.name}</bdi></div>
+                          <div><span className="ms-cap">{t(q.mine ? "import.near.yours" : "import.near.alsoNew")}</span> <bdi>{q.other}</bdi></div>
+                          <div className="ms-cap">{t(`import.near.why.${q.why}`)}</div>
+                          <div className="ms-row" style={{ gap: 16, flexWrap: "wrap" }}>
+                            <label className="check"><input type="radio" name={`q_${i}`} value="same" /> {t("import.near.same")}</label>
+                            <label className="check"><input type="radio" name={`q_${i}`} value="apart" /> {t("import.near.apart")}</label>
+                          </div>
+                        </div>
+                      ))}
+                      {sum.client_questions_more ? <div className="ms-cap">{t("import.near.more")}</div> : null}
+                      <div className="ms-cap">{t("import.near.kept")}</div>
+                    </div>
+                  </div>
+                ) : null}
                 <div className="ms-row" style={{ justifyContent: "space-between" }}>
                   <span className="ms-row">
                     <button type="submit" name="action" value="cancel" className="ms-btn ms-btn--quiet">{t("import.cancel")}</button>

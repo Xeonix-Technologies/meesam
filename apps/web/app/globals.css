@@ -765,3 +765,5 @@ html:root[data-bg="white"], html:root:has([data-bg="white"]) {
 .gl-table th:nth-child(1), .gl-table td:nth-child(1) { inline-size: 42%; }
 .gl-table th:nth-child(3), .gl-table td:nth-child(3) { inline-size: 11em; }
 .gl-table .gl-kept td:nth-child(1) { color: var(--ink); }
+/* import review: one question per new client name that looks like another (Founder, 21 Dec 2026) */
+.near-q { border-block-start: 1px solid var(--line, rgba(0,0,0,.12)); padding-block: 8px; margin-block-start: 8px; display: grid; gap: 4px; }

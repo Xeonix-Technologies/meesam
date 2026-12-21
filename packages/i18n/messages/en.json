@@ -2258,7 +2258,23 @@
     "minutes": "{n} min",
     "seconds": "{n} s",
     "rowsShown": "Showing {n} of {total} rows; the rows that need a look come first.",
-    "rowNumberActive": "Not loaded: this number is already on an active trademark in Meesam. Ask the owner to send you the trademark from their account."
+    "rowNumberActive": "Not loaded: this number is already on an active trademark in Meesam. Ask the owner to send you the trademark from their account.",
+    "near": {
+      "title": "Some new client names look like clients you already have",
+      "sub": "Answer if you wish. A name you do not answer is added as a new client.",
+      "inFile": "In this file:",
+      "yours": "Your client:",
+      "alsoNew": "Also new in this file:",
+      "why": {
+        "form": "Difference: the company form only",
+        "word": "Difference: one word more or less",
+        "letter": "Difference: one letter"
+      },
+      "same": "The same client",
+      "apart": "A different client",
+      "more": "More names like these are not shown here; they are added as new clients.",
+      "kept": "Your answers are remembered, so the same pair is not asked again."
+    }
   },
   "legal": {
     "nav": "Legal",

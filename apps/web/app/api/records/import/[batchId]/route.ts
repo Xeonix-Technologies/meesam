@@ -1,6 +1,6 @@
 import { isLocale } from "@meesam/i18n";
 import { go, requireVerified } from "@/lib/guard";
-import { cancelBatch, fieldsFor, startCommit, validateBatch, type ImportField } from "@/lib/importer";
+import { answerClientQuestions, cancelBatch, fieldsFor, startCommit, validateBatch, type ImportField } from "@/lib/importer";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -35,7 +35,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ batchId
     }
     if (action === "remap") return go(req, back, { remap: "1" });
     // loading runs in the background; the page shows how far it is. A second start while one runs just returns to the page.
-    if (action === "commit") { await startCommit(auth.session, batchId); return go(req, back); }
+    if (action === "commit") {
+      // the answers to "the same client or a different one?" are kept first, so that the load files under them (migration 0236)
+      const answers: Array<{ name: string; other: string; same: boolean }> = [];
+      for (let i = 0; i < 40; i++) {
+        const a = String(form.get(`q_${i}`) ?? ""), name = String(form.get(`q_name_${i}`) ?? ""), other = String(form.get(`q_other_${i}`) ?? "");
+        if ((a === "same" || a === "apart") && name && other) answers.push({ name, other, same: a === "same" });
+      }
+      await answerClientQuestions(auth.session, batchId, answers);
+      await startCommit(auth.session, batchId);
+      return go(req, back);
+    }
     if (action === "cancel") { await cancelBatch(auth.session, batchId); return go(req, list, { saved: "cancelled" }); }
   } catch (e) {
     console.error(JSON.stringify({ level: "error", at: "import", action, message: (e as Error).message }));

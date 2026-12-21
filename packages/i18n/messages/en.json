@@ -1108,12 +1108,15 @@
       "page": "page {n}",
       "field": {
         "mark_text": "Mark",
-        "classes": "Classes"
+        "classes": "Classes",
+        "goods": "Goods and services"
       },
       "line": "Registry shows: {registry}. Your record: {record}.",
       "applicant": "Applicant as published: {name}",
       "agent": "Agent as published: {name}",
-      "advice": "This is a note, not a change. Your record stays as you entered it; correct it only if the registry is right."
+      "advice": "This is a note, not a change. Your record stays as you entered it; correct it only if the registry is right.",
+      "goodsLine": "The registry published a wording that is not the same as your record's.",
+      "goodsLink": "Compare them"
     },
     "watch": {
       "registries": "Registries watched",

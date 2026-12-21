@@ -23,7 +23,8 @@ import { getRecord } from "@/lib/records";
 import { GOODS_LANGS, otherMatches, recordNews, recordWatch } from "@/lib/alerts";
 import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
-import { listPrintFixes, recordMarkEmail, goodsSource, ownGoodsOfficial } from "@/lib/printFix";
+import { listPrintFixes, recordMarkEmail, goodsSource, ownGoodsOfficial, recordPublishedGoods } from "@/lib/printFix";
+import { goodsDiffer } from "@/lib/goodsCompare";
 import { publishedPictureKey } from "@/lib/intake";
 import { bestMarkImage } from "@/lib/markImage";
 import { DOC_TYPES } from "@/lib/upload";
@@ -146,6 +147,9 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
     tx.execute(sql`SELECT publication_date::text, issue_no, application_no, mark_text, classes, applicant_name, agent_name, page, differences FROM core.fn_registry_shows(${id}::uuid)`))) as unknown as Array<{
       publication_date: string; issue_no: string; application_no: string | null; mark_text: Record<string, string> | null; classes: number[] | null; applicant_name: string | null; agent_name: string | null; page: number | null;
       differences: Array<{ field: "mark_text" | "classes"; lang?: string; record: string | number[]; registry: string | number[] }> }>)[0] ?? null;
+  // a short note where the goods the registry published differ from the record's (Founder, 14 Dec 2026: "With the note"); never a change
+  const ownGoodsText = r.classes.map((c) => c.terms?.map((x) => x.ar ?? x.en ?? "").filter(Boolean).join("; ") ?? "").filter(Boolean).join("; ");
+  const goodsNote = tab === "overview" && shows && ownGoodsText ? goodsDiffer(ownGoodsText, (await recordPublishedGoods(session, id, null))?.goods) : false;
   const tz = r.rules?.calendar.timezone ?? "UTC";
   const href = (x: string) => `/${locale}/records/${id}?tab=${x}`;
   const dateOrDash = (v: string | null | undefined) => (v ? formatDate(v, locale) : "—");
@@ -451,15 +455,16 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </div></div>
       ) : null}
       {tab === "overview" && shows ? (
-        <div className={`ms-note ${shows.differences.length ? "ms-note--warn" : "ms-note--info"}`} role="note">
+        <div className={`ms-note ${shows.differences.length || goodsNote ? "ms-note--warn" : "ms-note--info"}`} role="note">
           <div style={{ flex: 1 }}>
-            <div className="ms-note__t">{t(shows.differences.length ? "record.registryShows.titleDiff" : "record.registryShows.titleSame")}</div>
+            <div className="ms-note__t">{t(shows.differences.length || goodsNote ? "record.registryShows.titleDiff" : "record.registryShows.titleSame")}</div>
             <div className="ms-cap">{t("record.registryShows.source", { issue: shows.issue_no, date: fmt(shows.publication_date) })}{shows.page ? <> · {t("record.registryShows.page", { n: shows.page })}</> : null}</div>
             {shows.differences.map((d, i) => (
               <div key={i} className="ag-line" style={{ alignItems: "flex-start" }}>
                 <span><b>{t(`record.registryShows.field.${d.field}`)}</b> — {t("record.registryShows.line", { registry: Array.isArray(d.registry) ? d.registry.join(", ") : d.registry, record: Array.isArray(d.record) ? d.record.join(", ") : d.record })}</span>
               </div>
             ))}
+            {goodsNote ? <div className="ag-line" style={{ alignItems: "flex-start" }}><span><b>{t("record.registryShows.field.goods")}</b> — {t("record.registryShows.goodsLine")} <Link className="ms-link" href={href("mark")}>{t("record.registryShows.goodsLink")}</Link></span></div> : null}
             {shows.applicant_name ? <div className="ms-cap">{t("record.registryShows.applicant", { name: shows.applicant_name })}{shows.agent_name ? <> · {t("record.registryShows.agent", { name: shows.agent_name })}</> : null}</div> : null}
             <div className="ms-cap">{t("record.registryShows.advice")}</div>
           </div>

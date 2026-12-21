@@ -982,7 +982,9 @@
       "certificate_reading": "the reading of the certificate",
       "certificate_correction": "a correction of the certificate's reading",
       "appointment_record": "agency appointment",
-      "alert": "watch alert"
+      "alert": "watch alert",
+      "cross_border_instruction": "cross-border instruction",
+      "instruction_invite": "invitation to an office"
     },
     "holdingAgency": "Holding agency",
     "agency": "Agency",
@@ -1277,6 +1279,18 @@
         "few": "{n} days overdue",
         "many": "{n} days overdue"
       }
+    },
+    "editInstruction": {
+      "sent": "Cross-border instruction sent to another office",
+      "accepted": "Cross-border instruction accepted by the office",
+      "declined": "Cross-border instruction declined by the office",
+      "ended": "Cross-border instruction ended"
+    },
+    "editInvite": {
+      "invited": "An office that is not on Meesam yet was invited to take a cross-border instruction",
+      "withdrawn": "The invitation to the office was withdrawn",
+      "ended": "The invitation to the office ended: no account was created in time",
+      "converted": "The invited office joined Meesam; the instruction now waits for its answer"
     }
   },
   "settings": {

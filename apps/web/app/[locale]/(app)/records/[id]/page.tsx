@@ -42,7 +42,7 @@ const STAGES = [
 ] as const;
 const EVENT_STAGES: Record<number, string> = { 6: "recordal", 8: "challenged", 9: "enforcement" };
 const TABS = ["overview", "request", "mark", "certificate", "documents", "timeline", "messages", "agencies", "watch", "fee"] as const;
-const TABLE_NAMES: Record<string, true> = { appointment_record: true, alert: true, record: true, record_class: true, record_event: true, document: true, timer: true, record_image: true, timer_ack: true, certificate_reading: true, certificate_correction: true };
+const TABLE_NAMES: Record<string, true> = { appointment_record: true, alert: true, record: true, record_class: true, record_event: true, document: true, timer: true, record_image: true, timer_ack: true, certificate_reading: true, certificate_correction: true, cross_border_instruction: true, instruction_invite: true };
 /** the record's own fields a Timeline line names when they changed (Founder, 12 Dec 2026: "Timeline doesn't show which file") */
 const EDIT_FIELDS = ["application_no", "registration_no", "filing_date", "registration_date", "expiry_date", "stage", "activation_requested_at", "activated_at", "mark_image_doc_id", "warnings", "priority_claimed", "registry_checked_at", "poa_state"] as const;
 /** of those, the ones whose old and new value are shown */
@@ -180,6 +180,17 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       if (fields.length) return `${plain}: ${fields.map((f) => (EDIT_VALUES.has(f) ? `${t(`record.editField.${f}`)} ${show(before[f])} → ${show(after[f])}` : t(`record.editField.${f}`))).join("; ")}`;
     }
     // lines that read as what happened, not as the name of a table (Founder, 14 Dec 2026: the Timeline "does not show what")
+    // a cross-border instruction, and an invitation to an office that is not on Meesam yet (plan row 136; migration 0239)
+    if (e.table_name === "cross_border_instruction") {
+      if (!before) return t("record.editInstruction.sent");
+      const st = String(after?.status ?? "");
+      if (after && st !== String(before.status ?? "")) { if (st === "active") return t("record.editInstruction.accepted"); if (st === "declined" || st === "ended") return t(`record.editInstruction.${st}`); }
+    }
+    if (e.table_name === "instruction_invite") {
+      const st = String(after?.status ?? "");
+      if (!before) return t("record.editInvite.invited");
+      if (st === "withdrawn" || st === "ended" || st === "converted") return t(`record.editInvite.${st}`);
+    }
     if (e.table_name === "appointment_record") return t(`record.editAgency.${after && !after.removed_at ? "added" : "removed"}`);
     if (e.table_name === "alert" && after?.status && ALERT_LINES.has(String(after.status))) return t(`record.editAlert.${String(after.status)}`);
     if (e.table_name === "timer") {
@@ -193,7 +204,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const tl = [
     ...r.events.map((e) => ({ key: `e${e.id}`, date: e.event_date, sort: e.created_at, event: t(`events.${e.event_type}`) + (e.registry_status ? ` — ${e.registry_status}` : ""), by: e.created_by_account ? pickText(e.created_by_account, locale) : e.created_through ? t("record.handledThrough", { agency: pickText(e.created_through, locale) }) : "Meesam", stage: true, pending: e.source === "suggested" && !e.confirmed_at })),
     // a recorded event is its own line; the edit that created it would only repeat it
-    ...r.edits.filter((e) => !(e.table_name === "record_event" && !e.changed?.before)).map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: editLine(e), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : "—", stage: false, pending: false })),
+    ...r.edits.filter((e) => !(e.table_name === "record_event" && !e.changed?.before)).map((e) => ({ key: `x${e.id}`, date: e.created_at.slice(0, 10), sort: e.created_at, event: editLine(e), by: e.account ? pickText(e.account, locale) : e.through ? t("record.handledThrough", { agency: pickText(e.through, locale) }) : e.table_name === "instruction_invite" ? "Meesam" : "—", stage: false, pending: false })),
     ...messages.map((m) => ({ key: `m${m.id}`, date: String(m.created_at).slice(0, 10), sort: String(m.created_at), event: `${t("record.messages.entry")}: ${m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body}`, by: Object.values(m.author_account ?? {}).includes(m.author_name) ? pickText(m.author_account, locale) || m.author_name : `${m.author_name} · ${pickText(m.author_account, locale)}`, stage: false, pending: false })),
   ].sort((a, b) => (a.sort < b.sort ? 1 : -1));
   const Timeline = ({ items }: { items: typeof tl }) => (

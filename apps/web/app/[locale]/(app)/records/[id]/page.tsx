@@ -24,7 +24,7 @@ import { GOODS_LANGS, otherMatches, recordNews, recordWatch } from "@/lib/alerts
 import { GoodsOfficial } from "@/components/GoodsOfficial";
 import { countSameMarks } from "@/lib/sameMark";
 import { listPrintFixes, recordMarkEmail, goodsSource, ownGoodsOfficial, recordPublishedGoods } from "@/lib/printFix";
-import { goodsDiffer } from "@/lib/goodsCompare";
+import { goodsDiffer, goodsDiff } from "@/lib/goodsCompare";
 import { publishedPictureKey } from "@/lib/intake";
 import { bestMarkImage } from "@/lib/markImage";
 import { DOC_TYPES } from "@/lib/upload";
@@ -149,7 +149,10 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       differences: Array<{ field: "mark_text" | "classes"; lang?: string; record: string | number[]; registry: string | number[] }> }>)[0] ?? null;
   // a short note where the goods the registry published differ from the record's (Founder, 14 Dec 2026: "With the note"); never a change
   const ownGoodsText = r.classes.map((c) => c.terms?.map((x) => x.ar ?? x.en ?? "").filter(Boolean).join("; ") ?? "").filter(Boolean).join("; ");
-  const goodsNote = tab === "overview" && shows && ownGoodsText ? goodsDiffer(ownGoodsText, (await recordPublishedGoods(session, id, null))?.goods) : false;
+  const pubGoods = (tab === "overview" || tab === "mark") && shows && ownGoodsText ? await recordPublishedGoods(session, id, null) : null;
+  const goodsNote = tab === "overview" && goodsDiffer(ownGoodsText, pubGoods?.goods);
+  // the two wordings side by side on Mark and classes, where "Compare them" leads (Founder, 21 Dec 2026: "I couldn't found what is wrong")
+  const goodsCompare = tab === "mark" && pubGoods?.goods && goodsDiffer(ownGoodsText, pubGoods.goods) ? { published: pubGoods.goods, ...goodsDiff(ownGoodsText, pubGoods.goods) } : null;
   const tz = r.rules?.calendar.timezone ?? "UTC";
   const href = (x: string) => `/${locale}/records/${id}?tab=${x}`;
   const dateOrDash = (v: string | null | undefined) => (v ? formatDate(v, locale) : "—");
@@ -464,7 +467,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                 <span><b>{t(`record.registryShows.field.${d.field}`)}</b> — {t("record.registryShows.line", { registry: Array.isArray(d.registry) ? d.registry.join(", ") : d.registry, record: Array.isArray(d.record) ? d.record.join(", ") : d.record })}</span>
               </div>
             ))}
-            {goodsNote ? <div className="ag-line" style={{ alignItems: "flex-start" }}><span><b>{t("record.registryShows.field.goods")}</b> — {t("record.registryShows.goodsLine")} <Link className="ms-link" href={href("mark")}>{t("record.registryShows.goodsLink")}</Link></span></div> : null}
+            {goodsNote ? <div className="ag-line" style={{ alignItems: "flex-start" }}><span><b>{t("record.registryShows.field.goods")}</b> — {t("record.registryShows.goodsLine")} <Link className="ms-link" href={`/${locale}/records/${id}?tab=mark#compare-goods`}>{t("record.registryShows.goodsLink")}</Link></span></div> : null}
             {shows.applicant_name ? <div className="ms-cap">{t("record.registryShows.applicant", { name: shows.applicant_name })}{shows.agent_name ? <> · {t("record.registryShows.agent", { name: shows.agent_name })}</> : null}</div> : null}
             <div className="ms-cap">{t("record.registryShows.advice")}</div>
           </div>
@@ -695,6 +698,19 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
                   <div><b><span className="num">{c.number}</span> · {pickText(c.heading, locale)}</b>{c.terms?.length ? <div className="ms-cap">{c.terms.map((x) => pickText(x, locale)).join("; ")}</div> : null}</div>
                 </div>
               ))}
+              {goodsCompare && shows ? (
+                <div className="warnings" id="compare-goods" style={{ marginTop: 16 }}>
+                  <div className="warning">
+                    <strong>{t("record.goodsCompare.title")}</strong>
+                    <span className="ms-cap">{t("record.registryShows.source", { issue: shows.issue_no, date: fmt(shows.publication_date) })}{shows.page ? <> · {t("record.registryShows.page", { n: shows.page })}</> : null}</span>
+                    <div><b>{t("record.goodsCompare.published")}</b><div dir="auto">{goodsCompare.published}</div></div>
+                    <div><b>{t("record.goodsCompare.yours")}</b><div dir="auto">{ownGoodsText}</div></div>
+                    {goodsCompare.onlyPublished.length ? <div><b>{t("record.goodsCompare.onlyPublished")}</b><ul>{goodsCompare.onlyPublished.map((x, i) => <li key={i} dir="auto">{x}</li>)}</ul></div> : null}
+                    {goodsCompare.onlyRecord.length ? <div><b>{t("record.goodsCompare.onlyRecord")}</b><ul>{goodsCompare.onlyRecord.map((x, i) => <li key={i} dir="auto">{x}</li>)}</ul></div> : null}
+                    <span className="ms-cap">{t("record.registryShows.advice")}</span>
+                  </div>
+                </div>
+              ) : null}
             </Panel>
           </div>
           {r.can_edit ? (

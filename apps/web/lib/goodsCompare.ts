@@ -16,3 +16,12 @@ export function goodsDiffer(recordGoods: string, publishedGoods: string | null |
   if (/[\u0621-\u064A][?\uFFFD]|[?\uFFFD][\u0621-\u064A]/.test(publishedGoods ?? "")) return false;
   return a !== b;
 }
+
+/** The items of each side the other does not have, for the comparison on the Mark and classes tab. Items are cut at
+ * the Arabic and Latin semicolons and at line ends, and compared the way goodsDiffer compares whole texts. */
+export function goodsDiff(recordGoods: string, publishedGoods: string): { onlyPublished: string[]; onlyRecord: string[] } {
+  const cut = (x: string) => x.split(/[;\u061B\n]+/).map((i) => i.trim().replace(/[.\u06D4]+$/, "").trim()).filter(Boolean);
+  const a = cut(recordGoods ?? ""), b = cut(publishedGoods ?? "");
+  const fa = new Set(a.map(fold)), fb = new Set(b.map(fold));
+  return { onlyPublished: b.filter((i) => fold(i) && !fa.has(fold(i))), onlyRecord: a.filter((i) => fold(i) && !fb.has(fold(i))) };
+}

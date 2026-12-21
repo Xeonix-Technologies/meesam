@@ -1303,6 +1303,13 @@
       "withdrawn": "The invitation to the office was withdrawn",
       "ended": "The invitation to the office ended: no account was created in time",
       "converted": "The invited office joined Meesam; the instruction now waits for its answer"
+    },
+    "goodsCompare": {
+      "title": "The registry published a different wording of the goods and services",
+      "published": "As the registry published:",
+      "yours": "As in your record:",
+      "onlyPublished": "Only in the registry's publication:",
+      "onlyRecord": "Only in your record:"
     }
   },
   "settings": {

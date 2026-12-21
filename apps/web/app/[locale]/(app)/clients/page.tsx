@@ -80,7 +80,15 @@ export default async function Clients({ params, searchParams }: { params: Promis
             {canEnd ? (
               <form method="post" action="/api/appointments" className="form">
                 {hidden("end", a.id)}
-                <div className="ms-row" style={{ justifyContent: "space-between" }}><span className="ms-cap">{t("links.endNoteAgency")}</span><button type="submit" className="ms-btn ms-btn--danger">{t("links.end")}</button></div>
+                <div className="ms-row" style={{ justifyContent: "space-between" }}><span className="ms-cap">{t("links.endNoteAgency")}</span>
+                  <details className="end-ask">
+                    <summary className="ms-btn ms-btn--danger">{t("links.end")}</summary>
+                    <div className="end-ask__box">
+                      <label className="ms-check"><input type="checkbox" name="confirm_end" value="1" /> <span>{t("links.endTick", { name: pickText(a.other_name, locale) })}</span></label>
+                      <input type="hidden" name="end_kind" value="accepted" />
+                      <button type="submit" className="ms-btn ms-btn--danger">{t("links.endNow")}</button>
+                    </div>
+                  </details></div>
               </form>
             ) : null}
           </div>

@@ -83,6 +83,8 @@ export async function POST(req: Request) {
       await tell(auth.session, id, action === "accept" ? "accepted" : "declined", text("note", 500));
       return go(req, back, { saved: action === "accept" ? "accepted" : "declined" });
     }
+    // an appointment in force is ended only after its tick (Founder, 21 Dec 2026); a request not yet accepted is withdrawn at once
+    if (action === "end" && UUID.test(id) && String(form.get("end_kind") ?? "") === "accepted" && String(form.get("confirm_end") ?? "") !== "1") return go(req, back, { error: "endConfirm" });
     if (action === "end" && UUID.test(id)) { await endAppointment(auth.session, id); await tell(auth.session, id, "ended"); return go(req, back, { saved: "ended" }); }
     if (action === "scope" && UUID.test(id)) {
       if (records.length === 0) return go(req, back, { error: "noRecordsEnd" });

@@ -77,7 +77,17 @@ export default async function Agencies({ params, searchParams }: { params: Promi
                 ) : <><span className="ms-field__l">{t("links.agencies.recordsCovered")}</span>{recordChecks(new Set((a.records ?? []).map((r) => r.id)))}
                   {a.status === "accepted" && (a.records ?? []).length === 0 ? <p className="ms-cap">{t("links.agencies.chooseNow")}</p> : null}</>}
                 <div className="ms-row" style={{ justifyContent: "space-between" }}>
-                  <button type="submit" name="action" value="end" className="ms-btn ms-btn--danger" formNoValidate>{a.status === "accepted" ? t("links.end") : t("links.withdraw")}</button>
+                  {a.status === "accepted" ? (
+                    /* an appointment in force is ended only after a tick (Founder, 21 Dec 2026: "Confirmation is not asked") */
+                    <details className="end-ask">
+                      <summary className="ms-btn ms-btn--danger">{t("links.end")}</summary>
+                      <div className="end-ask__box">
+                        <label className="ms-check"><input type="checkbox" name="confirm_end" value="1" /> <span>{t("links.endTick", { name: pickText(a.other_name, locale) })}</span></label>
+                        <button type="submit" name="action" value="end" className="ms-btn ms-btn--danger" formNoValidate>{t("links.endNow")}</button>
+                      </div>
+                    </details>
+                  ) : <button type="submit" name="action" value="end" className="ms-btn ms-btn--danger" formNoValidate>{t("links.withdraw")}</button>}
+                  <input type="hidden" name="end_kind" value={a.status} />
                   {own.length ? <button type="submit" name="action" value="scope" className="ms-btn ms-btn--quiet">{t("links.agencies.saveRecords")}</button> : null}
                 </div>
                 {a.status === "accepted" ? <p className="ms-cap">{t("links.endNote")}</p> : null}

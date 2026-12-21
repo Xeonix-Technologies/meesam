@@ -1972,8 +1972,11 @@
       "agencyInviteOpen": "You already have an invitation waiting for this address.",
       "notAgency": "This address belongs to an owner account and cannot be invited as an agency.",
       "joinSame": "Choose two different clients.",
-      "joinConfirm": "Tick the line that says the two are the same client, then join."
-    }
+      "joinConfirm": "Tick the line that says the two are the same client, then join.",
+      "endConfirm": "Tick the line first: the appointment was not ended."
+    },
+    "endTick": "Yes, end the appointment with {name}. It loses access to these trademarks at once.",
+    "endNow": "End it now"
   },
   "users": {
     "title": "Users",

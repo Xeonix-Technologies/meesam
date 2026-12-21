@@ -541,6 +541,15 @@
       "body": "Hello {name},\n\nThese pages took longer than {expected} seconds for someone using Meesam:\n\n{lines}\n\nEach page is told of once an hour at most. The list of the last seven days is in System Admin, under Slow pages:\n{link}\n\nMeesam",
       "line": "{path}: {times} time(s), worst {worst} s",
       "button": "Open Slow pages"
+    },
+    "emailChange": {
+      "confirmSubject": "Confirm your new e-mail address for Meesam",
+      "confirmBody": "Hello,\n\nA change of the e-mail address of the Meesam login {main} to this address was asked for.\n\nConfirm that this address is yours:\n{link}\n\nThe link is valid for 24 hours. Until you press it, nothing changes. If you did not ask for this, ignore this message.\n\nMeesam",
+      "confirmButton": "Confirm this address",
+      "askedSubject": "A change of your Meesam e-mail address was asked for",
+      "askedBody": "Hello,\n\nSomebody signed in to your Meesam login, with its password, asked to change its e-mail address. Nothing has changed yet: the new address must confirm first.\n\nIf this was you, there is nothing to do here.\nIf it was not you, log in and change your password now:\n{link}\n\nMeesam",
+      "madeSubject": "The e-mail address of your Meesam login was changed",
+      "madeBody": "Hello,\n\nThe e-mail address of your Meesam login was changed. Meesam now writes to the new address, and this address no longer signs in.\n\nIf you did not do this, write to Meesam through the Contact form at once:\n{link}\n\nMeesam"
     }
   },
   "portfolio": {
@@ -1323,7 +1332,7 @@
     "adminOnly": "Only the account administrator can change these details.",
     "userName": "Your name",
     "email": "E-mail",
-    "emailNote": "The sign-in e-mail cannot be changed here; contact support.",
+    "emailNote": "To change it, use “Change the e-mail address of this login” below.",
     "language": "Preferred language",
     "currentPassword": "Current password",
     "newPassword": "New password",
@@ -1348,7 +1357,8 @@
       "backupSame": "That address is already your confirmed backup.",
       "worksAgain": "Thank you. Meesam will write to your main address again.",
       "appearance": "Saved. The background is changed.",
-      "calendarKind": "Your calendar is saved."
+      "calendarKind": "Your calendar is saved.",
+      "emailSent": "If that address can be used, Meesam has sent a confirmation link to it. Nothing changes until the link is pressed."
     },
     "errors": {
       "required": "This field is required.",
@@ -1365,7 +1375,10 @@
       "backupBad": "Enter a valid e-mail address.",
       "backupSame": "The backup address must differ from your main address.",
       "backupMail": "The address was saved, but the confirmation e-mail could not be sent. Press “Save and send the link again”.",
-      "backupLimit": "Too many confirmation e-mails in a short time. Please try again in an hour."
+      "backupLimit": "Too many confirmation e-mails in a short time. Please try again in an hour.",
+      "emailSame": "That is already the e-mail address of this login.",
+      "emailMail": "The e-mail could not be sent. Please try again.",
+      "emailLimit": "Too many tries in a short time. Please try again in an hour."
     },
     "noLogo": "No logo yet",
     "logoWhy": "Your logo appears in the top bar and, later, on reports and on documents Meesam prepares for you. It is seen only by your own users.",
@@ -1474,6 +1487,14 @@
       "lead": "The background of Meesam's pages for your login, on any device you sign in on.",
       "default": "Default (Meesam's warm background)",
       "white": "White"
+    },
+    "emailChange": {
+      "title": "Change the e-mail address of this login",
+      "lead": "The new address is used only after you press the link Meesam sends to it. Your old address is told. Your password stays the same.",
+      "field": "New e-mail address",
+      "password": "Your current password",
+      "button": "Send the confirmation link",
+      "waiting": "Waiting for {email}: press the link Meesam sent there. It is valid for 24 hours."
     }
   },
   "filing": {
@@ -4328,6 +4349,16 @@
       "two": "I am tying “{name}”, printed on 2 marks, to {agency}. That agency will see those marks.",
       "few": "I am tying “{name}”, printed on {marks} marks, to {agency}. That agency will see those marks.",
       "many": "I am tying “{name}”, printed on {marks} marks, to {agency}. That agency will see those marks."
+    }
+  },
+  "confirmEmailChange": {
+    "ok": {
+      "title": "E-mail address changed",
+      "body": "Thank you. This is now the e-mail address of your Meesam login: sign in with it from now on. Your password stays the same."
+    },
+    "bad": {
+      "title": "This link cannot be used",
+      "body": "The link was already used, is more than 24 hours old, or the address has since been taken. Log in and open Account Settings to ask again."
     }
   }
 }

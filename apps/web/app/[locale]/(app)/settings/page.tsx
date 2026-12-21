@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { myBackup } from "@/lib/backup";
+import { myEmailChange } from "@/lib/emailChange";
 import { myAppearance } from "@/lib/appearance";
 import { getAccountSettings } from "@/lib/account";
 import { directoryListed } from "@/lib/appointments";
@@ -30,6 +31,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   const listed = a.kind === "agency_office" ? await directoryListed(session) : false;
   const tf = await myTwoFactor(session);
   const bk = await myBackup(session);
+  const waitingEmail = await myEmailChange(session);
   const look = await myAppearance(session);
   // calendar feed: the link is shown only right after it is made (the secret is not kept, only its hash)
   const cal = session.verificationStatus === "verified" ? await calendarMine(session) : null;
@@ -148,6 +150,21 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             </Field>
           </div>
           <div className="actions"><span className="muted small">{bk.backup_email && bk.backup_email.split("@")[1] === a.email.split("@")[1] ? t("settings.backup.sameDomain") : ""}</span><button className="button" type="submit">{t(bk.backup_email && !bk.confirmed ? "settings.backup.saveResend" : "common.save")}</button></div>
+        </form>
+      </section>
+
+      {/* the main e-mail address of this login (migration 0240; Founder, 14 Dec 2026: "Add it") */}
+      <section className="card" id="email">
+        <h2>{t("settings.emailChange.title")}</h2>
+        <p className="muted">{t("settings.emailChange.lead")}</p>
+        {waitingEmail ? <p className="muted small" role="status">{t("settings.emailChange.waiting", { email: waitingEmail })}</p> : null}
+        <form method="post" action="/api/account/email" className="form">
+          <input type="hidden" name="locale" value={locale} />
+          <div className="grid-2">
+            <Field label={t("settings.emailChange.field")} name="new_email" error={err("new_email")}><input id="new_email" name="new_email" type="email" dir="ltr" autoComplete="off" required /></Field>
+            <Field label={t("settings.emailChange.password")} name="email_password" error={err("email_password")}><input id="email_password" name="email_password" type="password" autoComplete="current-password" required /></Field>
+          </div>
+          <div className="actions"><span /><button className="button" type="submit">{t("settings.emailChange.button")}</button></div>
         </form>
       </section>
 

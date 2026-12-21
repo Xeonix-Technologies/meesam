@@ -169,6 +169,22 @@ export async function sendBackupConfirmMail(to: string, locale: Locale, token: s
   await sendMail(to, t("mail.backupConfirm.subject"), body, mailHtml(locale, body, link, t("mail.backupConfirm.button")));
 }
 
+/** The link that makes a new address the main address of a login (migration 0240): sent to the new address only. */
+export async function sendEmailChangeConfirmMail(to: string, locale: Locale, token: string, main: string): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/confirm-email-change?token=${encodeURIComponent(token)}`;
+  const body = t("mail.emailChange.confirmBody", { main, link });
+  await sendMail(to, t("mail.emailChange.confirmSubject"), body, mailHtml(locale, body, link, t("mail.emailChange.confirmButton")));
+}
+
+/** The old address is told that a change of the login's address was asked for, or was made (migration 0240). It never names the new address. */
+export async function sendEmailChangeNoticeMail(to: string, locale: Locale, what: "asked" | "made"): Promise<void> {
+  const t = translator(locale);
+  const link = `${appUrl()}/${locale}/login`;
+  const body = t(`mail.emailChange.${what}Body`, { link });
+  await sendMail(to, t(`mail.emailChange.${what}Subject`), body, mailHtml(locale, body, link, t("nav.login")));
+}
+
 export async function sendResetMail(to: string, name: string, locale: Locale, token: string): Promise<void> {
   const t = translator(locale);
   const link = `${appUrl()}/${locale}/reset-password?token=${encodeURIComponent(token)}`;

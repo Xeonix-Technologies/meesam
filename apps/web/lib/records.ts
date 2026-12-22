@@ -308,7 +308,7 @@ export interface RecordDetail extends RecordState {
     source: string | null;
     /** a certificate's expiry date as Meesam read it (migration 0106), shown as its validity where none was typed */
     read_expiry: string | null }>;
-  edits: Array<{ id: string; table_name: string; account: I18nText | null; through: I18nText | null; created_at: string; /** the row before and after the change, as the audit kept it */ changed: { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null } | null }>;
+  edits: Array<{ id: string; table_name: string; account: I18nText | null; through: I18nText | null; created_at: string; /** the agency of an appointment line, for the appointment's own parties */ agency?: I18nText | null; /** the row before and after the change, as the audit kept it */ changed: { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null } | null }>;
   rules: RegistryProfileRules | null;
   madrid: Row | null;
   agent_of_record: I18nText | null;
@@ -381,7 +381,20 @@ export async function getRecord(s: Session, id: string): Promise<RecordDetail | 
     const documents = rows(await tx.execute(sql`SELECT d.id, d.doc_type, d.file_name, d.object_key, d.valid_until, d.created_at, d.size_bytes, d.extracted ->> 'source' AS source,
                                                              (SELECT c.expiry_date FROM core.certificate_reading c WHERE c.document_id = d.id) AS read_expiry
                                                         FROM core.document d WHERE d.record_id = ${id}::uuid ORDER BY d.created_at DESC`));
-    const edits = rows(await tx.execute(sql`SELECT e.id, e.table_name, x.name AS account, x.through, e.created_at, e.changed FROM core.record_edit e LEFT JOIN LATERAL core.fn_record_actor(e.record_id, e.account_id) x ON true WHERE e.record_id = ${id}::uuid ORDER BY e.created_at DESC LIMIT 50`));
+    // An edit is stored once for each counterparty it was told to, so a trademark with two agencies held every line
+    // twice: the Timeline shows it once. A line about an agency's appointment names the agency, and is shown only to
+    // that appointment's own two parties, so an agency reads nothing of another agency (migration 0246; 22 Dec 2026).
+    const editRows = rows(await tx.execute(sql`SELECT e.id, e.table_name, x.name AS account, x.through, e.created_at, e.changed,
+                                                      CASE WHEN e.table_name = 'appointment_record' THEN core.fn_timeline_agency(NULLIF(COALESCE(e.changed -> 'after', e.changed -> 'before') ->> 'appointment_id', '')::uuid) END AS agency
+                                                 FROM core.record_edit e LEFT JOIN LATERAL core.fn_record_actor(e.record_id, e.account_id) x ON true WHERE e.record_id = ${id}::uuid ORDER BY e.created_at DESC LIMIT 100`));
+    const seenEdit = new Set<string>();
+    const edits = editRows.filter((e) => {
+      if (e.table_name === "appointment_record" && !e.agency) return false;
+      const k = `${String(e.created_at)}|${String(e.table_name)}|${JSON.stringify(e.changed)}`;
+      if (seenEdit.has(k)) return false;
+      seenEdit.add(k);
+      return true;
+    }).slice(0, 50);
     return { ...(base as unknown as RecordState), classes, timers, events, documents, edits, rules: (base.rules as RegistryProfileRules) ?? null, madrid: (base.madrid as Row) ?? null, agent_of_record: (base.agent_of_record as I18nText) ?? null, can_edit: Boolean(base.can_edit), holds: Boolean(base.holds), mark_image_doc_id: (base.mark_image_doc_id as string | null) ?? null, registry_name: (base.registry_name as I18nText | null) ?? null, filing_request: (base.filing_request as Record<string, unknown> | null) ?? null } as unknown as RecordDetail;
   });
 }

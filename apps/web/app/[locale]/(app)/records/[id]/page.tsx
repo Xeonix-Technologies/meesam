@@ -198,7 +198,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       if (!before) return t("record.editInvite.invited");
       if (st === "withdrawn" || st === "ended" || st === "converted") return t(`record.editInvite.${st}`);
     }
-    if (e.table_name === "appointment_record") return t(`record.editAgency.${after && !after.removed_at ? "added" : "removed"}`);
+    if (e.table_name === "appointment_record") return t(`record.editAgency.${after && !after.removed_at ? "added" : "removed"}`, { agency: e.agency ? pickText(e.agency, locale) : "" });
     if (e.table_name === "alert" && after?.status && ALERT_LINES.has(String(after.status))) return t(`record.editAlert.${String(after.status)}`);
     if (e.table_name === "timer") {
       const row = after ?? before;

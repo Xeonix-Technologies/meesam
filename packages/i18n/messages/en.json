@@ -1274,8 +1274,8 @@
     "agenciesWhere": "An agency is appointed on the Agencies page: find it in the directory or invite it by e-mail, then tick the trademarks it manages, this one among them. You can end an appointment at any time.",
     "agenciesOpen": "Open Agencies",
     "editAgency": {
-      "added": "Agency appointment: an agency now manages this trademark",
-      "removed": "Agency appointment: an agency no longer manages this trademark"
+      "added": "Agency appointment: {agency} now manages this trademark",
+      "removed": "Agency appointment: {agency} no longer manages this trademark"
     },
     "editAlert": {
       "new": "Watch alert put back to New",

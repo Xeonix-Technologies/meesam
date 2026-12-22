@@ -30,5 +30,7 @@ COPY apps/embeddings/app ./app
 RUN useradd -r -m app && chown -R app:app /app
 USER app
 EXPOSE 8000
-# "::" listens on IPv6 and IPv4: the private network between services may be IPv6 only
-CMD ["sh", "-c", "uvicorn app.main:app --host :: --port ${PORT}"]
+# An empty host listens on every address of both kinds, IPv4 and IPv6 (22 Dec 2026). "::" alone turned out to be
+# IPv6 only: on production the services reached it, but Railway's health check, which comes over IPv4, did not, and
+# the deployment was failed after five minutes although the service had started.
+CMD ["sh", "-c", "uvicorn app.main:app --host '' --port ${PORT}"]

@@ -100,17 +100,15 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
       </Panel>
 
       <Panel title={`${t("admin.accounts.all")} · ${accounts.length}`}>
-        <div className="acc-table"><Table head={[t("admin.accounts.cols.account"), t("admin.accounts.cols.kind"), t("admin.accounts.cols.country"), t("admin.accounts.cols.reference"), t("admin.accounts.cols.users"), t("admin.accounts.cols.records"), t("admin.accounts.cols.status"), t("admin.accounts.cols.created")]}>
+        {/* Five columns, so that the table never scrolls sideways (Founder, 22 Dec 2026): kind, country and licence sit under the account's name. */}
+        <div className="acc-list"><Table head={[t("admin.accounts.cols.account"), t("admin.accounts.cols.users"), t("admin.accounts.cols.records"), t("admin.accounts.cols.status"), t("admin.accounts.cols.created")]}>
           {accounts.map((a) => (
             <tr key={a.id}>
-              <td><b>{pickText(a.name, locale)}</b></td>
-              <td className="nw">{t(`settings.kinds.${a.kind}`)}</td>
-              <td className="nw">{country(a.country)}</td>
-              <td>{ref(a)}</td>
+              <td><b>{pickText(a.name, locale)}</b><div className="ms-cap">{t(`settings.kinds.${a.kind}`)} · {country(a.country)}</div>{ref(a) ? <div className="ms-cap">{ref(a)}</div> : null}</td>
               <td className="small">{users(a)}</td>
               <td className="num">{a.records}</td>
               <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap" dir="auto">{note(a.review_note)}</div> : null}</td>
-              <td className="ms-cap nw">{formatDate(a.created_at, locale)}</td>
+              <td className="ms-cap">{formatDate(a.created_at, locale)}</td>
             </tr>
           ))}
         </Table></div>

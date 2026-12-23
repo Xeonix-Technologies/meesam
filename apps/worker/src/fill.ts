@@ -60,6 +60,8 @@ const PLAN: Array<{ table: string; only?: string }> = [
   { table: "label_pair" },
 ];
 const FILE_COLUMN = /^(key|.*(object|image|page|picture|file|document|normalised)_key)$/;
+/** File keys kept inside a jsonb column: a published mark's own picture and its cut page (migrations 0068, 0089). */
+const JSON_FILE_KEYS: Record<string, Array<[string, string]>> = { published_mark: [["extraction", "image_key"], ["extraction", "page_key"]] };
 const BATCH = 200;
 const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
@@ -87,6 +89,12 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
     const mine = (await db.execute(sql`SELECT max(name) AS name FROM platform.schema_migration`)) as unknown as Array<{ name: string }>;
     const theirs = await src.unsafe(`SELECT max(name) AS name FROM platform.schema_migration`);
     if (mine[0]?.name !== theirs[0]?.name) { await finish(false, `the two sides are not at the same migration: here ${mine[0]?.name}, staging ${theirs[0]?.name}`); return; }
+    // an environment is never filled from itself: a rehearsal against itself is a test of the reading, the run is refused
+    const idHere = (await db.execute(sql`SELECT (SELECT system_identifier::text FROM pg_control_system()) || '/' || current_database() AS id`)) as unknown as Array<{ id: string }>;
+    const idThere = await src.unsafe(`SELECT (SELECT system_identifier::text FROM pg_control_system()) || '/' || current_database() AS id`);
+    const itself = idHere[0]?.id === idThere[0]?.id;
+    if (itself && !rehearsal) { await finish(false, "the source is this same database: an environment is not filled from itself"); return; }
+    if (itself) report.notes.push("the source is this same database: this rehearsal tests the reading only");
     const srcReg = await src.unsafe(`SELECT id FROM registry.registry WHERE code = $1`, [code]);
     if (!srcReg[0]) { await finish(false, `staging has no registry ${code}`); return; }
     const srcRegistry = String(srcReg[0].id);
@@ -116,7 +124,7 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
             if ((report.files!.copied + report.files!.here) % 500 === 0) await db.execute(sql`UPDATE platform.filling_run SET report = ${JSON.stringify(report)}::jsonb WHERE id = ${runId}::uuid`);
           }
         };
-        await Promise.all([one(), one(), one(), one()]);
+        await Promise.all(Array.from({ length: 12 }, () => one()));
         if (report.files.missing > 0) { await finish(false, `${report.files.missing} files could not be copied; nothing was added to the database`); return; }
       }
     }
@@ -179,12 +187,12 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
               if (!crosses) rep.changed.push(`${f.cols.join(", ")}: a row that needs ${ref} is left out`);
             } else {
               steps.push(`UPDATE _f SET ${f.cols.map((c) => `${q(c)} = NULL`).join(", ")} WHERE ${filled} AND ${there}`);
-              rep.changed.push(`${f.cols.join(", ")}: left empty (${ref})`);
+              rep.changed.push(`${f.cols.join(", ")}: kept where ${ref} has it here, else left empty`);
             }
           }
           const insertable = cols.filter((c) => !c.generated && srcCols.has(String(c.name))).map((c) => q(String(c.name))).join(", ");
           const overriding = cols.some((c) => c.identity) ? " OVERRIDING SYSTEM VALUE" : "";
-          rep.files = cols.filter((c) => FILE_COLUMN.test(String(c.name))).map((c) => String(c.name));
+          rep.files = [...cols.filter((c) => FILE_COLUMN.test(String(c.name))).map((c) => String(c.name)), ...(JSON_FILE_KEYS[p.table] ?? []).map(([c, k]) => `${c}.${k}`)];
 
           const hasRegistry = srcCols.has("registry_id");
           const where = [hasRegistry ? `(t.registry_id = $1 OR t.registry_id IS NULL)` : null, p.only ?? null].filter(Boolean).join(" AND ");
@@ -231,6 +239,11 @@ async function fileKeys(src: ReturnType<typeof postgres>, srcRegistry: string): 
       const name = String(c.name);
       if (!FILE_COLUMN.test(name)) continue;
       const rows = await src.unsafe(`SELECT DISTINCT t.${q(name)} AS k FROM watch.${q(p.table)} t WHERE t.${q(name)} IS NOT NULL ${where ? `AND ${where}` : ""}`, where.includes("$1") ? [srcRegistry] : []);
+      for (const r of rows) keys.add(String(r.k));
+    }
+    for (const [col, key] of JSON_FILE_KEYS[p.table] ?? []) {
+      if (!all.has(col)) continue;
+      const rows = await src.unsafe(`SELECT DISTINCT t.${q(col)} ->> '${key}' AS k FROM watch.${q(p.table)} t WHERE t.${q(col)} ->> '${key}' IS NOT NULL ${where ? `AND ${where}` : ""}`, where.includes("$1") ? [srcRegistry] : []);
       for (const r of rows) keys.add(String(r.k));
     }
   }

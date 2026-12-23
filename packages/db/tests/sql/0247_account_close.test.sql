@@ -20,6 +20,8 @@ INSERT INTO core.appointment (id, owner_account_id, agency_account_id, status, r
   ('00000000-0000-0000-0000-000000247b01', '00000000-0000-0000-0000-000000247a00', '00000000-0000-0000-0000-000000247a01', 'accepted', 'owner', now());
 INSERT INTO core.appointment_record (appointment_id, record_id) VALUES
   ('00000000-0000-0000-0000-000000247b01', '00000000-0000-0000-0000-000000247e01');
+-- the account's trademark is active when it is closed (a bulk row starts not active, 0104)
+UPDATE core.record SET activated_at = now() WHERE id = '00000000-0000-0000-0000-000000247e01';
 SELECT set_config('t247.admin', platform.fn_staff_invite('admin@x247.test', 'Admin TwoFortySeven', 'system_admin')::text, false);
 
 -- a login that is no System Administrator closes nothing

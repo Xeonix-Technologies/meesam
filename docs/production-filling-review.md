@@ -41,12 +41,14 @@ Fetch and read logs (`watch.fetch_run`, `watch.fetch_incident`, `watch.read_run`
 `watch.meaning_run`), the publications inbox (`watch.mail_intake`), the test bench (`watch.bench_*`, `watch.eval_pair`,
 `watch.label_pair`, `watch.read_test`), and the Figures page's saved state.
 
-## 5. Questions for the Founder
+## 5. The Founder's answers (23 Dec 2026)
 
-1. **Contact details staff added for a printed name** (`watch.agent_contact`): cross, or leave on staging? They are staff's own notes, never shown to an account.
-2. **The test bench** (the lead's pairs, the public sets): leave on staging (proposed), or bring it to production too?
-3. **Other registries' bulletins** (US, Türkiye and the rest held on staging): the pilot is "UAE only". Proposed: carry the UAE's only; the others stay on staging until a registry is chosen.
-4. **Production already holds some issues** (UAE to 1 Dec, some US and Türkiye). Proposed: an issue production already holds is left as it is; only issues it lacks are added.
+1. **Contact details staff added for a printed name** (`watch.agent_contact`): "Cross".
+2. **The test bench:** open. He asked why it was proposed to stay; answered in chat (it measures changes before they reach production, holds nothing production's watch reads, and two benches would drift apart).
+3. **Other registries' bulletins:** "on pilot only UAE, more later". The UAE's only.
+4. **Issues production already holds:** "leave them". Only the issues it lacks are added.
+
+The readable copy for him is the Claude Doc "Meesam — Filling production once: review list".
 
 ## 6. How it runs (proposed)
 

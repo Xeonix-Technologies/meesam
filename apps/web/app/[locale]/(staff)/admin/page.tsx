@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 /** the note migration 0031 wrote, in English, on every owner account verified by its e-mail: shown in the page's language (20 Dec 2026) */
 const OWNER_AUTO_NOTE = "Owner account: verified on confirming the e-mail address";
 
-export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; n?: string }> }) {
+export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; n?: string; q?: string }> }) {
   const { locale } = await params;
-  const { saved, error, n } = await searchParams;
+  const { saved, error, n, q } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const accounts = await listAdminAccounts();
@@ -25,6 +25,9 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
   const mayClose = session ? (await staffRoles(session)).includes("system_admin") : false;
   const closed = mayClose && session ? await listClosedAccounts(session) : [];
   const pending = accounts.filter((a) => a.verification_status === "pending_review");
+  // Find an account by its name, a user's name or an e-mail address (Founder, 23 Dec 2026: a list to choose from does not work once there are many accounts)
+  const find = (q ?? "").trim().toLowerCase().slice(0, 100);
+  const shown = find ? accounts.filter((a) => [a.name.en, a.name.ar, a.registration_ref, ...(a.users ?? []).flatMap((u) => [u.name, u.email])].some((v) => (v ?? "").toLowerCase().includes(find))) : accounts;
   const country = (code: string) => { const c = COUNTRIES.find((x) => x.code === code); return c ? (locale === "ar" ? c.ar : c.en) : code; };
   const tone = (s: string) => (s === "verified" ? "progress" : s === "rejected" ? "terminal" : "user");
   const ref = (a: AdminAccount) => (
@@ -104,12 +107,32 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
         ))}
       </Panel>
 
+      <div id="close">
       <Panel title={`${t("admin.accounts.all")} · ${accounts.length}`}>
+        <form method="get" className="ms-row" style={{ alignItems: "flex-end", flexWrap: "wrap", marginBottom: 12 }}>
+          <label className="ms-field" style={{ flex: "1 1 18rem" }}><span className="ms-field__l">{t("admin.accounts.find.label")}</span><input className="ms-input" name="q" defaultValue={find} maxLength={100} dir="auto" /></label>
+          <button className="ms-btn ms-btn--quiet" type="submit">{t("admin.accounts.find.button")}</button>
+          {find ? <a className="ms-btn ms-btn--quiet" href={`/${locale}/admin#close`}>{t("admin.accounts.find.all")}</a> : null}
+        </form>
+        {find ? <p className="ms-cap">{t("admin.accounts.find.shown", { n: shown.length })}</p> : null}
         {/* Five columns, so that the table never scrolls sideways (Founder, 22 Dec 2026): kind, country and licence sit under the account's name. */}
         <div className="acc-list"><Table head={[t("admin.accounts.cols.account"), t("admin.accounts.cols.users"), t("admin.accounts.cols.records"), t("admin.accounts.cols.status"), t("admin.accounts.cols.created")]}>
-          {accounts.map((a) => (
+          {shown.map((a) => (
             <tr key={a.id}>
-              <td><b>{pickText(a.name, locale)}</b><div className="ms-cap">{t(`settings.kinds.${a.kind}`)} · {country(a.country)}</div>{ref(a) ? <div className="ms-cap">{ref(a)}</div> : null}</td>
+              <td><b>{pickText(a.name, locale)}</b><div className="ms-cap">{t(`settings.kinds.${a.kind}`)} · {country(a.country)}</div>{ref(a) ? <div className="ms-cap">{ref(a)}</div> : null}
+                {/* Closing an account (Founder rulings 22 Dec 2026): on the account's own line, with a written reason and a tick */}
+                {mayClose ? (
+                  <details className="end-ask">
+                    <summary><span className="ms-btn ms-btn--sm ms-btn--quiet">{t("admin.accounts.close.open")}</span></summary>
+                    <form method="post" action="/api/admin/accounts/close" className="end-ask__box">
+                      <input type="hidden" name="locale" value={locale} /><input type="hidden" name="account_id" value={a.id} />
+                      <div className="ms-cap">{t("admin.accounts.close.sub")}</div>
+                      <label className="ms-field" style={{ display: "block" }}><span className="ms-field__l">{t("admin.accounts.close.reason")}</span><input className="ms-input" name="reason" required minLength={5} maxLength={500} dir="auto" /></label>
+                      <label><input type="checkbox" name="confirm_close" required /> <span>{t("admin.accounts.close.tick", { name: pickText(a.name, locale) })}</span></label>
+                      <button className="ms-btn ms-btn--danger" type="submit">{t("admin.accounts.close.button")}</button>
+                    </form>
+                  </details>
+                ) : null}</td>
               <td className="small">{users(a)}</td>
               <td className="num">{a.records}</td>
               <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap" dir="auto">{note(a.review_note)}</div> : null}</td>
@@ -118,29 +141,8 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
           ))}
         </Table></div>
       </Panel>
+      </div>
 
-      {/* Closing an account (Founder rulings 22 Dec 2026): a System Administrator, a written reason and a tick; reopened within the days of the rule. */}
-      {mayClose ? (
-        <div id="close">
-          <Panel title={t("admin.accounts.close.title")} sub={t("admin.accounts.close.sub")}>
-            {accounts.length === 0 ? <p className="ms-cap">{t("admin.accounts.close.none")}</p> : (
-              <form method="post" action="/api/admin/accounts/close" className="form">
-                <input type="hidden" name="locale" value={locale} />
-                <label className="ms-field"><span className="ms-field__l">{t("admin.accounts.close.which")}</span>
-                  <select className="ms-input" name="account_id" required defaultValue="">
-                    <option value="" disabled>{t("admin.accounts.close.choose")}</option>
-                    {accounts.map((a) => <option key={a.id} value={a.id}>{pickText(a.name, locale)} · {t(`settings.kinds.${a.kind}`)}</option>)}
-                  </select></label>
-                <label className="ms-field"><span className="ms-field__l">{t("admin.accounts.close.reason")}</span><input className="ms-input" name="reason" required minLength={5} maxLength={500} dir="auto" /></label>
-                <div className="end-ask__box">
-                  <label><input type="checkbox" name="confirm_close" required /> <span>{t("admin.accounts.close.tick")}</span></label>
-                  <button className="ms-btn ms-btn--danger" type="submit">{t("admin.accounts.close.button")}</button>
-                </div>
-              </form>
-            )}
-          </Panel>
-        </div>
-      ) : null}
       {mayClose && closed.length ? (
         <div id="closed">
           <Panel title={`${t("admin.accounts.closed.title")} · ${closed.length}`} sub={t("admin.accounts.closed.sub")}>

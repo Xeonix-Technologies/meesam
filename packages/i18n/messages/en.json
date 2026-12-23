@@ -1696,14 +1696,11 @@
         }
       },
       "close": {
-        "title": "Close an account",
         "sub": "A closed account leaves every page: its logins stop working, their addresses are free again, and its trademarks stop being watched and reminded. An activated trademark's number is free again at once. Its appointments end and the other party is told. Nothing is erased; you can reopen it for 30 days. You see the account here, never its trademarks.",
-        "none": "There is no account to close.",
-        "which": "Account",
-        "choose": "Choose an account",
         "reason": "Why it is closed (kept in the record)",
-        "tick": "I have checked the account's name. I understand that its users can no longer sign in and that its trademarks leave Meesam's pages.",
-        "button": "Close this account"
+        "tick": "I am closing {name}. I understand that its users can no longer sign in and that its trademarks leave Meesam's pages.",
+        "button": "Close this account",
+        "open": "Close this account…"
       },
       "closed": {
         "title": "Closed accounts",
@@ -1715,6 +1712,12 @@
           "administrator": "closed by its administrator"
         },
         "marks": "{n} trademarks"
+      },
+      "find": {
+        "label": "Find an account by its name, a user's name or an e-mail address",
+        "button": "Find",
+        "all": "Show all",
+        "shown": "{n} accounts found"
       }
     },
     "staff": {
@@ -4477,6 +4480,12 @@
       "two": "The account is open again. 2 trademarks stayed out: their numbers are now on active trademarks of other accounts.",
       "few": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts.",
       "many": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts."
+    },
+    "admin.accounts.find.shown": {
+      "one": "1 account found",
+      "two": "2 accounts found",
+      "few": "{n} accounts found",
+      "many": "{n} accounts found"
     }
   }
 }

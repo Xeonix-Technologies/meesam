@@ -782,3 +782,7 @@ html:root[data-bg="white"], html:root:has([data-bg="white"]) {
 .end-ask__box label { background: none; padding: 0; margin: 0; }
 .end-ask__box .ms-btn { justify-self: start; }
 .ms-row:has(> .end-ask) { align-items: flex-start; }
+
+/* System Admin, Accounts: the close control sits under the account's name, and its box may be wider than the first column (23 Dec 2026) */
+.acc-list .end-ask { margin-top: 6px; }
+.acc-list .end-ask[open] .end-ask__box { inline-size: min(44rem, 80vw); position: relative; z-index: 1; }

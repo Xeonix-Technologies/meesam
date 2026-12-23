@@ -226,3 +226,24 @@ export const withdrawSignupInvite = (by: Session, id: string) => withRole(db(), 
   await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
   await tx.execute(sql`SELECT platform.fn_signup_invite_withdraw(${id}::uuid)`);
 });
+
+/** An account a System Administrator closed, still inside the days in which it can be reopened (migration 0247). Names and counts only. */
+export type ClosedAccount = { account_id: string; name: I18nText; kind: string; closed_at: string; closed_by: string; by_name: string | null; reason: string | null; marks: number; reopen_until: string };
+export async function listClosedAccounts(by: Session): Promise<ClosedAccount[]> {
+  try {
+    return await withRole(db(), "meesam_staff", async (tx) => {
+      await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+      return rows<ClosedAccount>(await tx.execute(sql`SELECT account_id, name, kind, closed_at::text, closed_by, by_name, reason, marks, reopen_until::text FROM platform.fn_staff_accounts_closed()`));
+    });
+  } catch (e) { console.error(JSON.stringify({ level: "error", at: "staff.closedAccounts", message: (e as Error).message })); return []; }
+}
+export const closeAccount = (by: Session, accountId: string, reason: string) => withRole(db(), "meesam_staff", async (tx) => {
+  await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+  await tx.execute(sql`SELECT platform.fn_staff_account_close(${accountId}::uuid, ${reason})`);
+});
+/** Reopens a closed account; answers how many of its trademarks stayed out because their number is now active elsewhere. */
+export const reopenAccount = (by: Session, accountId: string): Promise<number> => withRole(db(), "meesam_staff", async (tx) => {
+  await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+  const r = rows<{ n: number }>(await tx.execute(sql`SELECT platform.fn_staff_account_reopen(${accountId}::uuid) AS n`));
+  return Number(r[0]?.n ?? 0);
+});

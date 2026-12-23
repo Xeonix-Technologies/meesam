@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
-import { listAdminAccounts, listBouncing, listSignupInvites, type AdminAccount } from "@/lib/staff";
+import { listAdminAccounts, listBouncing, listClosedAccounts, listSignupInvites, staffRoles, type AdminAccount } from "@/lib/staff";
+import { getSession } from "@/lib/session";
 import { signupOpen } from "@/lib/signup";
 import { Empty, PageHead, Panel, Table } from "@/components/ms";
 import { COUNTRIES } from "@/components/countries";
@@ -11,14 +12,18 @@ export const dynamic = "force-dynamic";
 /** the note migration 0031 wrote, in English, on every owner account verified by its e-mail: shown in the page's language (20 Dec 2026) */
 const OWNER_AUTO_NOTE = "Owner account: verified on confirming the e-mail address";
 
-export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; n?: string }> }) {
   const { locale } = await params;
-  const { saved, error } = await searchParams;
+  const { saved, error, n } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const accounts = await listAdminAccounts();
   const bouncing = await listBouncing();
   const invites = await listSignupInvites();
+  // closing and reopening an account is for System Administrators (migration 0247)
+  const session = await getSession();
+  const mayClose = session ? (await staffRoles(session)).includes("system_admin") : false;
+  const closed = mayClose && session ? await listClosedAccounts(session) : [];
   const pending = accounts.filter((a) => a.verification_status === "pending_review");
   const country = (code: string) => { const c = COUNTRIES.find((x) => x.code === code); return c ? (locale === "ar" ? c.ar : c.en) : code; };
   const tone = (s: string) => (s === "verified" ? "progress" : s === "rejected" ? "terminal" : "user");
@@ -42,7 +47,7 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
   return (
     <>
       <PageHead title={t("admin.accounts.title")} sub={t("admin.accounts.sub")} />
-      {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`admin.accounts.saved.${saved}`)}</div></div> : null}
+      {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`admin.accounts.saved.${saved}`, { n: Number.parseInt(n ?? "0", 10) || 0 })}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`admin.accounts.errors.${error}`)}</div></div> : null}
 
       {bouncing.length ? (
@@ -113,6 +118,44 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
           ))}
         </Table></div>
       </Panel>
+
+      {/* Closing an account (Founder rulings 22 Dec 2026): a System Administrator, a written reason and a tick; reopened within the days of the rule. */}
+      {mayClose ? (
+        <div id="close">
+          <Panel title={t("admin.accounts.close.title")} sub={t("admin.accounts.close.sub")}>
+            {accounts.length === 0 ? <p className="ms-cap">{t("admin.accounts.close.none")}</p> : (
+              <form method="post" action="/api/admin/accounts/close" className="form">
+                <input type="hidden" name="locale" value={locale} />
+                <label className="ms-field"><span className="ms-field__l">{t("admin.accounts.close.which")}</span>
+                  <select className="ms-input" name="account_id" required defaultValue="">
+                    <option value="" disabled>{t("admin.accounts.close.choose")}</option>
+                    {accounts.map((a) => <option key={a.id} value={a.id}>{pickText(a.name, locale)} · {t(`settings.kinds.${a.kind}`)}</option>)}
+                  </select></label>
+                <label className="ms-field"><span className="ms-field__l">{t("admin.accounts.close.reason")}</span><input className="ms-input" name="reason" required minLength={5} maxLength={500} dir="auto" /></label>
+                <div className="end-ask__box">
+                  <label><input type="checkbox" name="confirm_close" required /> <span>{t("admin.accounts.close.tick")}</span></label>
+                  <button className="ms-btn ms-btn--danger" type="submit">{t("admin.accounts.close.button")}</button>
+                </div>
+              </form>
+            )}
+          </Panel>
+        </div>
+      ) : null}
+      {mayClose && closed.length ? (
+        <div id="closed">
+          <Panel title={`${t("admin.accounts.closed.title")} · ${closed.length}`} sub={t("admin.accounts.closed.sub")}>
+            <ul className="ms-list">
+              {closed.map((c) => (
+                <li key={c.account_id}>
+                  <b>{pickText(c.name, locale)}</b> · <span className="ms-cap">{t(`settings.kinds.${c.kind}`)} · {t(`admin.accounts.closed.by.${c.closed_by}`)}{c.by_name ? ` (${c.by_name})` : ""} · {formatDate(c.closed_at, locale)} · {t("admin.accounts.closed.marks", { n: c.marks })} · {t("admin.accounts.closed.until", { date: formatDate(c.reopen_until, locale) })}</span>
+                  {c.reason ? <div className="ms-cap" dir="auto">{c.reason}</div> : null}
+                  <form method="post" action="/api/admin/accounts/close" className="inline"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="action" value="reopen" /><input type="hidden" name="account_id" value={c.account_id} /> <button className="ms-btn ms-btn--sm ms-btn--quiet" type="submit">{t("admin.accounts.closed.reopen")}</button></form>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+      ) : null}
     </>
   );
 }

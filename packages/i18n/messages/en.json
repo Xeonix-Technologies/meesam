@@ -1653,14 +1653,23 @@
         "approved": "Account approved; its users have been told by e-mail.",
         "rejected": "Account rejected; its users have been told by e-mail.",
         "invited": "Invitation sent.",
-        "inviteWithdrawn": "Invitation withdrawn; its link no longer works."
+        "inviteWithdrawn": "Invitation withdrawn; its link no longer works.",
+        "closed": "The account is closed. It is listed under Closed accounts and can be reopened for 30 days.",
+        "reopened": "The account is open again.",
+        "reopenedLeft": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts."
       },
       "errors": {
         "noteRequired": "A rejection needs a note telling the account what to correct.",
         "generic": "Something went wrong. Please try again.",
         "inviteEmail": "That is not an e-mail address.",
         "inviteExists": "That address already has a Meesam login, so it needs no invitation.",
-        "inviteMail": "The invitation was recorded but its e-mail could not be sent. Withdraw it and send it again."
+        "inviteMail": "The invitation was recorded but its e-mail could not be sent. Withdraw it and send it again.",
+        "closeWhich": "Choose the account to close.",
+        "closeTick": "Tick the box to confirm before closing.",
+        "closeReason": "Write why the account is closed (at least a few words).",
+        "reopenAddress": "It cannot be reopened: one of its e-mail addresses now has another login.",
+        "reopenLate": "It can no longer be reopened: the 30 days have passed.",
+        "reopenNot": "This account is not closed."
       },
       "bouncing": {
         "title": "Main addresses that do not receive",
@@ -1685,6 +1694,27 @@
           "withdrawn": "Withdrawn",
           "expired": "Too old"
         }
+      },
+      "close": {
+        "title": "Close an account",
+        "sub": "A closed account leaves every page: its logins stop working, their addresses are free again, and its trademarks stop being watched and reminded. An activated trademark's number is free again at once. Its appointments end and the other party is told. Nothing is erased; you can reopen it for 30 days. You see the account here, never its trademarks.",
+        "none": "There is no account to close.",
+        "which": "Account",
+        "choose": "Choose an account",
+        "reason": "Why it is closed (kept in the record)",
+        "tick": "I have checked the account's name. I understand that its users can no longer sign in and that its trademarks leave Meesam's pages.",
+        "button": "Close this account"
+      },
+      "closed": {
+        "title": "Closed accounts",
+        "sub": "Accounts closed in the last 30 days. Reopening brings back the logins and the trademarks. It does not bring back appointments, and a trademark whose number another account has activated meanwhile stays out.",
+        "reopen": "Reopen",
+        "until": "can be reopened until {date}",
+        "by": {
+          "staff": "closed by Meesam's staff",
+          "administrator": "closed by its administrator"
+        },
+        "marks": "{n} trademarks"
       }
     },
     "staff": {
@@ -4196,6 +4226,16 @@
       "body": "The link was already used or is more than seven days old. Log in and open Account Settings → Backup e-mail to send a new one."
     }
   },
+  "confirmEmailChange": {
+    "ok": {
+      "title": "E-mail address changed",
+      "body": "Thank you. This is now the e-mail address of your Meesam login: sign in with it from now on. Your password stays the same."
+    },
+    "bad": {
+      "title": "This link cannot be used",
+      "body": "The link was already used, is more than 24 hours old, or the address has since been taken. Log in and open Account Settings to ask again."
+    }
+  },
   "_forms": {
     "dashboard.unreadMessages": {
       "one": "1 unread message",
@@ -4425,16 +4465,18 @@
       "two": "I am tying “{name}”, printed on 2 marks, to {agency}. That agency will see those marks.",
       "few": "I am tying “{name}”, printed on {marks} marks, to {agency}. That agency will see those marks.",
       "many": "I am tying “{name}”, printed on {marks} marks, to {agency}. That agency will see those marks."
-    }
-  },
-  "confirmEmailChange": {
-    "ok": {
-      "title": "E-mail address changed",
-      "body": "Thank you. This is now the e-mail address of your Meesam login: sign in with it from now on. Your password stays the same."
     },
-    "bad": {
-      "title": "This link cannot be used",
-      "body": "The link was already used, is more than 24 hours old, or the address has since been taken. Log in and open Account Settings to ask again."
+    "admin.accounts.closed.marks": {
+      "one": "1 trademark",
+      "two": "2 trademarks",
+      "few": "{n} trademarks",
+      "many": "{n} trademarks"
+    },
+    "admin.accounts.saved.reopenedLeft": {
+      "one": "The account is open again. 1 trademark stayed out: its number is now on an active trademark of another account.",
+      "two": "The account is open again. 2 trademarks stayed out: their numbers are now on active trademarks of other accounts.",
+      "few": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts.",
+      "many": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts."
     }
   }
 }

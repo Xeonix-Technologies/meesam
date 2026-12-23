@@ -318,7 +318,7 @@ html[dir="rtl"] .ms-nav__item.nav-sub { font-size: 14px; }
 /* System Admin, Accounts: five columns that wrap, never a sideways scroll (22 Dec 2026) */
 .acc-list .ms-table-wrap { overflow-x: visible; }
 .acc-list .ms-table { table-layout: auto; inline-size: 100%; }
-.acc-list .ms-table td { overflow-wrap: anywhere; }
+.acc-list .ms-table td { overflow-wrap: break-word; }
 .acc-list .acc-user + .acc-user { margin-block-start: 6px; }
 .acc-table { overflow-x: auto; }
 .acc-table .ms-table { table-layout: auto; }
@@ -784,5 +784,7 @@ html:root[data-bg="white"], html:root:has([data-bg="white"]) {
 .ms-row:has(> .end-ask) { align-items: flex-start; }
 
 /* System Admin, Accounts: the close control sits under the account's name, and its box may be wider than the first column (23 Dec 2026) */
-.acc-list .end-ask { margin-top: 6px; }
-.acc-list .end-ask[open] .end-ask__box { inline-size: min(44rem, 80vw); position: relative; z-index: 1; }
+.acc-list .acc-close-row > td { padding-block: 0 14px; border-block-start: 0; }
+.acc-list .acc-close-row .end-ask__box { margin-top: 0; max-width: 52rem; }
+.acc-list .acc-close-row .ms-row { justify-content: flex-start; gap: 10px; }
+.acc-list tr:has(+ .acc-close-row) > td { border-block-end: 0; }

@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 /** the note migration 0031 wrote, in English, on every owner account verified by its e-mail: shown in the page's language (20 Dec 2026) */
 const OWNER_AUTO_NOTE = "Owner account: verified on confirming the e-mail address";
 
-export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; n?: string; q?: string }> }) {
+export default async function AdminAccounts({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; error?: string; n?: string; q?: string; close?: string }> }) {
   const { locale } = await params;
-  const { saved, error, n, q } = await searchParams;
+  const { saved, error, n, q, close } = await searchParams;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const accounts = await listAdminAccounts();
@@ -117,28 +117,36 @@ export default async function AdminAccounts({ params, searchParams }: { params: 
         {find ? <p className="ms-cap">{t("admin.accounts.find.shown", { n: shown.length })}</p> : null}
         {/* Five columns, so that the table never scrolls sideways (Founder, 22 Dec 2026): kind, country and licence sit under the account's name. */}
         <div className="acc-list"><Table head={[t("admin.accounts.cols.account"), t("admin.accounts.cols.users"), t("admin.accounts.cols.records"), t("admin.accounts.cols.status"), t("admin.accounts.cols.created")]}>
-          {shown.map((a) => (
-            <tr key={a.id}>
-              <td><b>{pickText(a.name, locale)}</b><div className="ms-cap">{t(`settings.kinds.${a.kind}`)} · {country(a.country)}</div>{ref(a) ? <div className="ms-cap">{ref(a)}</div> : null}
-                {/* Closing an account (Founder rulings 22 Dec 2026): on the account's own line, with a written reason and a tick */}
-                {mayClose ? (
-                  <details className="end-ask">
-                    <summary><span className="ms-btn ms-btn--sm ms-btn--quiet">{t("admin.accounts.close.open")}</span></summary>
-                    <form method="post" action="/api/admin/accounts/close" className="end-ask__box">
-                      <input type="hidden" name="locale" value={locale} /><input type="hidden" name="account_id" value={a.id} />
-                      <div className="ms-cap">{t("admin.accounts.close.sub")}</div>
-                      <label className="ms-field" style={{ display: "block" }}><span className="ms-field__l">{t("admin.accounts.close.reason")}</span><input className="ms-input" name="reason" required minLength={5} maxLength={500} dir="auto" /></label>
-                      <label><input type="checkbox" name="confirm_close" required /> <span>{t("admin.accounts.close.tick", { name: pickText(a.name, locale) })}</span></label>
-                      <button className="ms-btn ms-btn--danger" type="submit">{t("admin.accounts.close.button")}</button>
-                    </form>
-                  </details>
-                ) : null}</td>
-              <td className="small">{users(a)}</td>
-              <td className="num">{a.records}</td>
-              <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap" dir="auto">{note(a.review_note)}</div> : null}</td>
-              <td className="ms-cap">{formatDate(a.created_at, locale)}</td>
-            </tr>
-          ))}
+          {shown.flatMap((a) => {
+            const asking = mayClose && close === a.id;
+            const here = `/${locale}/admin?${find ? `q=${encodeURIComponent(find)}&` : ""}`;
+            const row = (
+              <tr key={a.id} id={`acc-${a.id}`}>
+                <td><b>{pickText(a.name, locale)}</b><div className="ms-cap">{t(`settings.kinds.${a.kind}`)} · {country(a.country)}</div>{ref(a) ? <div className="ms-cap">{ref(a)}</div> : null}
+                  {mayClose && !asking ? <div style={{ marginTop: 6 }}><a className="ms-btn ms-btn--sm ms-btn--quiet" href={`${here}close=${a.id}#acc-${a.id}`}>{t("admin.accounts.close.open")}</a></div> : null}</td>
+                <td className="small">{users(a)}</td>
+                <td className="num">{a.records}</td>
+                <td><span className={`ms-status ms-status--${tone(a.verification_status)}`}><span className="ms-status__mark" aria-hidden="true" />{t(`verification.${a.verification_status}.label`)}</span>{a.review_note ? <div className="ms-cap" dir="auto">{note(a.review_note)}</div> : null}</td>
+                <td className="ms-cap">{formatDate(a.created_at, locale)}</td>
+              </tr>
+            );
+            if (!asking) return [row];
+            // Closing an account (Founder rulings 22 Dec 2026): asked on a line of its own under the account, across the
+            // whole table, so that the columns keep their widths (23 Dec 2026); a written reason and a tick that names it.
+            return [row, (
+              <tr key={`${a.id}-close`} className="acc-close-row">
+                <td colSpan={5}>
+                  <form method="post" action="/api/admin/accounts/close" className="end-ask__box">
+                    <input type="hidden" name="locale" value={locale} /><input type="hidden" name="account_id" value={a.id} />
+                    <div className="ms-cap">{t("admin.accounts.close.sub")}</div>
+                    <label className="ms-field" style={{ display: "block" }}><span className="ms-field__l">{t("admin.accounts.close.reason")}</span><input className="ms-input" name="reason" required minLength={5} maxLength={500} dir="auto" autoFocus /></label>
+                    <label><input type="checkbox" name="confirm_close" required /> <span>{t("admin.accounts.close.tick", { name: pickText(a.name, locale) })}</span></label>
+                    <div className="ms-row"><button className="ms-btn ms-btn--danger" type="submit">{t("admin.accounts.close.button")}</button><a className="ms-btn ms-btn--quiet" href={`${here.replace(/[?&]$/, "")}#acc-${a.id}`}>{t("admin.accounts.close.cancel")}</a></div>
+                  </form>
+                </td>
+              </tr>
+            )];
+          })}
         </Table></div>
       </Panel>
       </div>

@@ -1700,7 +1700,8 @@
         "reason": "Why it is closed (kept in the record)",
         "tick": "I am closing {name}. I understand that its users can no longer sign in and that its trademarks leave Meesam's pages.",
         "button": "Close this account",
-        "open": "Close this account…"
+        "open": "Close this account…",
+        "cancel": "Cancel"
       },
       "closed": {
         "title": "Closed accounts",

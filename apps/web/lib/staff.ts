@@ -130,6 +130,25 @@ export async function listBackups(): Promise<BackupRun[]> {
            CASE WHEN b.ok IS NULL AND b.started_at < now() - interval '2 hours' THEN 'Interrupted before it finished' ELSE b.error END AS error, b.deleted_at
       FROM platform.backup_run b ORDER BY b.started_at DESC LIMIT 60`)));
 }
+export interface FillingRun {
+  id: string; mode: "rehearsal" | "run"; started_at: string; finished_at: string | null; ok: boolean | null; error: string | null; requested_by_name: string | null;
+  report: { tables?: Array<{ table: string; read: number; added: number; already_here_or_left_out: number; changed: string[]; files: string[] }>; files?: { named: number; copied: number; here: number; missing: number }; notes?: string[] } | null;
+}
+/** The filling of production from staging: its rehearsals and its run (migration 0249). */
+export async function listFillingRuns(): Promise<FillingRun[]> {
+  return rows<FillingRun>(await withRole(db(), "meesam_staff", (tx) => tx.execute(sql`
+    SELECT f.id, f.mode, f.started_at, f.finished_at,
+           CASE WHEN f.ok IS NULL AND f.started_at < now() - interval '6 hours' THEN false ELSE f.ok END AS ok,
+           CASE WHEN f.ok IS NULL AND f.started_at < now() - interval '6 hours' THEN 'Interrupted before it finished' ELSE f.error END AS error,
+           (SELECT u.name FROM core.app_user u WHERE u.id = f.requested_by) AS requested_by_name, f.report
+      FROM platform.filling_run f ORDER BY f.started_at DESC LIMIT 20`)));
+}
+/** A system administrator asks for a rehearsal or for the filling itself; the database checks the role and the order. */
+export const requestFilling = (by: Session, mode: "rehearsal" | "run") =>
+  withRole(db(), "meesam_staff", async (tx) => {
+    await tx.execute(sql`SELECT set_config('meesam.user_id', ${by.userId}, true)`);
+    await tx.execute(sql`SELECT platform.fn_fill_request(${mode})`);
+  });
 /** A system administrator asks for a copy now, with or without a restore test; the database checks the role. */
 export const requestBackup = (by: Session, restoreTest: boolean) =>
   withRole(db(), "meesam_staff", async (tx) => {

@@ -1632,7 +1632,8 @@
       "feedback": "Feedback",
       "certificates": "Certificates",
       "agents": "Agents in the bulletins",
-      "pages": "Slow pages"
+      "pages": "Slow pages",
+      "filling": "Filling"
     },
     "accounts": {
       "title": "Accounts",
@@ -1935,6 +1936,56 @@
       "opened": "{n} opened afresh",
       "seconds": "{s} s",
       "note": "A page's address is kept with every number and identifier written as :id. Nothing of what the page showed is kept, and no account. The time is the person's own: it includes their connection."
+    },
+    "filling": {
+      "title": "Filling from staging",
+      "sub": "Once only: what registries published and the staff's reference work, brought from staging.",
+      "what": "What it does",
+      "whatText": "It adds the UAE's bulletins, their marks, notices and pictures, the readings a source bears out, the staff's reference work and the test bench. It adds no account, trademark, client, document, alert or answer. It removes nothing, and it leaves what is already here as it is.",
+      "filled": "This environment has been filled. The filling runs once.",
+      "rehearse": "Rehearse",
+      "running": "Working…",
+      "rehearseHint": "A rehearsal does everything and then undoes it. Nothing is added; the counts stay on this page.",
+      "tick": "I have read the counts of the rehearsal and a fresh backup has been made. Fill this environment now.",
+      "run": "Fill now",
+      "runs": "Rehearsals and filling",
+      "none": "Nothing has been asked for yet.",
+      "cols": {
+        "started": "Started",
+        "kind": "Kind",
+        "result": "Result",
+        "files": "Files",
+        "detail": "Detail",
+        "table": "Table",
+        "read": "Read on staging",
+        "added": "Added here",
+        "rest": "Already here or left out",
+        "changed": "What is changed on the way"
+      },
+      "kind": {
+        "rehearsal": "Rehearsal",
+        "run": "Filling"
+      },
+      "result": {
+        "running": "Working",
+        "ok": "Ended well",
+        "failed": "Failed"
+      },
+      "filesLine": "named {named} · copied {copied} · already here {here} · not found {missing}",
+      "tables": "Table by table, from the run of {when}",
+      "tablesHint": "\"Already here or left out\" counts the rows this environment already held, and the rows whose bulletin was already here or that rest on an account.",
+      "fileCopied": "its file is copied",
+      "saved": {
+        "rehearsal": "The rehearsal has been asked for. This page refreshes by itself.",
+        "run": "The filling has been asked for. This page refreshes by itself."
+      },
+      "errors": {
+        "tick": "Tick the box before filling.",
+        "busy": "A rehearsal or the filling is already working.",
+        "done": "This environment has already been filled.",
+        "rehearseFirst": "Rehearse first: no rehearsal ended well in the last 24 hours.",
+        "generic": "It could not be asked for. Try again."
+      }
     }
   },
   "links": {

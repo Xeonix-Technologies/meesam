@@ -114,6 +114,23 @@ export async function getObjectFile(cfg: VaultConfig, key: string, filePath: str
   return Number(res.headers.get("content-length") ?? 0);
 }
 
+/** Whether the bucket holds this key (a HEAD request; reads nothing). */
+export async function hasObject(cfg: VaultConfig, key: string): Promise<boolean> {
+  const req = sign(cfg, "HEAD", key, null);
+  const res = await fetch(req.url, { method: "HEAD", headers: req.headers });
+  if (res.ok) return true;
+  if (res.status === 404) return false;
+  throw new Error(`bucket HEAD ${key} failed: ${res.status}`);
+}
+
+/** A bucket's settings read from variables of any prefix (the one-time filling reads staging's publications bucket; 23 Dec 2026). */
+export function bucketConfig(prefix: string): VaultConfig {
+  const get = (k: string) => process.env[`${prefix}_${k}`];
+  const bucket = get("BUCKET"); const endpoint = get("ENDPOINT"); const accessKeyId = get("ACCESS_KEY_ID"); const secretAccessKey = get("SECRET_ACCESS_KEY");
+  if (!bucket || !endpoint || !accessKeyId || !secretAccessKey) throw new Error(`${prefix}_* bucket variables are not set`);
+  return { bucket, endpoint: endpoint.replace(/\/$/, "").replace(/^(?!https?:\/\/)/, "https://"), accessKeyId, secretAccessKey, region: get("REGION") ?? "auto" };
+}
+
 export async function deleteObject(cfg: VaultConfig, key: string): Promise<void> {
   const req = sign(cfg, "DELETE", key, null);
   const res = await fetch(req.url, { method: "DELETE", headers: req.headers });

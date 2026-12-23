@@ -49,6 +49,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
         <NavLink href={`/${locale}/admin/certificates`}>{t("admin.nav.certificates")}</NavLink>
         <NavLink href={`/${locale}/admin/agents`}>{t("admin.nav.agents")}</NavLink>
         <NavLink href={`/${locale}/admin/backups`}>{t("admin.nav.backups")}</NavLink>
+        <NavLink href={`/${locale}/admin/filling`}>{t("admin.nav.filling")}</NavLink>
         <NavLink href={`/${locale}/admin/pages`}>{t("admin.nav.pages")}</NavLink>
           <NavLink href={`/${locale}/admin/feedback`}><span>{t("admin.nav.feedback")}</span>{newFeedback ? <span className="nav-badge" title={t("admin.feedback.fresh", { n: newFeedback })}>{newFeedback}</span> : null}</NavLink>
         <Link href={`/${locale}/settings`} className="ms-nav__item">{t("admin.nav.myLogin")}</Link>

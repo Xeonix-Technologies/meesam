@@ -6,6 +6,7 @@ import { createDb, migrate, withRole, type Db, type Job } from "@meesam/db";
 import { sendSlowPagesMail, type SlowPageNotice, mailConfigured, sendDigestMail, sendManualReminderMail, sendAlertMail, sendNewsMail, type NewsMail, type AlertMail, sendReminderMail, type DigestRow, type ManualReminder, type ReminderMail, listInactiveBounces, sendBackupTakesOverMail, setMailRouter, sendOfficeInviteReminderMail, sendOfficeInviteEndedMail, type InviteReminder, type InviteEnded } from "./mail.js";
 import { runWatchFetch } from "./watch/fetch.js";
 import { runBackup } from "./backup.js";
+import { runFill } from "./fill.js";
 import { runReadTest } from "./watch/read.js";
 import { runMarkPages, runReadRun } from "./watch/read-run.js";
 import { runMarkPictures } from "./watch/mark-pictures.js";
@@ -201,6 +202,8 @@ const longHandlers: Record<string, Handler> = {
   // Second copy of the database each night, in another company's storage (plan item A7): the job looks every
   // half hour and copies only when one is due; a system administrator can also ask for one now.
   "platform.backup": (conn, job) => runBackup(conn, job, log),
+  // the one-time filling of production from staging (Founder rulings 22 and 23 Dec 2026; migration 0249): started by a System Administrator only
+  "platform.fill": (conn, job) => runFill(conn, job, log),
   // Reading test (plan item A1, first step): a few pages of a stored issue through the AI reader, for the lead to look at.
   "watch.read_test": (conn, job) => runReadTest(conn, job, log),
   // Reading a whole issue (plan item A1): in slices of a few minutes, each queuing the next; marks are stored waiting for verification.

@@ -64,7 +64,9 @@ Found on mapping the tables that cross:
 1. **Who did it.** Almost every table that crosses records the staff login that made the decision or added the file
    (`core.app_user`). Staging's staff logins do not exist on production and logins never cross. The filling therefore
    carries the work and leaves "who" empty, with a note on each carried row that it came from staging's filling and when.
-   RULING NEEDED: or name one production System Administrator as the one who brought it in.
+   **Ruled 23 Dec 2026: "my name".** Where a carried row records the staff login that decided or added it, the Founder's
+   production staff login is recorded as the one who brought the work in; each carried row is also listed in the
+   filling's own log with the day it came.
 2. **A published mark's ties to an account** (`watch.published_mark` points at `core.account`, `core.record`): never carried;
    production works its own ties out from the trademarks activated there.
 3. **`watch.read_part` hangs on `watch.read_run`**, a log that was to stay on staging: the runs of the issues that cross
@@ -74,3 +76,13 @@ Found on mapping the tables that cross:
 5. **Files:** bulletin files and pictures are copied from staging's storage to production's; a row whose file did not
    arrive is not carried.
 6. **Where the Founder decided the agent waits** (23 Dec: "B"): his agent is invited after the filling.
+
+7. **How the filling knows what to change (decided 23 Dec, after a first attempt to list the columns from the migration
+   files gave wrong answers):** it asks production's own database which columns of each crossing table point at a
+   login, an account, a trademark record or a file, at the moment it runs. A column pointing at a login gets the
+   Founder's production staff login; one pointing at an account or a trademark record is left empty; a file column
+   has its file copied. The rehearsal prints that list, table by table, for the Founder to read before the real run.
+8. **How it runs:** a job on production's worker, started by a System Administrator from a staff page, first as a
+   rehearsal (everything is done inside one step that is then undone, and the counts are shown), then for real.
+   It needs two settings on worker-prod that the Founder enters in Railway and removes afterwards: a read-only link
+   to staging's database and read access to staging's publications storage.

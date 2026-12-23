@@ -287,6 +287,12 @@
       "open": "Open Account Settings",
       "bouncedBackup": "E-mail to {main} is coming back undelivered. Your notices and alerts go to {backup} for now.",
       "bouncedNoBackup": "E-mail to {main} is coming back undelivered and you have no confirmed backup address. Meesam cannot reach you by e-mail."
+    },
+    "waiting": {
+      "title": "{n} trademarks are in your account and not active yet",
+      "body": "Until a trademark is activated Meesam shows its name, number and client only: no dates, no reminders, no watch.",
+      "emptyTitle": "No active trademarks yet",
+      "empty": "Activate a trademark from your Portfolio, or add another one here."
     }
   },
   "stages": {
@@ -4487,6 +4493,12 @@
       "two": "2 accounts found",
       "few": "{n} accounts found",
       "many": "{n} accounts found"
+    },
+    "dashboard.waiting.title": {
+      "one": "1 trademark is in your account and not active yet",
+      "two": "2 trademarks are in your account and not active yet",
+      "few": "{n} trademarks are in your account and not active yet",
+      "many": "{n} trademarks are in your account and not active yet"
     }
   }
 }

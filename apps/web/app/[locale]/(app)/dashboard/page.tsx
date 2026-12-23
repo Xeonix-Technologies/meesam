@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
 import { calendarMine } from "@/lib/calendar";
-import { dashboard } from "@/lib/records";
+import { dashboard, listPortfolio } from "@/lib/records";
 import { unreadByRecord } from "@/lib/messages";
 import { cookies } from "next/headers";
 import { passAddressee, passPreview } from "@/lib/pass";
@@ -108,10 +108,18 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   );
 
   if (total === 0) {
+    // trademarks that are loaded but not active are not counted above: say so instead of "No trademarks yet"
+    const waiting = (await listPortfolio(session)).filter((r) => !r.activated_at && !r.terminal).length;
     return (
       <>
         {head}
-        <Empty title={t("dashboard.emptyTitle")} body={t("dashboard.empty")} actions={<form method="post" action="/api/intake/start" encType="multipart/form-data" className="quick-add"><input type="hidden" name="locale" value={locale} /><FileDrop kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} auto busyHint={t("common.dropBusy")} hint={t("dashboard.quickAdd")} name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /><p className="ms-cap"><a className="ms-link" href={`/${locale}/records/new`}>{t("dashboard.quickAddByHand")}</a></p></form>} />
+        {waiting > 0 ? (
+          <div className="ms-note ms-note--info" role="status">
+            <div className="ms-note__t">{t("dashboard.waiting.title", { n: waiting })}</div>
+            <div>{t("dashboard.waiting.body")} <Link href={`/${locale}/records`} className="ms-link">{t("dashboard.openPortfolio")}</Link></div>
+          </div>
+        ) : null}
+        <Empty title={t(waiting > 0 ? "dashboard.waiting.emptyTitle" : "dashboard.emptyTitle")} body={t(waiting > 0 ? "dashboard.waiting.empty" : "dashboard.empty")} actions={<form method="post" action="/api/intake/start" encType="multipart/form-data" className="quick-add"><input type="hidden" name="locale" value={locale} /><FileDrop kb={t("common.fileKb", { n: "{n}" })} mb={t("common.fileMb", { n: "{n}" })} auto busyHint={t("common.dropBusy")} hint={t("dashboard.quickAdd")} name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required /><p className="ms-cap"><a className="ms-link" href={`/${locale}/records/new`}>{t("dashboard.quickAddByHand")}</a></p></form>} />
         <Panel title={t("dashboard.notices")}>{backupNote}<p className="ms-sub">{t("dashboard.noticePilot")}</p></Panel>
       </>
     );

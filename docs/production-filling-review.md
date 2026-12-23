@@ -56,3 +56,21 @@ The readable copy for him is the Claude Doc "Meesam — Filling production once:
 3. The filling, on his word, in one transaction: either all of it arrives or none.
 4. A count page for him: bulletins, marks, notices, pictures on staging and on production, side by side.
 5. After it, production's own watch runs on what arrived only for trademarks activated on production; no alert is e-mailed for a past issue (ruling of 29 Nov 2026).
+
+## 7. Build notes (started 23 Dec 2026, on the Founder's "Start building the filling")
+
+Found on mapping the tables that cross:
+
+1. **Who did it.** Almost every table that crosses records the staff login that made the decision or added the file
+   (`core.app_user`). Staging's staff logins do not exist on production and logins never cross. The filling therefore
+   carries the work and leaves "who" empty, with a note on each carried row that it came from staging's filling and when.
+   RULING NEEDED: or name one production System Administrator as the one who brought it in.
+2. **A published mark's ties to an account** (`watch.published_mark` points at `core.account`, `core.record`): never carried;
+   production works its own ties out from the trademarks activated there.
+3. **`watch.read_part` hangs on `watch.read_run`**, a log that was to stay on staging: the runs of the issues that cross
+   are carried with them, as the record of how each issue was read.
+4. **Order:** sources and register, then issues, marks, notices, parts, pictures; then readings and e-mails; then the
+   staff's reference work; then the bench. Each row keeps its staging identifier, so a second run adds nothing twice.
+5. **Files:** bulletin files and pictures are copied from staging's storage to production's; a row whose file did not
+   arrive is not carried.
+6. **Where the Founder decided the agent waits** (23 Dec: "B"): his agent is invited after the filling.

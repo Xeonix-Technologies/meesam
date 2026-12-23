@@ -1,6 +1,6 @@
 # Filling production once from staging: what crosses and what does not (for the Founder's review)
 
-Status: **draft for review, 23 Dec 2026. Nothing has been built or run.** Founder ruling 22 Dec 2026: "go for C".
+Status: **reviewed by the Founder 23 Dec 2026, every question ruled. Being built on staging; nothing has run on production.** Founder ruling 22 Dec 2026: "go for C".
 Production is filled one time, on his word, with staging's published data and staff reference work.
 Every account, trademark, client, document, alert and answer is left out. The step is reviewed before it runs.
 
@@ -38,14 +38,13 @@ A reading of a "?" whose only source is a holder's confirmation is left out with
 ## 4. Left out (staging's own working data)
 
 Fetch and read logs (`watch.fetch_run`, `watch.fetch_incident`, `watch.read_run`, `watch.comparison_run`, `watch.logo_run`,
-`watch.meaning_run`), the publications inbox (`watch.mail_intake`), the test bench (`watch.bench_*`, `watch.eval_pair`,
-`watch.label_pair`, `watch.read_test`), and the Figures page's saved state.
+`watch.meaning_run`), the publications inbox (`watch.mail_intake`), `watch.read_test`, and the Figures page's saved state. (The test bench crosses: Section 5.)
 
 ## 5. The Founder's answers (23 Dec 2026)
 
 1. **Contact details staff added for a printed name** (`watch.agent_contact`): "Cross".
-2. **The test bench:** open. He asked why it was proposed to stay; answered in chat (it measures changes before they reach production, holds nothing production's watch reads, and two benches would drift apart).
-3. **Other registries' bulletins:** "on pilot only UAE, more later". The UAE's only.
+2. **The test bench:** "C": everything crosses (`watch.bench_*`, `watch.eval_pair`, `watch.label_pair`, with the public sets' pictures and the UAE pairs judged by staff). He asked "Are you sure we will not need the test bench anymore?"; it is needed, and production then also holds a second copy.
+3. **Other registries' bulletins:** "on pilot only UAE, more later"; asked whether staging's bulletins of the other registries should cross too, paused: "No". They stay on staging; what production already holds of them stays, paused; nothing is removed.
 4. **Issues production already holds:** "leave them". Only the issues it lacks are added.
 
 The readable copy for him is the Claude Doc "Meesam — Filling production once: review list".

@@ -1656,7 +1656,7 @@
         "inviteWithdrawn": "Invitation withdrawn; its link no longer works.",
         "closed": "The account is closed. It is listed under Closed accounts and can be reopened for 30 days.",
         "reopened": "The account is open again.",
-        "reopenedLeft": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts."
+        "reopenedLeft": "The account is open again. {n} trademarks came back not active: their numbers are now on active trademarks of other accounts."
       },
       "errors": {
         "noteRequired": "A rejection needs a note telling the account what to correct.",
@@ -1705,7 +1705,7 @@
       },
       "closed": {
         "title": "Closed accounts",
-        "sub": "Accounts closed in the last 30 days. Reopening brings back the logins and the trademarks. It does not bring back appointments, and a trademark whose number another account has activated meanwhile stays out.",
+        "sub": "Accounts closed in the last 30 days. Reopening brings back the logins and every trademark. A trademark whose number another account has activated meanwhile comes back as a copy that is not active. Appointments do not come back: the two parties appoint each other again.",
         "reopen": "Reopen",
         "until": "can be reopened until {date}",
         "by": {
@@ -4477,10 +4477,10 @@
       "many": "{n} trademarks"
     },
     "admin.accounts.saved.reopenedLeft": {
-      "one": "The account is open again. 1 trademark stayed out: its number is now on an active trademark of another account.",
-      "two": "The account is open again. 2 trademarks stayed out: their numbers are now on active trademarks of other accounts.",
-      "few": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts.",
-      "many": "The account is open again. {n} trademarks stayed out: their numbers are now on active trademarks of other accounts."
+      "one": "The account is open again. 1 trademark came back not active: its number is now on an active trademark of another account.",
+      "two": "The account is open again. 2 trademarks came back not active: their numbers are now on active trademarks of other accounts.",
+      "few": "The account is open again. {n} trademarks came back not active: their numbers are now on active trademarks of other accounts.",
+      "many": "The account is open again. {n} trademarks came back not active: their numbers are now on active trademarks of other accounts."
     },
     "admin.accounts.find.shown": {
       "one": "1 account found",

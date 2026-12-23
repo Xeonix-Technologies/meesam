@@ -61,10 +61,10 @@ UPDATE core.record SET application_no = '2470001', activated_at = now() WHERE id
 
 DO $$ DECLARE n integer; code text := ''; BEGIN
   n := platform.fn_staff_account_reopen('00000000-0000-0000-0000-000000247a00');
-  ASSERT n = 1, 'the trademark whose number another account activated stays out: ' || n;
+  ASSERT n = 1, 'one trademark comes back not active, its number being active elsewhere now (0248): ' || n;
   ASSERT (SELECT removed_at IS NULL FROM core.account WHERE id = '00000000-0000-0000-0000-000000247a00'), 'the account is open again';
   ASSERT (SELECT status = 'active' FROM core.app_user WHERE id = '00000000-0000-0000-0000-000000247c00'), 'its login works again';
-  ASSERT (SELECT removed_at IS NOT NULL FROM core.record WHERE id = '00000000-0000-0000-0000-000000247e01'), 'that trademark did not come back';
+  ASSERT (SELECT removed_at IS NULL AND activated_at IS NULL FROM core.record WHERE id = '00000000-0000-0000-0000-000000247e01'), 'that trademark came back as a copy that is not active (0248)';
   ASSERT (SELECT status = 'ended' FROM core.appointment WHERE id = '00000000-0000-0000-0000-000000247b01'), 'the appointment stays ended';
   BEGIN PERFORM platform.fn_staff_account_reopen('00000000-0000-0000-0000-000000247a00'); EXCEPTION WHEN OTHERS THEN code := SQLSTATE; END;
   ASSERT code = 'P0002', 'an open account is not reopened: ' || code;

@@ -146,6 +146,7 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
         await run(`SET LOCAL session_replication_role = replica`);
         await run(`CREATE TEMP TABLE _map_registry (src uuid PRIMARY KEY, dst uuid NOT NULL) ON COMMIT DROP`);
         await run(`CREATE TEMP TABLE _map_source (src uuid PRIMARY KEY, dst uuid NOT NULL) ON COMMIT DROP`);
+        await run(`CREATE TEMP TABLE _map_pair (src uuid PRIMARY KEY, dst uuid NOT NULL) ON COMMIT DROP`);
         const regs = await src.unsafe(`SELECT id, code FROM registry.registry`);
         await tx.execute(sql`INSERT INTO _map_registry SELECT (j ->> 'id')::uuid, g.id FROM jsonb_array_elements(${JSON.stringify(regs)}::jsonb) j JOIN registry.registry g ON g.code = j ->> 'code'`);
         const srcs = await src.unsafe(`SELECT s.id, g.code, s.stream::text AS stream FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id`);
@@ -190,6 +191,8 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
               steps.push(`UPDATE _f SET ${q(one)} = m.dst FROM ${ref === "registry.registry" ? "_map_registry" : "_map_source"} m WHERE _f.${q(one)} = m.src`);
               translated.add(one); rep.changed.push(`${one}: translated`);
             }
+            // a bench pair this side already holds under another identifier (the public sets come by migration on both sides): what points at it follows it
+            if (one && ref === "watch.bench_pair") { steps.push(`UPDATE _f SET ${q(one)} = m.dst FROM _map_pair m WHERE _f.${q(one)} = m.src`); rep.changed.push(`${one}: translated`); }
             if (f.refSchema === "watch" && f.refTable === p.table) continue;   // a row that points at another row of its own table
             const crosses = (f.refSchema === "watch" && (planned.has(f.refTable) || f.refTable === "publication_source")) || f.refSchema === "registry";
             if (crosses || !f.nullable) {
@@ -200,6 +203,8 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
               rep.changed.push(`${f.cols.join(", ")}: kept where ${ref} has it here, else left empty`);
             }
           }
+          // the first list of weak words is written by a migration on both sides: its line is not added a second time
+          if (p.table === "weak_words_change") steps.push(`DELETE FROM _f WHERE EXISTS (SELECT 1 FROM watch.weak_words_change w WHERE w.version = _f.version)`);
           const insertable = cols.filter((c) => !c.generated && srcCols.has(String(c.name))).map((c) => q(String(c.name))).join(", ");
           const overriding = cols.some((c) => c.identity) ? " OVERRIDING SYSTEM VALUE" : "";
           rep.files = [...cols.filter((c) => FILE_COLUMN.test(String(c.name))).map((c) => String(c.name)), ...(JSON_FILE_KEYS[p.table] ?? []).map(([c, k]) => `${c}.${k}`)];
@@ -217,6 +222,20 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
             rep.added += Number(res.count ?? 0);
           }
           rep.already_here_or_left_out = rep.read - rep.added;
+          if (p.table === "bench_pair") {
+            const pairs = await src.unsafe(`SELECT id, source, ref FROM watch.bench_pair WHERE ref IS NOT NULL`);
+            for (let i = 0; i < pairs.length; i += 5000) {
+              await tx.execute(sql`INSERT INTO _map_pair SELECT (j ->> 'id')::uuid, b.id FROM jsonb_array_elements(${JSON.stringify(pairs.slice(i, i + 5000))}::jsonb) j
+                                     JOIN watch.bench_pair b ON b.source = j ->> 'source' AND b.ref = j ->> 'ref' WHERE b.id <> (j ->> 'id')::uuid ON CONFLICT DO NOTHING`);
+            }
+          }
+          if (p.table === "engine_config") {
+            // the levels in force must be the same on both sides after the filling; said plainly either way
+            const there = await src.unsafe(`SELECT version, md5(rules::text) AS h FROM watch.engine_config ORDER BY version DESC LIMIT 1`);
+            const here = await run(`SELECT version, md5(rules::text) AS h FROM watch.engine_config ORDER BY version DESC LIMIT 1`);
+            report.notes.push(there[0]?.h === here[0]?.h ? `levels in force: the same on both sides (version ${String(here[0]?.version)})`
+              : `LEVELS IN FORCE DIFFER: here version ${String(here[0]?.version)}, staging version ${String(there[0]?.version)}; to be settled before the filling`);
+          }
           for (const c of cols) if (c.seq) await run(`SELECT setval('${String(c.seq)}', GREATEST((SELECT COALESCE(max(${q(String(c.name))}), 1) FROM watch.${q(p.table)}), 1))`);
           await db.execute(sql`UPDATE platform.filling_run SET report = ${JSON.stringify(report)}::jsonb WHERE id = ${runId}::uuid`);
           log("info", "fill.table", { table: p.table, read: rep.read, added: rep.added, rehearsal });

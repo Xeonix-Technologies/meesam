@@ -86,10 +86,15 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
   const finish = async (ok: boolean, error: string | null) => {
     await db.execute(sql`UPDATE platform.filling_run SET finished_at = now(), ok = ${ok}, error = ${error}, report = ${JSON.stringify(report)}::jsonb WHERE id = ${runId}::uuid`);
   };
+  // staging's database: either one link, or its parts (the password is then the only secret to carry across)
   const url = process.env.FILL_SOURCE_DATABASE_URL;
-  if (!url) { await finish(false, "FILL_SOURCE_DATABASE_URL is not set on the worker"); return; }
-  // over the public address the link is encrypted; inside one environment's private network it need not be
-  const src = postgres(url, { max: 2, prepare: false, onnotice: () => {}, ssl: /\.railway\.internal[:/]/.test(url) ? false : "require", connection: { default_transaction_read_only: "on" } as never });
+  const host = process.env.FILL_SOURCE_PGHOST; const password = process.env.FILL_SOURCE_PGPASSWORD;
+  if (!url && !(host && password)) { await finish(false, "the link to staging's database is not set on the worker (FILL_SOURCE_PGHOST and FILL_SOURCE_PGPASSWORD, or FILL_SOURCE_DATABASE_URL)"); return; }
+  // over a public address the link is encrypted; inside one environment's private network it need not be
+  const inside = /\.railway\.internal([:/]|$)/.test(url ?? host ?? "");
+  const opts = { max: 2, prepare: false, onnotice: () => {}, ssl: inside ? false : ("require" as const), connection: { default_transaction_read_only: "on" } as never };
+  const src = url ? postgres(url, opts)
+    : postgres({ ...opts, host: host!, port: Number(process.env.FILL_SOURCE_PGPORT ?? 5432), user: process.env.FILL_SOURCE_PGUSER ?? "postgres", password: password!, database: process.env.FILL_SOURCE_PGDATABASE ?? "railway" });
   try {
     // the two sides must be at the same migration: a column one side lacks would arrive empty
     const mine = (await db.execute(sql`SELECT max(name) AS name FROM platform.schema_migration`)) as unknown as Array<{ name: string }>;

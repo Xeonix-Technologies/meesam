@@ -70,7 +70,7 @@ export default async function AdminFilling({ params, searchParams }: { params: P
           <div className="ops-table"><Table head={[t("admin.filling.cols.table"), t("admin.filling.cols.read"), t("admin.filling.cols.added"), t("admin.filling.cols.rest"), t("admin.filling.cols.changed")]}>
             {shown.report.tables.map((x) => (
               <tr key={x.table}>
-                <td><code>{x.table}</code></td>
+                <td style={{ whiteSpace: "nowrap" }}><code>{x.table}</code></td>
                 <td className="num">{x.read}</td>
                 <td className="num">{x.added}</td>
                 <td className="num">{x.already_here_or_left_out}</td>

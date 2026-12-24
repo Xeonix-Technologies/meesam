@@ -1,6 +1,11 @@
 import postgres from "postgres";
 import { sql } from "drizzle-orm";
-import { bucketConfig, getObject, hasObject, putObject, vaultConfig, type Db, type Job, type VaultConfig } from "@meesam/db";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { bucketConfig, getObjectFile, hasObject, putObjectFile, vaultConfig, type Db, type Job, type VaultConfig } from "@meesam/db";
 
 /**
  * The one-time filling of production from staging (Founder rulings 22 and 23 Dec 2026; docs/production-filling-review.md).
@@ -117,8 +122,7 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
             const k = keys[i++]; if (k === undefined) return;
             try {
               if (await hasObject(to, k)) { report.files!.here += 1; continue; }
-              const o = await getObject(from, k);
-              await putObject(to, k, o.body, o.contentType ?? "application/octet-stream");
+              await copyFile(from, to, k);
               report.files!.copied += 1;
             } catch (e) { report.files!.missing += 1; log("error", "fill.file", { key: k, message: (e as Error).message }); }
             if ((report.files!.copied + report.files!.here) % 500 === 0) await db.execute(sql`UPDATE platform.filling_run SET report = ${JSON.stringify(report)}::jsonb WHERE id = ${runId}::uuid`);
@@ -224,6 +228,23 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
     await finish(false, (err.cause?.message ?? err.message).slice(0, 600));
   } finally {
     await src.end({ timeout: 5 }).catch(() => undefined);
+  }
+}
+
+const TYPES: Record<string, string> = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", zip: "application/zip", json: "application/json", txt: "text/plain", xml: "application/xml", html: "text/html" };
+
+/** One file from staging's bucket to this one, through a file on disk: a bulletin can be hundreds of megabytes and is never held in memory. */
+async function copyFile(from: VaultConfig, to: VaultConfig, key: string): Promise<void> {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "fill-"));
+  const file = path.join(dir, "f");
+  try {
+    await getObjectFile(from, key, file);
+    const size = (await stat(file)).size;
+    const hash = createHash("sha256");
+    await new Promise<void>((resolve, reject) => { const r = createReadStream(file); r.on("data", (c) => hash.update(c)); r.on("end", () => resolve()); r.on("error", reject); });
+    await putObjectFile(to, key, file, size, hash.digest("hex"), TYPES[key.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 }
 

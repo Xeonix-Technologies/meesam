@@ -154,6 +154,7 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
                                JOIN registry.registry g ON g.code = j ->> 'code' JOIN watch.publication_source s ON s.registry_id = g.id AND s.stream::text = j ->> 'stream'`);
         await tx.execute(sql`SELECT watch.ensure_published_mark_partitions(g.id, 1) FROM registry.registry g WHERE g.code = ${code}`);
         const planned = new Set(PLAN.map((p) => p.table));
+        let levelsVersion: number | null = null;
 
         for (const p of PLAN) {
           const rep: TableReport = { table: p.table, read: 0, added: 0, already_here_or_left_out: 0, changed: [], files: [] };
@@ -204,7 +205,12 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
             }
           }
           // the first list of weak words is written by a migration on both sides: its line is not added a second time
-          if (p.table === "weak_words_change") steps.push(`DELETE FROM _f WHERE EXISTS (SELECT 1 FROM watch.weak_words_change w WHERE w.version = _f.version)`);
+          if (p.table === "weak_words_change") {
+            // the migration's own line is the oldest on both sides; a later change was made on a staff page and belongs to the levels just added
+            steps.push(`DELETE FROM _f WHERE changed_by IS NULL AND EXISTS (SELECT 1 FROM watch.weak_words_change w WHERE w.changed_by IS NULL)`);
+            if (levelsVersion !== null) steps.push(`UPDATE _f SET version = ${levelsVersion}`);
+            else steps.push(`DELETE FROM _f WHERE NOT EXISTS (SELECT 1 FROM watch.engine_config c WHERE c.version = _f.version)`);
+          }
           const insertable = cols.filter((c) => !c.generated && srcCols.has(String(c.name))).map((c) => q(String(c.name))).join(", ");
           const overriding = cols.some((c) => c.identity) ? " OVERRIDING SYSTEM VALUE" : "";
           rep.files = [...cols.filter((c) => FILE_COLUMN.test(String(c.name))).map((c) => String(c.name)), ...(JSON_FILE_KEYS[p.table] ?? []).map(([c, k]) => `${c}.${k}`)];
@@ -230,13 +236,21 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
             }
           }
           if (p.table === "engine_config") {
-            // the levels in force must be the same on both sides after the filling; said plainly either way
-            const there = await src.unsafe(`SELECT version, md5(rules::text) AS h FROM watch.engine_config ORDER BY version DESC LIMIT 1`);
+            // The levels in force cross. Versions are numbered apart on the two sides (a change made on a staff page takes
+            // the next number there, a migration the next number here), so a number says nothing: the contents are compared,
+            // and where they differ staging's levels in force become a new version here.
+            const there = await src.unsafe(`SELECT version, engine, rules::text AS rules, md5(rules::text) AS h FROM watch.engine_config ORDER BY version DESC LIMIT 1`);
             const here = await run(`SELECT version, md5(rules::text) AS h FROM watch.engine_config ORDER BY version DESC LIMIT 1`);
-            report.notes.push(there[0]?.h === here[0]?.h ? `levels in force: the same on both sides (version ${String(here[0]?.version)})`
-              : `LEVELS IN FORCE DIFFER: here version ${String(here[0]?.version)}, staging version ${String(there[0]?.version)}; to be settled before the filling`);
+            if (there[0] && there[0].h !== here[0]?.h) {
+              const made = (await tx.execute(sql`INSERT INTO watch.engine_config (version, engine, rules)
+                 SELECT COALESCE(max(version), 0) + 1, ${String(there[0].engine)}, ${String(there[0].rules)}::jsonb FROM watch.engine_config RETURNING version`)) as unknown as Array<{ version: number }>;
+              levelsVersion = Number(made[0]?.version);
+              rep.added += 1;
+              report.notes.push(`levels in force: they differed (here version ${String(here[0]?.version)}, staging version ${String(there[0].version)}); staging's are added here as version ${levelsVersion}`);
+            } else {
+              report.notes.push(`levels in force: the same on both sides (version ${String(here[0]?.version)})`);
+            }
           }
-          for (const c of cols) if (c.seq) await run(`SELECT setval('${String(c.seq)}', GREATEST((SELECT COALESCE(max(${q(String(c.name))}), 1) FROM watch.${q(p.table)}), 1))`);
           await db.execute(sql`UPDATE platform.filling_run SET report = ${JSON.stringify(report)}::jsonb WHERE id = ${runId}::uuid`);
           log("info", "fill.table", { table: p.table, read: rep.read, added: rep.added, rehearsal });
         }

@@ -88,7 +88,8 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
   };
   const url = process.env.FILL_SOURCE_DATABASE_URL;
   if (!url) { await finish(false, "FILL_SOURCE_DATABASE_URL is not set on the worker"); return; }
-  const src = postgres(url, { max: 2, prepare: false, onnotice: () => {}, connection: { default_transaction_read_only: "on" } as never });
+  // over the public address the link is encrypted; inside one environment's private network it need not be
+  const src = postgres(url, { max: 2, prepare: false, onnotice: () => {}, ssl: /\.railway\.internal[:/]/.test(url) ? false : "require", connection: { default_transaction_read_only: "on" } as never });
   try {
     // the two sides must be at the same migration: a column one side lacks would arrive empty
     const mine = (await db.execute(sql`SELECT max(name) AS name FROM platform.schema_migration`)) as unknown as Array<{ name: string }>;

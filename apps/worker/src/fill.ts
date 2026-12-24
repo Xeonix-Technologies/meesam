@@ -123,6 +123,7 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
         report.notes.push(`files: a sample of ${Math.min(5, keys.length)} was looked for; a rehearsal copies none`);
       } else {
         let i = 0;
+        const absent: string[] = [];
         const one = async () => {
           for (;;) {
             const k = keys[i++]; if (k === undefined) return;
@@ -130,11 +131,19 @@ export async function runFill(db: Db, job: Job, log: Log): Promise<void> {
               if (await hasObject(to, k)) { report.files!.here += 1; continue; }
               await copyFile(from, to, k);
               report.files!.copied += 1;
-            } catch (e) { report.files!.missing += 1; log("error", "fill.file", { key: k, message: (e as Error).message }); }
+            } catch (e) {
+              // a file staging's own storage does not hold cannot be brought: it is named and does not stop the filling;
+              // a file that is there and would not copy does
+              let there = true;
+              try { there = await hasObject(from, k); } catch { there = true; }
+              if (there) { report.files!.missing += 1; } else { absent.push(k); }
+              log("error", "fill.file", { key: k, there, message: (e as Error).message });
+            }
             if ((report.files!.copied + report.files!.here) % 500 === 0) await db.execute(sql`UPDATE platform.filling_run SET report = ${JSON.stringify(report)}::jsonb WHERE id = ${runId}::uuid`);
           }
         };
         await Promise.all(Array.from({ length: 12 }, () => one()));
+        if (absent.length) report.notes.push(`${absent.length} file(s) named on staging are not in staging's own storage and could not be brought: ${absent.slice(0, 5).join(", ")}${absent.length > 5 ? " …" : ""}`);
         if (report.files.missing > 0) { await finish(false, `${report.files.missing} files could not be copied; nothing was added to the database`); return; }
       }
     }

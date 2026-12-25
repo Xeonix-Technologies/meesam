@@ -3946,9 +3946,9 @@
     "footnote": "Meesam compares the wording of marks: spelling, sound, shared words, and Arabic against Latin. It also compares their pictures. Words inside a logo and the meaning of a wording are compared only for the issues where Meesam has read them, so such a likeness may be missed. Likeness bands: Very high 90% and above, High 80 to 89%, Medium 60 to 79%; weaker matches (40 to 59%) are listed on each trademark's Watch tab. An alert describes a likeness; it is not legal advice.",
     "pending": {
       "title": "Publications still under review",
-      "unread": "{registry}, issue {issue} of {date}: received, being read.",
       "review": "{registry}, issue {issue} of {date}: under review, {n} marks ({waiting} still to verify).",
-      "note": "Alerts from these publications appear as each mark is verified."
+      "note": "Marks published in an issue that is not read yet are not compared with your trademarks. Alerts appear once an issue is read and each mark is verified.",
+      "unreadGroup": "{registry}: {n} issues received and not read yet (issue {first} of {firstDate} to issue {last} of {lastDate})."
     },
     "classSame": "Same class: {classes}",
     "classesSame": "Same classes: {classes}",
@@ -4557,6 +4557,12 @@
       "two": "2 trademarks are in your account and not active yet",
       "few": "{n} trademarks are in your account and not active yet",
       "many": "{n} trademarks are in your account and not active yet"
+    },
+    "alerts.pending.unreadGroup": {
+      "one": "{registry}: 1 issue received and not read yet (issue {last} of {lastDate}).",
+      "two": "{registry}: 2 issues received and not read yet (issue {first} of {firstDate} and issue {last} of {lastDate}).",
+      "few": "{registry}: {n} issues received and not read yet (issue {first} of {firstDate} to issue {last} of {lastDate}).",
+      "many": "{registry}: {n} issues received and not read yet (issue {first} of {firstDate} to issue {last} of {lastDate})."
     }
   }
 }

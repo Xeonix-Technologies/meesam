@@ -39,6 +39,13 @@ export default async function Alerts({ params, searchParams }: { params: Promise
     return a.reasons.map((r) => t(`alerts.reasons.${r.code}${(r as { weak?: boolean }).weak ? "_weak" : ""}`, { script: r.script ? t(`alerts.script.${r.script}`) : "", pct: typeof r.score === "number" ? Math.round(r.score * 100) : 0, word: r.word ?? "" }));
   };
   const hidden = (a: AlertRow) => <><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={a.id} /><input type="hidden" name="view" value={view} /></>;
+  // Issues received and not read yet are told in one line per registry (25 Dec 2026): twenty lines pushed the alerts
+  // off the page, and "being read" was not true of an issue whose reading has not been started.
+  const day = (d: string | null) => (d ? formatDate(d, locale) : "—");
+  const unreadGroups = [...new Set(pending.filter((p) => p.marks === 0).map((p) => p.registry_code))].map((registry) => {
+    const of = pending.filter((p) => p.marks === 0 && p.registry_code === registry).sort((x, y) => (x.published_on ?? "").localeCompare(y.published_on ?? ""));
+    return { registry, n: of.length, first: of[0]!, last: of[of.length - 1]! };
+  });
   return (
     <>
       <PageHead title={t("alerts.title")} sub={t("alerts.sub")} />
@@ -47,9 +54,10 @@ export default async function Alerts({ params, searchParams }: { params: Promise
       {pending.length ? (
         <div className="ms-note ms-note--info" role="status"><div>
           <div className="ms-note__t">{t("alerts.pending.title")}</div>
-          <ul className="al-pending">{pending.map((p) => <li key={`${p.registry_code}-${p.issue_no}`}>{p.marks === 0
-            ? t("alerts.pending.unread", { registry: p.registry_code, issue: p.issue_no, date: p.published_on ? formatDate(p.published_on, locale) : "—" })
-            : t("alerts.pending.review", { registry: p.registry_code, issue: p.issue_no, date: p.published_on ? formatDate(p.published_on, locale) : "—", n: p.marks, waiting: p.waiting })}</li>)}</ul>
+          <ul className="al-pending">
+            {unreadGroups.map((g) => <li key={`u-${g.registry}`}>{t("alerts.pending.unreadGroup", { n: g.n, registry: g.registry, first: g.first.issue_no, firstDate: day(g.first.published_on), last: g.last.issue_no, lastDate: day(g.last.published_on) })}</li>)}
+            {pending.filter((p) => p.marks > 0).map((p) => <li key={`${p.registry_code}-${p.issue_no}`}>{t("alerts.pending.review", { registry: p.registry_code, issue: p.issue_no, date: day(p.published_on), n: p.marks, waiting: p.waiting })}</li>)}
+          </ul>
           <div>{t("alerts.pending.note")}</div>
         </div></div>
       ) : null}

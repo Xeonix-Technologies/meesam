@@ -56,8 +56,11 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     await rm(dir, { recursive: true, force: true });
     // where the source's settings say so, the complete marks need no person (Founder ruling 24 Nov 2026: the UAE starts with a person)
     if (status !== "failed") {
-      const a = await q<{ n: number }>(sql`SELECT watch.fn_read_run_accept(${id}::uuid) AS n`).catch(() => []);
-      log("info", "read_run.accepted", { id, accepted: Number(a[0]?.n ?? 0) });
+      // a failure here used to pass in silence, and the marks stayed "waiting" with no reason given (seen 25 Dec 2026): it is now said on the run
+      let why: string | null = null;
+      const a = await q<{ n: number }>(sql`SELECT watch.fn_read_run_accept(${id}::uuid) AS n`).catch((e: Error & { cause?: { message?: string } }) => { why = (e.cause?.message ?? e.message ?? "unknown").slice(0, 500); return [] as Array<{ n: number }>; });
+      if (why) await q(sql`UPDATE watch.read_run SET error = COALESCE(error, ${`The marks were read, but the complete ones could not be accepted without a person: ${why}`}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
+      log(why ? "error" : "info", "read_run.accepted", { id, accepted: Number(a[0]?.n ?? 0), why });
     }
     if (marks > 0 && marks <= 300) await q(sql`SELECT platform.enqueue_job('watch.mark_pages', jsonb_build_object('issue_id', ${r.issue_id}::uuid), now(), ${`watch.mark_pages:${r.issue_id}`})`);
     // the picture of each mark is cut out afterwards, where the source's settings say which image it is

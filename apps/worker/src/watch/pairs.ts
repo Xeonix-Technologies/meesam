@@ -4,7 +4,7 @@
  * "label, value, the same value in the other language", a table of goods by class, and a closing sentence that
  * states the time to oppose and its last day. The file gives every Arabic letter as a piece of its own, in the form
  * it has on the page and in the order it stands there, so a line is put together here: pieces into words by the
- * room between them, a run of Arabic turned round, the page forms of the letters back to the letters themselves.
+ * shape of each letter and the room between them, a run of Arabic turned round, the page forms of the letters back to the letters themselves.
  *
  * Nothing about a registry is written here. The line a notice opens with, the labels, where the value column
  * begins and ends, the heading and the columns of the table, the closing sentence and what is taken from it all
@@ -15,6 +15,11 @@
 import { tight, type Entry, type FormSpec, type LPage, type LWord } from "./labels.js";
 
 const AR = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+/**
+ * The shapes of a letter that joins the letter after it (its form at the start or in the middle of a word). After
+ * such a shape the word goes on, however much room the page leaves; after any other shape only the room tells.
+ */
+const JOINS_ON = new Set([..."\uFE77\uFE79\uFE7B\uFE7D\uFE7F\uFE8B\uFE8C\uFE91\uFE92\uFE97\uFE98\uFE9B\uFE9C\uFE9F\uFEA0\uFEA3\uFEA4\uFEA7\uFEA8\uFEB3\uFEB4\uFEB7\uFEB8\uFEBB\uFEBC\uFEBF\uFEC0\uFEC3\uFEC4\uFEC7\uFEC8\uFECB\uFECC\uFECF\uFED0\uFED3\uFED4\uFED7\uFED8\uFEDB\uFEDC\uFEDF\uFEE0\uFEE3\uFEE4\uFEE7\uFEE8\uFEEB\uFEEC\uFEF3\uFEF4\uFB58\uFB59\uFB7C\uFB7D\uFB90\uFB91\uFB94\uFB95\uFBFE\uFBFF"]);
 const NEUTRAL = /^[\s.,،؛:;()\-\/'"«»!?؟ـ0-9٠-٩%&+]+$/;
 
 /** what the settings of a "pairs" form add to FormSpec */
@@ -24,8 +29,8 @@ export interface PairsSpec {
   /** the opening sentence: each field is what stands after `after` and before `before` (both written without spaces) */
   /** `half: "other"`: taken from the other language's half of the sentence (the words at or after `other_from`) */
   opening?: Array<{ field: string; after: string; before?: string; half?: "near" | "other" }>;
-  /** the table: a pattern that tells a line of its heading (tested against the whole line written without spaces) and its columns from the left */
-  table?: { head: string; columns: Array<{ field: string; to: number }> };
+  /** the table: a pattern that tells a line of its heading (tested against the whole line written without spaces) and its columns from the left (`rtl`: a column set from the right) */
+  table?: { head: string; columns: Array<{ field: string; to: number; rtl?: boolean }> };
   /** taken from the closing sentence (written without spaces): the first group of each pattern */
   closing?: Array<{ field: string; pattern: string }>;
   /** a field left empty takes the value of another (the name printed in one language only) */
@@ -54,10 +59,12 @@ function linesOf(words: LWord[], tolerance: number): Line[] {
 const letters = (s: string) => s.normalize("NFKC");
 
 /**
- * Words standing on one line, as they are read. Pieces closer than `gap` are one word. A run of Arabic pieces (with
+ * Words standing on one line, as they are read. Arabic pieces closer than `gap` of a letter's height are one word
+ * (measured on issue 358: up to 9% of the height inside a word, the widest after ر or ز before ي; 11% and more
+ * between two words). A run of Arabic pieces (with
  * the marks and figures between them) is read from its right end; Latin words and figures keep their own order.
  */
-export function textOf(words: LWord[], gap = 1.8): string {
+export function textOf(words: LWord[], rtl = false, gap = 0.105): string {
   const ws = [...words].sort((a, b) => a.x - b.x);
   // pagesOf turned every piece that holds an Arabic letter round; a single letter is unchanged, a longer piece is turned back
   const piece = (w: LWord) => (AR.test(w.t) && w.t.length > 1 ? [...w.t].reverse().join("") : w.t);
@@ -72,21 +79,39 @@ export function textOf(words: LWord[], gap = 1.8): string {
     const d = prev ? w.x - prev.x2 : 99;
     const arNow = AR.test(t); const neutralNow = NEUTRAL.test(t);
     const join = last !== undefined && prev !== null && (
-      last.ar && arNow && !last.endsNeutral ? d < gap
-        : (last.ar || arNow) && (neutralNow || last.endsNeutral) && (last.ar || last.neutral) && (arNow || neutralNow) ? d < gap * 0.65
+      last.ar && arNow && !last.endsNeutral ? d < gap * w.h || (d < 0.3 * w.h && t.length === 1 && JOINS_ON.has(t))
+        : (last.ar || arNow) && (neutralNow || last.endsNeutral) && (last.ar || last.neutral) && (arNow || neutralNow) ? d < 0.087 * w.h
           : d < 0.3);
     if (last && join) { last.t += t; last.x2 = w.x2; last.ar = last.ar || arNow; last.neutral = last.neutral && neutralNow; last.endsNeutral = neutralNow; }
     else toks.push({ t, ar: arNow, neutral: neutralNow, endsNeutral: neutralNow, x: w.x, x2: w.x2 });
     prev = w;
   }
-  // runs: Arabic tokens, with the neutral ones standing between two of them
+  // a bracket inside a run read from the right opens where it seems to close
+  const mirror = (t: string) => t.replace(/[()\[\]]/g, (c) => (({ "(": ")", ")": "(", "[": "]", "]": "[" }) as Record<string, string>)[c] ?? c);
+  const hasLatin = (t: string) => /[A-Za-zÀ-ɏ]/.test(t);
+  // a line set from the right (the Arabic half of the page, an Arabic column) is read from its right end as a whole: a figure at
+  // its left end comes last ("... في الفئة 38"), and a run of Latin words inside it keeps its own order. A line set from the
+  // left that holds Arabic (the English half) keeps its order, and only each run of Arabic is turned
+  if (rtl) {
+    const rev = [...toks].reverse();
+    const parts: string[] = [];
+    for (let i = 0; i < rev.length; i++) {
+      const x = rev[i]!;
+      if (x.ar) { parts.push(mirror([...x.t].reverse().join(""))); continue; }
+      if (!hasLatin(x.t)) { parts.push(mirror(x.t)); continue; }
+      let j = i;
+      for (let k = i + 1; k < rev.length && !rev[k]!.ar; k++) if (hasLatin(rev[k]!.t)) j = k;
+      parts.push(...rev.slice(i, j + 1).reverse().map((y) => y.t));
+      i = j;
+    }
+    return letters(parts.join(" ")).replace(/\s+/g, " ").trim();
+  }
+  // otherwise: runs of Arabic tokens, with the neutral ones standing between two of them
   const out: string[] = [];
   for (let i = 0; i < toks.length; i++) {
     if (!toks[i]!.ar) { out.push(toks[i]!.t); continue; }
     let j = i;
     for (let k = i + 1; k < toks.length && (toks[k]!.ar || toks[k]!.neutral); k++) if (toks[k]!.ar) j = k;
-    // a bracket inside a run read from the right opens where it seems to close
-    const mirror = (t: string) => t.replace(/[()\[\]]/g, (c) => (({ "(": ")", ")": "(", "[": "]", "]": "[" }) as Record<string, string>)[c] ?? c);
     const run = toks.slice(i, j + 1).reverse().map((x) => mirror(x.ar ? [...x.t].reverse().join("") : x.t));
     out.push(run.join(" "));
     i = j;
@@ -186,12 +211,12 @@ export class PairsReader {
       const nearText = textOf(near);
       const nearTight = tight(nearText);
       const whole = tight(textOf(line.words));
-      if (!nearTight && this.mode === "opening" && this.e) { this.openingOther.push(textOf(line.words.filter((w) => w.x >= p.other_from))); continue; }
+      if (!nearTight && this.mode === "opening" && this.e) { this.openingOther.push(textOf(line.words.filter((w) => w.x >= p.other_from), true)); continue; }
       if (!nearTight && this.mode !== "table") continue;
       if (this.start && nearTight.startsWith(this.start)) {
         const was = this.closeEntry(); if (was) done.push(was);
         this.e = { form: f.key, page: pageNo, page_to: pageNo, fields: {}, unplaced: [] };
-        this.mode = "opening"; this.opening = [nearText]; this.openingOther = [textOf(line.words.filter((w) => w.x >= p.other_from))];
+        this.mode = "opening"; this.opening = [nearText]; this.openingOther = [textOf(line.words.filter((w) => w.x >= p.other_from), true)];
         continue;
       }
       if (!this.e) continue;
@@ -209,12 +234,12 @@ export class PairsReader {
         this.put(label.field, textOf(near.filter((w) => w.x >= p.value_from)));
         continue;
       }
-      if (this.mode === "opening") { this.opening.push(nearText); this.openingOther.push(textOf(line.words.filter((w) => w.x >= p.other_from))); continue; }
+      if (this.mode === "opening") { this.opening.push(nearText); this.openingOther.push(textOf(line.words.filter((w) => w.x >= p.other_from), true)); continue; }
       if (this.mode === "table" && p.table) {
         let from = -Infinity;
         for (const c of p.table.columns) {
           const cell = line.words.filter((w) => w.x >= from && w.x < c.to);
-          if (cell.length) this.put(c.field, textOf(cell));
+          if (cell.length) this.put(c.field, textOf(cell, c.rtl === true));
           from = c.to;
         }
         continue;

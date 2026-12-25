@@ -1,4 +1,4 @@
-import { readdir, readFile, mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdir, open, readdir, readFile, mkdtemp, rename, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
@@ -126,7 +126,8 @@ export async function bringIssue(dir: string, objectKey: string, containerOf: st
   const u = await run("unar", ["-quiet", "-force-overwrite", "-output-directory", out, file], { PATH: process.env.PATH, HOME: process.env.HOME, LANG: "C.UTF-8" }, 30 * 60 * 1000);
   if (u.code === 127) throw new Error("unar is not installed in this service");
   if (u.code !== 0) throw new Error(`the archive could not be opened: ${u.err.trim().slice(-300)}`);
-  const inside = await largestPdf(out);
+  let inside = await largestPdf(out);
+  if (!inside) { await unpackAgain(file, out); inside = await largestPdf(out); }
   if (!inside) throw new Error("the archive holds no PDF file");
   return { pdf: inside, name: path.basename(inside) };
 }
@@ -144,36 +145,47 @@ export async function bringIssueAll(dir: string, objectKey: string, containerOf:
   const u = await run("unar", ["-quiet", "-force-overwrite", "-output-directory", out, file], { PATH: process.env.PATH, HOME: process.env.HOME, LANG: "C.UTF-8" }, 30 * 60 * 1000);
   if (u.code === 127) throw new Error("unar is not installed in this service");
   if (u.code !== 0) throw new Error(`the archive could not be opened: ${u.err.trim().slice(-300)}`);
-  const found = await pdfsIn(out);
+  let found = await pdfsIn(out);
+  if (found.length === 0) { await unpackAgain(file, out); found = await pdfsIn(out); }
   if (found.length === 0) throw new Error("the archive holds no PDF file");
   return found;
 }
 
-/** The PDF files under a folder, by name. */
+/**
+ * The PDF files under a folder, by name. A file is also taken for a PDF by how it begins ("%PDF-"), whatever its
+ * name: an archive whose file names are written in a way the opener misreads (MoET's since 7 Dec 2026: Arabic names
+ * without the mark that says how they are written) can come out with names that no longer end in ".pdf". Such a
+ * file is given a plain name, so that every later step finds it.
+ */
 export async function pdfsIn(dir: string): Promise<string[]> {
   const found: string[] = [];
+  const isPdf = async (p: string): Promise<boolean> => {
+    const fh = await open(p, "r");
+    try { const b = Buffer.alloc(5); await fh.read(b, 0, 5, 0); return b.toString("latin1") === "%PDF-"; } catch { return false; } finally { await fh.close(); }
+  };
   const walk = async (d: string): Promise<void> => {
     for (const e of await readdir(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
       if (e.isDirectory()) await walk(p);
       else if (/\.pdf$/i.test(e.name)) found.push(p);
+      else if (e.isFile() && await isPdf(p)) { const to = path.join(d, `part-${(await stat(p)).size}.pdf`); await rename(p, to); found.push(to); }   // named by its size: the same name every time the archive is opened
     }
   };
   await walk(dir);
   return found.sort((x, y) => path.basename(x).localeCompare(path.basename(y)));
 }
 
+/** An archive opened with the second opener (bsdtar) into `out`, when the first gave no PDF. Nothing is thrown: the caller counts what came out. */
+async function unpackAgain(file: string, out: string): Promise<void> {
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  await run("bsdtar", ["-xf", file, "-C", out], { PATH: process.env.PATH, HOME: process.env.HOME, LANG: "C.UTF-8" }, 30 * 60 * 1000).catch(() => undefined);
+}
+
 export async function largestPdf(dir: string): Promise<string | null> {
   let best: { file: string; size: number } | null = null;
-  const walk = async (d: string): Promise<void> => {
-    for (const e of await readdir(d, { withFileTypes: true })) {
-      const p = path.join(d, e.name);
-      if (e.isDirectory()) await walk(p);
-      else if (/\.pdf$/i.test(e.name)) { const s = (await stat(p)).size; if (!best || s > best.size) best = { file: p, size: s }; }
-    }
-  };
-  await walk(dir);
-  return best ? (best as { file: string }).file : null;
+  for (const p of await pdfsIn(dir)) { const size = (await stat(p)).size; if (!best || size > best.size) best = { file: p, size }; }
+  return best ? best.file : null;
 }
 
 /** The pages asked for, as their own small PDF. Returns the number of pages in the whole file and the range taken. */

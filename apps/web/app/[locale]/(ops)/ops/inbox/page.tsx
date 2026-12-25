@@ -115,7 +115,17 @@ export default async function OpsInbox({ params, searchParams }: { params: Promi
                 <td><b className="num">{i.code}</b></td>
                 <td>{t(`ops.streams.${i.stream}`)}</td>
                 <td><b className="num">{i.issue_no}</b>{i.source_url ? <div className="ms-cap"><a href={i.source_url} target="_blank" rel="noopener noreferrer">{t("ops.inbox.source")}</a></div> : null}</td>
-                <td>{i.published_on ? formatDate(i.published_on, locale) : t("ops.toConfirm")}</td>
+                <td>{i.published_on ? formatDate(i.published_on, locale) : t("ops.toConfirm")}
+                  {lead && i.intake === "manual" && i.stored ? (
+                    <details className="ms-cap"><summary>{t("ops.inbox.correct")}</summary>
+                      <form method="post" action="/api/ops">
+                        <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={i.id} />
+                        <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.correctNo")}</span><input className="ms-input" name="issue_no" defaultValue={i.issue_no} required maxLength={80} /></label>
+                        <label className="ms-field"><span className="ms-field__l">{t("ops.inbox.correctDate")}</span><input className="ms-input" type="date" name="published_on" defaultValue={(i.published_on ?? "").slice(0, 10)} max={today} required /></label>
+                        <button type="submit" name="action" value="issue_correct" className="ms-btn ms-btn--sm ms-btn--quiet">{t("ops.inbox.correctSave")}</button>
+                      </form>
+                    </details>
+                  ) : null}</td>
                 <td>{i.stored ? <><span className="num">{(i.container ?? "").toUpperCase()} · {size(i.size_bytes)}</span><div className="ms-cap num" dir="ltr">{i.checksum}…</div></> : "—"}</td>
                 <td>{i.fetched_at ? formatDateTime(i.fetched_at, locale) : "—"}{i.intake === "manual" ? <div className="ms-cap">{t("ops.manual.addedBy", { name: i.added_by_name ?? "—" })}</div> : null}{i.attempts > 1 ? <div className="ms-cap">{t("ops.inbox.attempts", { n: i.attempts })}</div> : null}</td>
                 <td>{i.fetch_status === "failed" ? <span className="flag flag-red">{t("ops.stage.failed")}</span> : i.stored ? <span className="flag flag-green">{t("ops.stage.received")}</span> : <span className="flag">{t("ops.stage.duplicate")}</span>}

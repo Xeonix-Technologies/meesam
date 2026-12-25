@@ -324,6 +324,8 @@ export const confirmReuse = (s: Session, id: string, basis: string) => act(s, sq
 /** The lead switches a source's publications on or off for signed-in accounts, with the basis stated (migration 0100). */
 export const setShown = (s: Session, id: string, on: boolean, basis: string) => act(s, sql`SELECT watch.fn_source_show(${id}::uuid, ${on}, ${basis || null})`);
 /** The lead leaves one issue out of the Publications page accounts see, or puts it back (migration 0101). */
+/** The lead corrects the number and date of an issue added by hand, before anything is read from it (migration 0250). */
+export const correctIssue = (s: Session, id: string, issueNo: string, publishedOn: string) => act(s, sql`SELECT watch.fn_issue_correct(${id}::uuid, ${issueNo}, ${publishedOn}::date)`);
 export const setIssueHidden = (s: Session, id: string, hidden: boolean) => act(s, sql`SELECT watch.fn_issue_hide(${id}::uuid, ${hidden})`);
 /** The lead names the relay a source is fetched through (a short name; empty takes it away) — migration 0102. */
 export const setVia = (s: Session, id: string, via: string) => act(s, sql`SELECT watch.fn_source_via(${id}::uuid, ${via})`);

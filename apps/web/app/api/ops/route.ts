@@ -3,7 +3,7 @@ import { isLocale } from "@meesam/i18n";
 import { go } from "@/lib/guard";
 import { getSession } from "@/lib/session";
 import { staffRoles } from "@/lib/staff";
-import { closeIncident, confirmReuse, pauseSource, pollSourceNow, READ_LANGS, READ_MODELS, addBenchPair, removeBenchPair, requestBenchImport, requestBenchMeaning, requestBenchNames, requestBenchPictures, stopBenchMeaning, requestBenchRun, requestLogoRun, requestMeaningRun, requestReadRun, stopMeaningRun, requestReadTest, setIssueHidden, stopLogoRun, setManual, setReuse, setShown, setVia, stopReadRun } from "@/lib/ops";
+import { closeIncident, confirmReuse, correctIssue, pauseSource, pollSourceNow, READ_LANGS, READ_MODELS, addBenchPair, removeBenchPair, requestBenchImport, requestBenchMeaning, requestBenchNames, requestBenchPictures, stopBenchMeaning, requestBenchRun, requestLogoRun, requestMeaningRun, requestReadRun, stopMeaningRun, requestReadTest, setIssueHidden, stopLogoRun, setManual, setReuse, setShown, setVia, stopReadRun } from "@/lib/ops";
 
 export const runtime = "nodejs";
 
@@ -38,6 +38,19 @@ export async function POST(req: Request) {
       if (!note) return go(req, back, { error: "reason" });
       await setManual(session, id, true, note.slice(0, 300));
       return go(req, back, { saved: "manualOn" });
+    }
+    if (action === "issue_correct") {
+      // Founder, 25 Dec 2026: a wrong number or date typed when adding an issue by hand is corrected by the lead
+      const inbox = `/${locale}/ops/inbox`;
+      const issueNo = String(form.get("issue_no") ?? "").trim().slice(0, 80);
+      const publishedOn = String(form.get("published_on") ?? "");
+      if (!issueNo || !/^\d{4}-\d{2}-\d{2}$/.test(publishedOn)) return go(req, inbox, { error: "required" });
+      try { await correctIssue(session, id, issueNo, publishedOn); }
+      catch (e) {
+        const code = (e as { cause?: { code?: string } }).cause?.code;
+        return go(req, inbox, { error: code === "23505" ? "correctTaken" : code === "22008" ? "date" : code === "55006" ? "correctRead" : "generic" });
+      }
+      return go(req, inbox, { saved: "issueCorrected" });
     }
     if (action === "issue_hide" || action === "issue_unhide") { await setIssueHidden(session, id, action === "issue_hide"); return go(req, `/${locale}/ops/inbox`, { saved: action === "issue_hide" ? "issueHidden" : "issueShown" }); }
     if (action === "via_set") {

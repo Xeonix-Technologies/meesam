@@ -127,8 +127,9 @@ export async function bringIssue(dir: string, objectKey: string, containerOf: st
   if (u.code === 127) throw new Error("unar is not installed in this service");
   if (u.code !== 0) throw new Error(`the archive could not be opened: ${u.err.trim().slice(-300)}`);
   let inside = await largestPdf(out);
-  if (!inside) { await unpackAgain(file, out); inside = await largestPdf(out); }
-  if (!inside) throw new Error("the archive holds no PDF file");
+  if (!inside) { await openInner(out); inside = await largestPdf(out); }
+  if (!inside) { await unpackAgain(file, out); await openInner(out); inside = await largestPdf(out); }
+  if (!inside) throw new Error(`the archive holds no PDF file (the stored file is ${(await stat(file)).size} bytes and begins ${(await headOf(file)).toString("hex")}; opening it gave: ${await whatCameOut(out)})`.slice(0, 850));
   return { pdf: inside, name: path.basename(inside) };
 }
 
@@ -146,8 +147,9 @@ export async function bringIssueAll(dir: string, objectKey: string, containerOf:
   if (u.code === 127) throw new Error("unar is not installed in this service");
   if (u.code !== 0) throw new Error(`the archive could not be opened: ${u.err.trim().slice(-300)}`);
   let found = await pdfsIn(out);
-  if (found.length === 0) { await unpackAgain(file, out); found = await pdfsIn(out); }
-  if (found.length === 0) throw new Error("the archive holds no PDF file");
+  if (found.length === 0) { await openInner(out); found = await pdfsIn(out); }
+  if (found.length === 0) { await unpackAgain(file, out); await openInner(out); found = await pdfsIn(out); }
+  if (found.length === 0) throw new Error(`the archive holds no PDF file (the stored file is ${(await stat(file)).size} bytes and begins ${(await headOf(file)).toString("hex")}; opening it gave: ${await whatCameOut(out)})`.slice(0, 850));
   return found;
 }
 
@@ -159,10 +161,7 @@ export async function bringIssueAll(dir: string, objectKey: string, containerOf:
  */
 export async function pdfsIn(dir: string): Promise<string[]> {
   const found: string[] = [];
-  const isPdf = async (p: string): Promise<boolean> => {
-    const fh = await open(p, "r");
-    try { const b = Buffer.alloc(5); await fh.read(b, 0, 5, 0); return b.toString("latin1") === "%PDF-"; } catch { return false; } finally { await fh.close(); }
-  };
+  const isPdf = async (p: string): Promise<boolean> => (await headOf(p, 5)).toString("latin1") === "%PDF-";
   const walk = async (d: string): Promise<void> => {
     for (const e of await readdir(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
@@ -173,6 +172,45 @@ export async function pdfsIn(dir: string): Promise<string[]> {
   };
   await walk(dir);
   return found.sort((x, y) => path.basename(x).localeCompare(path.basename(y)));
+}
+
+/** How a file begins, for telling what it is whatever it is called. */
+async function headOf(p: string, n = 8): Promise<Buffer> {
+  const fh = await open(p, "r");
+  try { const b = Buffer.alloc(n); const r = await fh.read(b, 0, n, 0); return b.subarray(0, r.bytesRead); } catch { return Buffer.alloc(0); } finally { await fh.close(); }
+}
+
+/** Every file under a folder with its size and how it begins: said in the error when an archive gives no PDF, so the cause is on the page. */
+async function whatCameOut(dir: string): Promise<string> {
+  const seen: string[] = [];
+  const walk = async (d: string): Promise<void> => {
+    for (const e of await readdir(d, { withFileTypes: true }).catch(() => [])) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) await walk(p);
+      else if (seen.length < 12) seen.push(`${JSON.stringify(path.relative(dir, p)).slice(0, 80)} ${(await stat(p)).size} bytes, begins ${(await headOf(p)).toString("hex")}`);
+    }
+  };
+  await walk(dir);
+  return seen.length ? seen.join("; ") : "nothing";
+}
+
+/** An archive found inside an archive (a zip sent on inside another) is opened too, one level down. */
+async function openInner(out: string): Promise<void> {
+  const env = { PATH: process.env.PATH, HOME: process.env.HOME, LANG: "C.UTF-8" };
+  const inner: string[] = [];
+  const walk = async (d: string): Promise<void> => {
+    for (const e of await readdir(d, { withFileTypes: true }).catch(() => [])) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) await walk(p);
+      else { const h = (await headOf(p, 4)).toString("latin1"); if (h === "PK\u0003\u0004" || h === "Rar!") inner.push(p); }
+    }
+  };
+  await walk(out);
+  for (let i = 0; i < inner.length && i < 20; i++) {
+    const to = path.join(out, `inner-${i + 1}`);
+    const u = await run("unar", ["-quiet", "-force-overwrite", "-output-directory", to, inner[i]!], env, 30 * 60 * 1000);
+    if (u.code !== 0 || (await pdfsIn(to).catch(() => [])).length === 0) { await mkdir(to, { recursive: true }); await run("bsdtar", ["-xf", inner[i]!, "-C", to], env, 30 * 60 * 1000).catch(() => undefined); }
+  }
 }
 
 /** An archive opened with the second opener (bsdtar) into `out`, when the first gave no PDF. Nothing is thrown: the caller counts what came out. */

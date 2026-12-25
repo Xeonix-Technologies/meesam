@@ -62,7 +62,10 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
       if (why) await q(sql`UPDATE watch.read_run SET error = COALESCE(error, ${`The marks were read, but the complete ones could not be accepted without a person: ${why}`}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
       log(why ? "error" : "info", "read_run.accepted", { id, accepted: Number(a[0]?.n ?? 0), why });
       // marks were read and none was accepted, with no failure: the run says which condition they miss (25 Dec 2026, the UAE's new form)
-      if (!why && marks > 0 && Number(a[0]?.n ?? 0) === 0 && spec.accept) {
+      if (!why && marks > 0 && Number(a[0]?.n ?? 0) === 0) {
+        // said first in a few words, so that the line is there even where the closer look below cannot be taken
+        await q(sql`UPDATE watch.read_run SET error = ${`The marks were read (${marks}), and none was accepted without a person (the reading's own setting: ${String(spec.accept ?? "none")}).`}, updated_at = now() WHERE id = ${id}::uuid`)
+          .catch((e: Error) => log("error", "read_run.accept_note_failed", { id, why: e.message.slice(0, 300) }));
         const d = await q<Record<string, unknown>>(sql`
           SELECT u.model, i.past, s.fetch_spec -> 'read' ->> 'accept' AS setting, count(m.id)::int AS of_issue,
                  count(m.id) FILTER (WHERE m.verify_state = 'ai_extracted')::int AS waiting,
@@ -75,7 +78,7 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
             FROM watch.read_run u JOIN watch.publication_issue i ON i.id = u.issue_id JOIN watch.publication_source s ON s.id = i.source_id
             LEFT JOIN watch.published_mark m ON m.issue_id = i.id
            WHERE u.id = ${id}::uuid GROUP BY u.id, u.model, i.past, s.fetch_spec`).catch((e: Error) => [{ could_not_look: e.message.slice(0, 200) }]);
-        await q(sql`UPDATE watch.read_run SET error = COALESCE(error, ${`The marks were read, and none was accepted without a person. What the acceptance rule sees: ${JSON.stringify(d[0] ?? {})}`.slice(0, 900)}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
+        await q(sql`UPDATE watch.read_run SET error = (${`The marks were read, and none was accepted without a person. What the acceptance rule sees: ${JSON.stringify(d[0] ?? {})}`.slice(0, 900)}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
       }
     }
     if (marks > 0 && marks <= 300) await q(sql`SELECT platform.enqueue_job('watch.mark_pages', jsonb_build_object('issue_id', ${r.issue_id}::uuid), now(), ${`watch.mark_pages:${r.issue_id}`})`);

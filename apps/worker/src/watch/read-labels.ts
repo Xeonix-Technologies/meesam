@@ -6,6 +6,7 @@ import { withRole, type Db } from "@meesam/db";
 import { bringIssue, bringIssueAll, cutPages } from "./read.js";
 import { capture } from "./read-codes.js";
 import { arabicOrderInPlace, lamAlefBack } from "./arabic-order.js";
+import { PairsReader } from "./pairs.js";
 import { FormReader, TableReader, formOf, formsOf, markOf, noticeOf, pagesOf, type Entry, type FormSpec, type LabelsMark, type LabelsNotice, type LabelsSpec, type LPage } from "./labels.js";
 
 /**
@@ -90,10 +91,15 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     for (let i = 0; i < originals.length; i++) {
       const original = originals[i]!; const name = path.basename(original);
       let pdf = original;
-      if (spec.prepare === "arabic_order") { pdf = path.join(dir, `read-${i}.pdf`); await arabicOrder(original, pdf); }
-      else if (spec.prepare) throw new Error(`This source's settings ask for a preparation that is not known: ${spec.prepare}`);
       const pages = (await cutPages(original, path.join(dir, "probe.pdf"), 1, 1)).pageCount;
-      const form = formOf((await words(pdf, 1, 1))[0]!, forms);
+      // a form read as the office made its file (MoET's form since 7 Dec 2026) is told from the file itself, before any preparation
+      const asMade = forms.filter((x) => x.prepare === "none");
+      let form = asMade.length ? formOf((await words(original, 1, 1))[0]!, asMade) : null;
+      if (!form) {
+        if (spec.prepare === "arabic_order") { pdf = path.join(dir, `read-${i}.pdf`); await arabicOrder(original, pdf); }
+        else if (spec.prepare) throw new Error(`This source's settings ask for a preparation that is not known: ${spec.prepare}`);
+        form = formOf((await words(pdf, 1, 1))[0]!, forms.filter((x) => x.prepare !== "none"));
+      }
       if (form) files.push({ name, pdf, copy: pdf !== original, pages, form }); else { unread.push(name); if (pdf !== original) await rm(pdf, { force: true }); }
     }
     if (unread.length) log("info", "read_run.files_unread", { id, files: unread.map((n) => n.slice(0, 120)) });
@@ -116,7 +122,7 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     let entries = 0;
     for (let g = 0; g < files.length; g++) {
       const f = files[g]!;
-      const reader = f.form.layout === "table" ? new TableReader(f.form) : new FormReader(f.form);
+      const reader = f.form.layout === "table" ? new TableReader(f.form) : f.form.layout === "pairs" ? new PairsReader(f.form) : new FormReader(f.form);
       const mine = parts.map((p, i) => ({ ...p, seq: i + 1 })).filter((p) => p.file === g);
       let first = true;
       for (const p of mine) {

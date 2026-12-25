@@ -15,6 +15,8 @@
  * This module is pure (text in, entries out) so it can be checked against a whole bulletin outside the worker.
  */
 
+import type { PairsSpec } from "./pairs.js";
+
 export interface LWord { x: number; y: number; x2: number; h: number; t: string }
 export interface LPage { width: number; height: number; words: LWord[] }
 
@@ -34,7 +36,14 @@ export interface FormSpec {
    * value stand above its label as well as under it. The lines of a value are told by their place: as far above
    * the label as below it.
    */
-  layout: "columns" | "plain" | "centred" | "table";
+  /**
+   * "pairs": a form printed in two languages side by side, each particular a line of label, value and the same value
+   * in the other language (MoET since 7 Dec 2026); read by pairs.ts with the settings under `pairs`.
+   */
+  layout: "columns" | "plain" | "centred" | "table" | "pairs";
+  pairs?: PairsSpec;
+  /** "none": this form's file is read as the office made it, also where the source prepares its files (`read.prepare`) */
+  prepare?: "none";
   /** the line every entry begins with, as printed (forms); a word taller than title_height is part of it */
   start?: string;
   /** the entry's first line is exactly `start`, nothing after it (a heading that is also an ordinary word of the text) */

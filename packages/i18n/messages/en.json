@@ -2758,7 +2758,7 @@
       "source": "Source link",
       "attempts": "{n} attempts",
       "notYet": "Next stages, not built yet: extraction, verification, comparison and alerts.",
-      "correct": "Correct the number or date",
+      "correct": "Correct",
       "correctNo": "Issue",
       "correctDate": "Issue date",
       "correctSave": "Save the correction"

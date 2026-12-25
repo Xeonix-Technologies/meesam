@@ -3943,7 +3943,7 @@
       "reason": "Choose a reason for dismissing.",
       "deadline": "Enter the last day to oppose, as a date, before marking this alert reviewed."
     },
-    "footnote": "Meesam compares the wording of marks: spelling, sound, shared words, and Arabic against Latin. It does not yet compare pictures or meanings, so a logo with no wording may not be matched. Likeness bands: Very high 90% and above, High 80 to 89%, Medium 60 to 79%; weaker matches (40 to 59%) are listed on each trademark's Watch tab. An alert describes a likeness; it is not legal advice.",
+    "footnote": "Meesam compares the wording of marks: spelling, sound, shared words, and Arabic against Latin. It also compares their pictures. Words inside a logo and the meaning of a wording are compared only for the issues where Meesam has read them, so such a likeness may be missed. Likeness bands: Very high 90% and above, High 80 to 89%, Medium 60 to 79%; weaker matches (40 to 59%) are listed on each trademark's Watch tab. An alert describes a likeness; it is not legal advice.",
     "pending": {
       "title": "Publications still under review",
       "unread": "{registry}, issue {issue} of {date}: received, being read.",
@@ -4033,7 +4033,7 @@
       },
       "watchLimits": {
         "q": "What can the watch miss?",
-        "a": "Today the watch compares the wording of marks: spelling, sound, and Arabic against Latin. It does not yet compare pictures or meanings, so a logo with no wording may not be matched. An alert describes a likeness; it does not say that two marks will be found confusing."
+        "a": "Today the watch compares the wording of marks: spelling, sound, and Arabic against Latin. It also compares their pictures. Words inside a logo and the meaning of a wording are compared only for the issues where Meesam has read them, so such a likeness may be missed. An alert describes a likeness; it does not say that two marks will be found confusing."
       },
       "advice": {
         "q": "Is Meesam legal advice?",

@@ -71,6 +71,7 @@ export async function runMarkPictures(conn: Db, job: Job, log: Log): Promise<voi
           await q(sql`SELECT watch.fn_mark_picture_set(${issueId}::uuid, ${m.id}::uuid, ${key}, ${w}::int, ${h}::int)`);
         }, (page, message) => log("error", "mark_pictures.one", { issue: issueId, page, message }));
         done += got.done; none += got.none;
+        log("info", "mark_pictures.placed", { issue: issueId, form: f.key, marks: theirs.length, stored: got.done, without_picture: got.none });
       }
       const mine = all.filter((m) => !(m.part && placed.has(m.part)));
       if (mine.length === 0) continue;
@@ -131,7 +132,8 @@ async function byPosition(pdf: string, f: FormSpec & { picture: PictureRule }, m
   const last = Math.max(...marks.map((m) => m.page_to ?? m.page));
   const reader = new PairsReader(f);
   const entries: Entry[] = [];
-  const images: PlacedImage[] = [];
+  // `from`: the first page of the stretch an image was listed in; an image's number counts from that page, so it is taken out of the same stretch
+  const images: Array<PlacedImage & { from: number }> = [];
   for (let a = 1; a <= last; a += CHUNK) {
     const b = Math.min(last, a + CHUNK - 1);
     (await words(pdf, a, b)).forEach((p, i) => entries.push(...reader.feed(p, a + i)));
@@ -149,36 +151,38 @@ async function byPosition(pdf: string, f: FormSpec & { picture: PictureRule }, m
     for (const [page, ys] of places) {
       const here = listed.filter((i) => i.page === page);
       if (here.length !== ys.length) continue;   // the two listings disagree on this page: none of its images is placed
-      here.forEach((i, k) => images.push({ ...i, y: ys[k]! }));
+      here.forEach((i, k) => images.push({ ...i, y: ys[k]!, from: a }));
     }
   }
   entries.push(...reader.end_());
   const at = new Map<string, Entry[]>();
   for (const e of entries) { const no = markOf(e, f, "").application_no; if (no) at.set(no, [...(at.get(no) ?? []), e]); }
-  const want = new Map<string, PlacedImage>();
+  const want = new Map<string, PlacedImage & { from: number }>();
   let none = 0;
   for (const m of marks) {
     // a number the file prints twice (issue 371 prints one on two pages): the notice that begins on the mark's own page
     const same = at.get(m.no!) ?? [];
     const e = same.length === 1 ? same[0] : same.find((x) => x.page === m.page);
-    const pic = pictureAt(images, e?.at, f.picture);
+    const pic = pictureAt(images, e?.at, f.picture) as (PlacedImage & { from: number }) | null;
     if (pic) want.set(m.id, pic); else none += 1;
   }
   let done = 0;
-  const pages = [...new Set([...want.values()].map((p) => p.page))].sort((x, y) => x - y);
-  for (const page of pages) {
-    const out = path.join(dir, `cut-p${page}`);
+  const stretches = [...new Set([...want.values()].map((p) => p.from))].sort((x, y) => x - y);
+  for (const a of stretches) {
+    const b = Math.min(last, a + CHUNK - 1);
+    const out = path.join(dir, `cut-${a}`);
     await mkdir(out, { recursive: true });
-    const cut = await capture("pdfimages", ["-png", "-p", "-f", String(page), "-l", String(page), pdf, path.join(out, "x")], 10 * 60 * 1000);
-    if (cut.code !== 0) throw new Error(`the images of page ${page} could not be taken out (pdfimages ended with code ${cut.code})`);
+    // the same stretch as the listing, so that each image keeps the number the listing gave it
+    const cut = await capture("pdfimages", ["-png", "-p", "-f", String(a), "-l", String(b), pdf, path.join(out, "x")], 30 * 60 * 1000);
+    if (cut.code !== 0) throw new Error(`the images of pages ${a} to ${b} could not be taken out (pdfimages ended with code ${cut.code})`);
     const byNum = new Map<number, string>();
     for (const name of await readdir(out)) { const m = /-(\d+)\.png$/.exec(name); if (m) byNum.set(Number(m[1]), path.join(out, name)); }
     for (const m of marks) {
       const pic = want.get(m.id);
-      if (!pic || pic.page !== page) continue;
+      if (!pic || pic.from !== a) continue;
       const file = byNum.get(pic.num);
       if (!file) { none += 1; continue; }
-      try { await keep(m, file, pic.w, pic.h, page, pic.num); done += 1; } catch (e) { failed(page, (e as Error).message.slice(0, 300)); }
+      try { await keep(m, file, pic.w, pic.h, pic.page, pic.num); done += 1; } catch (e) { failed(pic.page, (e as Error).message.slice(0, 300)); }
     }
     await rm(out, { recursive: true, force: true });
   }

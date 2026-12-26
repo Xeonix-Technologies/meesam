@@ -4560,5 +4560,8 @@
       "few": "{n} matches raised no alert",
       "many": "{n} matches raised no alert"
     }
+  },
+  "envBand": {
+    "staging": "STAGING · test system"
   }
 }

@@ -788,3 +788,7 @@ html:root[data-bg="white"], html:root:has([data-bg="white"]) {
 .acc-list .acc-close-row .end-ask__box { margin-top: 0; max-width: 52rem; }
 .acc-list .acc-close-row .ms-row { justify-content: flex-start; gap: 10px; }
 .acc-list tr:has(+ .acc-close-row) > td { border-block-end: 0; }
+
+/* The test system's strip (ENV_BAND=staging): one line at the top of every page, in a colour no page uses. */
+.env-band { background: #d9480f; color: #fff; text-align: center; font-weight: 700; font-size: 13px; line-height: 22px; letter-spacing: 0.06em; }
+@media print { .env-band { display: none; } }

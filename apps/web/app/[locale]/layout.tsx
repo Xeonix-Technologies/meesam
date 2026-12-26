@@ -31,7 +31,11 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="ms" dir={meta.dir}>{children}</body>
+      <body className="ms" dir={meta.dir}>
+        {/* the test system says so on every page (Founder, 26 Dec 2026: "yes do so", after production was taken for staging); only where ENV_BAND=staging, never on production */}
+        {process.env.ENV_BAND === "staging" ? <div className="env-band" role="note">{translator(locale)("envBand.staging")}</div> : null}
+        {children}
+      </body>
     </html>
   );
 }

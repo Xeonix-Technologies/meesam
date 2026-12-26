@@ -9,7 +9,7 @@ DO $$ DECLARE r jsonb; BEGIN
   ASSERT r ->> 'method' = 'labels' AND r ->> 'prepare' = 'arabic_order', 'the UAE is read by labels, its Arabic put in reading order first';
   ASSERT r ->> 'accept' = 'complete', 'the UAE had no such setting at 0087; since 0128 (Founder ruling 30 Nov 2026) a complete mark is accepted without a person';
   ASSERT jsonb_array_length(r -> 'forms') >= 10, 'the forms: accepted, six kinds of change, Madrid, registrations, renewals (0088 adds cancellations)';
-  ASSERT (SELECT count(*) FROM jsonb_array_elements(r -> 'forms') f WHERE f ->> 'kind' = 'marks') = 2, 'two parts publish marks for the watch: accepted and Madrid';
+  ASSERT (SELECT count(*) FROM jsonb_array_elements(r -> 'forms') f WHERE f ->> 'kind' = 'marks' AND f ->> 'layout' <> 'pairs') = 2, 'two parts of the old form publish marks for the watch: accepted and Madrid (0252 adds the accepted marks of the form since 7 Dec 2026)';
   ASSERT (SELECT f ->> 'number_prefix' FROM jsonb_array_elements(r -> 'forms') f WHERE f ->> 'key' = 'madrid') = 'IR ', 'a Madrid number is marked as an international registration';
   ASSERT (SELECT bool_and(f ->> 'key' ~ '^[a-z0-9_]{1,40}$') FROM jsonb_array_elements(r -> 'forms') f), 'every form has a proper name';
   ASSERT (SELECT s.fetch_spec -> 'read' ->> 'accept' = 'complete_and_listed' FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'TR' AND s.stream = 'national_bulletin'), 'Türkiye keeps its own setting';

@@ -26,7 +26,7 @@ export function MarksTable({ marks, firstPage, locale, t, state }: { marks: Arra
           <td className="ops-wraps"><div className="ops-cell"><span dir="auto">{m.applicant_name ?? "—"}</span>{m.applicant_country ? <span className="ms-cap num"> · {m.applicant_country}</span> : null}{m.applicant_name_t ? <div className="ms-cap tr-line" dir="auto">{m.applicant_name_t}</div> : null}</div></td>
           <td className="ops-wraps"><div className="ops-cell"><span dir="auto">{m.agent_name ?? "—"}</span>{m.agent_city ? <span className="ms-cap"> · {m.agent_city}</span> : null}{m.agent_name_t ? <div className="ms-cap tr-line" dir="auto">{m.agent_name_t}</div> : null}</div></td>
           <td className="num">{typeof m.confidence === "number" ? `${Math.round(m.confidence * 100)}%` : "—"}</td>
-          {state ? <td><span className={m.verify_state === "ai_extracted" ? "flag flag-amber" : "flag flag-green"}>{t(`ops.reading.verify.${m.verify_state ?? "ai_extracted"}`)}</span></td> : null}
+          {state ? <td><span style={{ whiteSpace: "normal" }} className={m.verify_state === "ai_extracted" ? "flag flag-amber" : "flag flag-green"}>{t(`ops.reading.verify.${m.verify_state ?? "ai_extracted"}`)}</span></td> : null}
         </tr>
       ))}
     </Table></div>

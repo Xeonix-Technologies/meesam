@@ -6,6 +6,7 @@ import { withRole, type Db } from "@meesam/db";
 import { bringIssue, bringIssueAll, cutPages } from "./read.js";
 import { capture } from "./read-codes.js";
 import { arabicOrderInPlace, lamAlefBack } from "./arabic-order.js";
+import { PairsReader } from "./pairs.js";
 import { FormReader, TableReader, formOf, formsOf, markOf, noticeOf, pagesOf, type Entry, type FormSpec, type LabelsMark, type LabelsNotice, type LabelsSpec, type LPage } from "./labels.js";
 
 /**
@@ -55,8 +56,38 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     await rm(dir, { recursive: true, force: true });
     // where the source's settings say so, the complete marks need no person (Founder ruling 24 Nov 2026: the UAE starts with a person)
     if (status !== "failed") {
-      const a = await q<{ n: number }>(sql`SELECT watch.fn_read_run_accept(${id}::uuid) AS n`).catch(() => []);
-      log("info", "read_run.accepted", { id, accepted: Number(a[0]?.n ?? 0) });
+      // a failure here used to pass in silence, and the marks stayed "waiting" with no reason given (seen 25 Dec 2026): it is now said on the run
+      let why: string | null = null;
+      // the accepting step is given three minutes and says where it was when it ran out (26 Dec 2026: it never came back on the UAE's new form, and said nothing)
+      log("info", "read_run.accepting", { id, marks });
+      const a = await withRole(conn, "meesam_worker", async (tx) => {
+        await tx.execute(sql`SET LOCAL statement_timeout = '180s'`);
+        return (await tx.execute(sql`SELECT watch.fn_read_run_accept(${id}::uuid) AS n`)) as unknown as Array<{ n: number }>;
+      }).catch((e: Error & { cause?: { message?: string; where?: string } }) => {
+        why = `${e.cause?.message ?? e.message ?? "unknown"}${e.cause?.where ? ` | where: ${e.cause.where.replace(/\s+/g, " ")}` : ""}`.slice(0, 800);
+        return [] as Array<{ n: number }>;
+      });
+      if (why) await q(sql`UPDATE watch.read_run SET error = COALESCE(error, ${`The marks were read, but the complete ones could not be accepted without a person: ${why}`}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
+      log(why ? "error" : "info", "read_run.accepted", { id, accepted: Number(a[0]?.n ?? 0), why });
+      // marks were read and none was accepted, with no failure: the run says which condition they miss (25 Dec 2026, the UAE's new form)
+      if (!why && marks > 0 && Number(a[0]?.n ?? 0) === 0) {
+        // said first in a few words, so that the line is there even where the closer look below cannot be taken
+        await q(sql`UPDATE watch.read_run SET error = ${`The marks were read (${marks}), and none was accepted without a person (the reading's own setting: ${String(spec.accept ?? "none")}).`}, updated_at = now() WHERE id = ${id}::uuid`)
+          .catch((e: Error) => log("error", "read_run.accept_note_failed", { id, why: e.message.slice(0, 300) }));
+        const d = await q<Record<string, unknown>>(sql`
+          SELECT u.model, i.past, s.fetch_spec -> 'read' ->> 'accept' AS setting, count(m.id)::int AS of_issue,
+                 count(m.id) FILTER (WHERE m.verify_state = 'ai_extracted')::int AS waiting,
+                 count(m.id) FILTER (WHERE m.extraction ->> 'run_id' = u.id::text)::int AS of_this_run,
+                 count(m.id) FILTER (WHERE m.extraction ->> 'run_id' = u.id::text AND m.extraction ->> 'read_by' IN ('codes', 'labels'))::int AS by_rules,
+                 count(m.id) FILTER (WHERE m.extraction ->> 'run_id' = u.id::text AND m.extraction ->> 'confidence' = '1')::int AS sure,
+                 count(m.id) FILTER (WHERE m.extraction ->> 'run_id' = u.id::text AND m.application_no IS NOT NULL)::int AS numbered,
+                 count(m.id) FILTER (WHERE m.extraction ->> 'run_id' = u.id::text AND cardinality(m.classes) > 0)::int AS classed,
+                 max(m.extraction ->> 'confidence') AS a_confidence, max(m.extraction ->> 'read_by') AS a_read_by, max(m.verify_state::text) AS a_state
+            FROM watch.read_run u JOIN watch.publication_issue i ON i.id = u.issue_id JOIN watch.publication_source s ON s.id = i.source_id
+            LEFT JOIN watch.published_mark m ON m.issue_id = i.id
+           WHERE u.id = ${id}::uuid GROUP BY u.id, u.model, i.past, s.fetch_spec`).catch((e: Error) => [{ could_not_look: e.message.slice(0, 200) }]);
+        await q(sql`UPDATE watch.read_run SET error = (${`The marks were read, and none was accepted without a person. What the acceptance rule sees: ${JSON.stringify(d[0] ?? {})}`.slice(0, 900)}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
+      }
     }
     if (marks > 0 && marks <= 300) await q(sql`SELECT platform.enqueue_job('watch.mark_pages', jsonb_build_object('issue_id', ${r.issue_id}::uuid), now(), ${`watch.mark_pages:${r.issue_id}`})`);
     // the picture of each mark is cut out afterwards, where the source's settings say which image it is
@@ -69,8 +100,15 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
   const store = async (f: FormSpec, file: string, got: Entry[], firstOfFile: boolean) => {
     if (f.kind === "marks") {
       const ms: LabelsMark[] = got.map((e) => markOf(e, f, file));
-      await withRole(conn, "meesam_worker", async (tx) => { for (const m of ms) await tx.execute(sql`SELECT watch.fn_read_mark_store(${id}::uuid, ${JSON.stringify(m)}::jsonb)`); });
-      marks += ms.length;
+      // a mark already accepted or verified is kept as it is and is not this reading's to accept: it is not counted
+      let fresh = 0;
+      await withRole(conn, "meesam_worker", async (tx) => {
+        for (const m of ms) {
+          const got = (await tx.execute(sql`SELECT watch.fn_read_mark_store(${id}::uuid, ${JSON.stringify(m)}::jsonb) AS how`)) as unknown as Array<{ how: string }>;
+          if (got[0]?.how !== "kept") fresh++;
+        }
+      });
+      marks += fresh;
     } else {
       const ns: LabelsNotice[] = got.map((e) => noticeOf(e, f, file));
       await q(sql`SELECT watch.fn_read_notices_store(${id}::uuid, ${f.key}, ${JSON.stringify(ns)}::jsonb, ${firstOfFile}::boolean)`);
@@ -90,10 +128,15 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     for (let i = 0; i < originals.length; i++) {
       const original = originals[i]!; const name = path.basename(original);
       let pdf = original;
-      if (spec.prepare === "arabic_order") { pdf = path.join(dir, `read-${i}.pdf`); await arabicOrder(original, pdf); }
-      else if (spec.prepare) throw new Error(`This source's settings ask for a preparation that is not known: ${spec.prepare}`);
       const pages = (await cutPages(original, path.join(dir, "probe.pdf"), 1, 1)).pageCount;
-      const form = formOf((await words(pdf, 1, 1))[0]!, forms);
+      // a form read as the office made its file (MoET's form since 7 Dec 2026) is told from the file itself, before any preparation
+      const asMade = forms.filter((x) => x.prepare === "none");
+      let form = asMade.length ? formOf((await words(original, 1, 1))[0]!, asMade) : null;
+      if (!form) {
+        if (spec.prepare === "arabic_order") { pdf = path.join(dir, `read-${i}.pdf`); await arabicOrder(original, pdf); }
+        else if (spec.prepare) throw new Error(`This source's settings ask for a preparation that is not known: ${spec.prepare}`);
+        form = formOf((await words(pdf, 1, 1))[0]!, forms.filter((x) => x.prepare !== "none"));
+      }
       if (form) files.push({ name, pdf, copy: pdf !== original, pages, form }); else { unread.push(name); if (pdf !== original) await rm(pdf, { force: true }); }
     }
     if (unread.length) log("info", "read_run.files_unread", { id, files: unread.map((n) => n.slice(0, 120)) });
@@ -116,7 +159,7 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     let entries = 0;
     for (let g = 0; g < files.length; g++) {
       const f = files[g]!;
-      const reader = f.form.layout === "table" ? new TableReader(f.form) : new FormReader(f.form);
+      const reader = f.form.layout === "table" ? new TableReader(f.form) : f.form.layout === "pairs" ? new PairsReader(f.form) : new FormReader(f.form);
       const mine = parts.map((p, i) => ({ ...p, seq: i + 1 })).filter((p) => p.file === g);
       let first = true;
       for (const p of mine) {

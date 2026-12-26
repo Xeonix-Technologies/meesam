@@ -80,7 +80,8 @@ export interface FormSpec {
 }
 export interface LabelsSpec { method: "labels"; prepare?: string; forms: FormSpec[]; accept?: string }
 
-export interface Entry { form: string; page: number; page_to: number; fields: Record<string, string>; unplaced: string[] }
+/** `at`: where on its pages a notice begins (`_start`), ends (`_end`) and carries each labelled field, as page and height down the page (0 top, 1 bottom); kept where a reader gives it */
+export interface Entry { form: string; page: number; page_to: number; fields: Record<string, string>; unplaced: string[]; at?: Record<string, { page: number; y: number }> }
 
 const AR = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
 const LATIN = /[A-Za-zÀ-ɏ]/;

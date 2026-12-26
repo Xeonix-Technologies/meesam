@@ -5,9 +5,9 @@ CREATE TEMP TABLE _t AS
   WITH s AS (SELECT s.id, s.registry_id FROM watch.publication_source s JOIN registry.registry g ON g.id = s.registry_id WHERE g.code = 'AE' AND s.stream = 'national_bulletin'),
        i AS (INSERT INTO watch.publication_issue (source_id, issue_no, published_on, object_key) SELECT id, 'T161', current_date - 5, 'AE/national_bulletin/T161_x.zip' FROM s RETURNING id)
   SELECT i.id AS issue_id, s.registry_id FROM i, s;
--- six marks carry the same heading picture, one carries its own
+-- six marks of six applicants carry the same heading picture, one carries its own (since 0257 a page picture is one that different applicants share)
 INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, application_no, mark_text, classes, applicant_name, verify_state, extraction, siglip_embedding)
-  SELECT registry_id, current_date - 5, issue_id, '16100' || g, jsonb_build_object('en', 'Mark ' || g), ARRAY[9]::smallint[], 'Client', 'waived'::watch.verify_state,
+  SELECT registry_id, current_date - 5, issue_id, '16100' || g, jsonb_build_object('en', 'Mark ' || g), ARRAY[9]::smallint[], (ARRAY['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf'])[g], 'waived'::watch.verify_state,
          jsonb_build_object('image_key', 'AE/T161.marks/p' || g || '.png', 'image_phash', CASE WHEN g <= 6 THEN 'aaaaaaaaaaaaaaaa' ELSE 'bbbbbbbbbbbbbbbb' END, 'has_image', true),
          (CASE WHEN g <= 6 THEN '[1' || repeat(',0', 767) || ']' ELSE '[0,1' || repeat(',0', 766) || ']' END)::vector
     FROM _t, generate_series(1, 7) g;

@@ -215,12 +215,13 @@ export class PairsReader {
       if (!nearTight && this.mode !== "table") continue;
       if (this.start && nearTight.startsWith(this.start)) {
         const was = this.closeEntry(); if (was) done.push(was);
-        this.e = { form: f.key, page: pageNo, page_to: pageNo, fields: {}, unplaced: [] };
+        this.e = { form: f.key, page: pageNo, page_to: pageNo, fields: {}, unplaced: [], at: { _start: { page: pageNo, y: line.y / page.height }, _end: { page: pageNo, y: line.y / page.height } } };
         this.mode = "opening"; this.opening = [nearText]; this.openingOther = [textOf(line.words.filter((w) => w.x >= p.other_from), true)];
         continue;
       }
       if (!this.e) continue;
       this.e.page_to = pageNo;
+      if (this.e.at) this.e.at._end = { page: pageNo, y: line.y / page.height };
       if (this.skip.some((s) => nearTight === s || whole === s)) continue;
       if (this.end && nearTight.startsWith(this.end)) { this.closeOpening(); this.mode = "closing"; this.closing = [nearText]; this.field = null; continue; }
       if (this.mode === "closing") { this.closing.push(nearText); continue; }
@@ -231,6 +232,7 @@ export class PairsReader {
       if (label) {
         this.closeOpening();
         this.mode = "fields"; this.field = label.field;
+        if (this.e.at && !(label.field in this.e.at)) this.e.at[label.field] = { page: pageNo, y: line.y / page.height };
         this.put(label.field, textOf(near.filter((w) => w.x >= p.value_from)));
         continue;
       }

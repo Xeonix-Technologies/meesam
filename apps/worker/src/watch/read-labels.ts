@@ -36,7 +36,7 @@ export async function arabicOrder(pdf: string, out: string): Promise<{ changed: 
   return { changed: await arabicOrderInPlace(out) };
 }
 
-async function words(pdf: string, from: number, to: number): Promise<LPage[]> {
+export async function words(pdf: string, from: number, to: number): Promise<LPage[]> {
   const t = await capture("pdftotext", ["-bbox", "-f", String(from), "-l", String(to), "-enc", "UTF-8", pdf, "-"], 20 * 60 * 1000);
   if (t.code === 127) throw new Error("pdftotext is not installed in this service");
   if (t.code !== 0) throw new Error(`pages ${from} to ${to} could not be read as text (pdftotext ended with code ${t.code}${t.err.trim() ? `: ${t.err.trim().slice(-160)}` : ""})`);

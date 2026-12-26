@@ -58,7 +58,15 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
     if (status !== "failed") {
       // a failure here used to pass in silence, and the marks stayed "waiting" with no reason given (seen 25 Dec 2026): it is now said on the run
       let why: string | null = null;
-      const a = await q<{ n: number }>(sql`SELECT watch.fn_read_run_accept(${id}::uuid) AS n`).catch((e: Error & { cause?: { message?: string } }) => { why = (e.cause?.message ?? e.message ?? "unknown").slice(0, 500); return [] as Array<{ n: number }>; });
+      // the accepting step is given three minutes and says where it was when it ran out (26 Dec 2026: it never came back on the UAE's new form, and said nothing)
+      log("info", "read_run.accepting", { id, marks });
+      const a = await withRole(conn, "meesam_worker", async (tx) => {
+        await tx.execute(sql`SET LOCAL statement_timeout = '180s'`);
+        return (await tx.execute(sql`SELECT watch.fn_read_run_accept(${id}::uuid) AS n`)) as unknown as Array<{ n: number }>;
+      }).catch((e: Error & { cause?: { message?: string; where?: string } }) => {
+        why = `${e.cause?.message ?? e.message ?? "unknown"}${e.cause?.where ? ` | where: ${e.cause.where.replace(/\s+/g, " ")}` : ""}`.slice(0, 800);
+        return [] as Array<{ n: number }>;
+      });
       if (why) await q(sql`UPDATE watch.read_run SET error = COALESCE(error, ${`The marks were read, but the complete ones could not be accepted without a person: ${why}`}), updated_at = now() WHERE id = ${id}::uuid`).catch(() => undefined);
       log(why ? "error" : "info", "read_run.accepted", { id, accepted: Number(a[0]?.n ?? 0), why });
       // marks were read and none was accepted, with no failure: the run says which condition they miss (25 Dec 2026, the UAE's new form)

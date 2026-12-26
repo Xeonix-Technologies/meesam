@@ -62,7 +62,8 @@ export interface OpsIssue {
 export const listIssues = () => read<OpsIssue>(sql`
   SELECT i.id, g.code, s.stream::text, i.issue_no, i.title, i.published_on::text, i.fetched_at, i.container, i.size_bytes::text,
          left(encode(i.sha256, 'hex'), 12) AS checksum, i.fetch_status::text, i.object_key IS NOT NULL AS stored,
-         (i.published_on + w.days)::text AS window_end, CASE WHEN w.days IS NOT NULL THEN (i.published_on + w.days) - current_date END AS days_left,
+         -- the day the issue itself prints comes first, and no day where its form prints one that was not read (migration 0256)
+         d.until::text AS window_end, d.until - current_date AS days_left,
          (SELECT count(*)::int FROM watch.fetch_run r WHERE r.issue_id = i.id) AS attempts, i.source_url,
          i.intake, (SELECT u.name FROM core.app_user u WHERE u.id = i.added_by) AS added_by_name,
          (s.shown_to_accounts AND s.active) AS shown, i.hidden_from_accounts AS hidden,
@@ -75,6 +76,9 @@ export const listIssues = () => read<OpsIssue>(sql`
     JOIN watch.publication_source s ON s.id = i.source_id
     JOIN registry.registry g ON g.id = s.registry_id
     LEFT JOIN LATERAL watch.fn_source_window(s.id) w ON true
+    LEFT JOIN LATERAL (SELECT CASE WHEN watch.fn_printed_oppose_until(s.registry_id, i.published_on) IS NOT NULL THEN watch.fn_printed_oppose_until(s.registry_id, i.published_on)
+                                   WHEN watch.fn_prints_oppose_until(s.registry_id, i.published_on) THEN NULL
+                                   ELSE i.published_on + w.days END AS until) d ON true
    ORDER BY COALESCE(i.published_on, i.created_at::date) DESC, i.created_at DESC LIMIT 200`);
 
 export interface OpsIncident {

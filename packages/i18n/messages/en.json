@@ -2987,7 +2987,7 @@
           "partial": "Only some pages were read, so the reading is not compared with the registry's index."
         },
         "oneTitle": "{code} · {issue}: marks read",
-        "oneSub": "Every mark below was read by the AI reader and waits for verification. Nothing here reaches an account, a match or an alert before a person has verified it.",
+        "oneSub": "The marks this reading stored, each with its state. A mark that waits for verification reaches no account, match or alert until a person has verified it; a mark read complete by rules may be released without one, where the registry's settings say so.",
         "back": "← Back to Reading",
         "marks": "Marks",
         "noMarks": "No mark has been stored by this reading yet.",

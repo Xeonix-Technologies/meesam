@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatDate, isLocale, pickText, translator } from "@meesam/i18n";
 import { getSession } from "@/lib/session";
-import { ALERT_VIEWS, DISMISS_REASONS, GOODS_LANGS, listAlerts, pendingIssues, type AlertRow, type AlertView } from "@/lib/alerts";
+import { ALERT_VIEWS, DISMISS_REASONS, GOODS_LANGS, listAlerts, type AlertRow, type AlertView } from "@/lib/alerts";
 import { Empty, MarkName, PageHead } from "@/components/ms";
 import { OtherAccount } from "@/components/OtherAccount";
 import { GoodsOfficial } from "@/components/GoodsOfficial";
@@ -30,7 +30,7 @@ export default async function Alerts({ params, searchParams }: { params: Promise
   const view: AlertView = (ALERT_VIEWS as readonly string[]).includes(viewRaw ?? "") ? (viewRaw as AlertView) : "open";
   const recordId = record && /^[0-9a-f-]{36}$/.test(record) ? record : undefined;
   const gl = (GOODS_LANGS as readonly string[]).includes(glRaw ?? "") ? glRaw : undefined;
-  const [alerts, pending] = await Promise.all([listAlerts(session, view, recordId, cls === "same", locale, gl), pendingIssues(session)]);
+  const alerts = await listAlerts(session, view, recordId, cls === "same", locale, gl);
   const glSource = gl ? await goodsSource(session, gl) : null;
   // the same list with the goods in another language of the official list (migration 0190); everything else stays
   const goodsHref = (l: string | undefined, id: string) => `/${locale}/alerts?view=${view}${cls === "same" ? "&cls=same" : ""}${recordId ? `&record=${recordId}` : ""}${l ? `&gl=${l}` : ""}#a-${id}`;
@@ -39,28 +39,12 @@ export default async function Alerts({ params, searchParams }: { params: Promise
     return a.reasons.map((r) => t(`alerts.reasons.${r.code}${(r as { weak?: boolean }).weak ? "_weak" : ""}`, { script: r.script ? t(`alerts.script.${r.script}`) : "", pct: typeof r.score === "number" ? Math.round(r.score * 100) : 0, word: r.word ?? "" }));
   };
   const hidden = (a: AlertRow) => <><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={a.id} /><input type="hidden" name="view" value={view} /></>;
-  // Issues received and not read yet are told in one line per registry (25 Dec 2026): twenty lines pushed the alerts
-  // off the page, and "being read" was not true of an issue whose reading has not been started.
-  const day = (d: string | null) => (d ? formatDate(d, locale) : "—");
-  const unreadGroups = [...new Set(pending.filter((p) => p.marks === 0).map((p) => p.registry_code))].map((registry) => {
-    const of = pending.filter((p) => p.marks === 0 && p.registry_code === registry).sort((x, y) => (x.published_on ?? "").localeCompare(y.published_on ?? ""));
-    return { registry, n: of.length, first: of[0]!, last: of[of.length - 1]! };
-  });
+  // What Meesam has not read yet is not told here: it is the staff's matter, shown in the Operations Console (Founder ruling 26 Dec 2026: "Go for C").
   return (
     <>
       <PageHead title={t("alerts.title")} sub={t("alerts.sub")} />
       {saved ? <div className="ms-note ms-note--ok" role="status"><div className="ms-note__t">{t(`alerts.saved.${saved}`)}</div></div> : null}
       {error ? <div className="ms-note ms-note--danger" role="alert"><div className="ms-note__t">{t(`alerts.errors.${error}`)}</div></div> : null}
-      {pending.length ? (
-        <div className="ms-note ms-note--info" role="status"><div>
-          <div className="ms-note__t">{t("alerts.pending.title")}</div>
-          <ul className="al-pending">
-            {unreadGroups.map((g) => <li key={`u-${g.registry}`}>{t("alerts.pending.unreadGroup", { n: g.n, registry: g.registry, first: g.first.issue_no, firstDate: day(g.first.published_on), last: g.last.issue_no, lastDate: day(g.last.published_on) })}</li>)}
-            {pending.filter((p) => p.marks > 0).map((p) => <li key={`${p.registry_code}-${p.issue_no}`}>{t("alerts.pending.review", { registry: p.registry_code, issue: p.issue_no, date: day(p.published_on), n: p.marks, waiting: p.waiting })}</li>)}
-          </ul>
-          <div>{t("alerts.pending.note")}</div>
-        </div></div>
-      ) : null}
       <nav className="ms-row al-views" aria-label={t("alerts.title")}>
         {ALERT_VIEWS.map((v) => <Link key={v} href={`/${locale}/alerts?view=${v}${cls === "same" ? "&cls=same" : ""}`} className={v === view ? "ms-btn ms-btn--sm" : "ms-btn ms-btn--sm ms-btn--quiet"} aria-current={v === view ? "page" : undefined}>{t(`alerts.views.${v}`)}</Link>)}
         <span className="al-views__sep" aria-hidden="true" />

@@ -102,12 +102,7 @@ export async function setWatchRegistry(s: Session, recordId: string, registryId:
   await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT core.fn_record_watch_set(${recordId}::uuid, ${registryId}::uuid, ${on})`));
 }
 
-/** Publications of the registries this account watches that are still under review (PRD Section 8.5; migration 0073): counts only. */
-export interface PendingIssue { registry_code: string; issue_no: string; published_on: string | null; marks: number; waiting: number }
-export async function pendingIssues(s: Session): Promise<PendingIssue[]> {
-  const r = await withAccount(db(), ctx(s), (tx) => tx.execute(sql`SELECT registry_code, issue_no, published_on::text, marks, waiting FROM watch.fn_pending_issues()`));
-  return r as unknown as PendingIssue[];
-}
+// What is not read yet is the staff's matter and is shown in the Operations Console only (Founder ruling 26 Dec 2026: "Go for C").
 
 /** Low matches of one trademark (40 to 59): listed on its page, never an alert (ruling of 22 Nov 2026; migration 0079). */
 export interface OtherMatch { registry_code: string; issue_no: string; published_on: string; pub_text: I18nText | null; pub_no: string | null; pub_classes: number[]; applicant_name: string | null; score: number; class_kind: string; reasons: Reason[] }

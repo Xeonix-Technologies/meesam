@@ -3965,7 +3965,8 @@
     "picturePublished": "The published mark's picture",
     "pictureNote": "The pictures are compared by Meesam's picture models. They describe a likeness of shape and design; the decision is yours.",
     "logoNote": "The words inside the picture were read by Meesam's AI reader, which can misread a stylised logo. They are kept beside what the registry printed and never replace it; the decision is yours.",
-    "meaningNote": "The meanings were given by Meesam's AI reader and can be wrong. A likeness of meaning is weighed lower than a likeness of look or sound; the decision is yours."
+    "meaningNote": "The meanings were given by Meesam's AI reader and can be wrong. A likeness of meaning is weighed lower than a likeness of look or sound; the decision is yours.",
+    "deadlinePrinted": "As printed by the registry in this issue."
   },
   "pricing": {
     "title": "Pricing",

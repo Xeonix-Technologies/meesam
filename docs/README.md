@@ -2872,3 +2872,5 @@ marks), not Meesam's reminder dates.
 - 26 Dec 2026, from production's worker log: (1) a reading of issue 354 waited more than half an hour because one job was cutting the pages of all 1,154 marks of issue 355; a whole issue's pages are now cut 100 marks at a time, the rest queued behind every other job. (2) The nightly housekeeping could not make partitions ahead (migration 0255).
 
 - 26 Dec 2026, Founder ruling "Go for C": the note "Publications still under review" is taken off the accounts' Watch alerts page; what is not read yet is shown to staff only. Also that day: production updates 9 to 11 (his merges on GitHub), MoET's new-form issues 357 to 374 read on production with the day each prints.
+
+- 26 Dec 2026, Founder ruling: Türkiye is switched on in production alongside the UAE; all other registries stay off until after the pilot. Its opposition period is still to be verified from the office's own text.

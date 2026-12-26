@@ -100,8 +100,15 @@ export async function runLabelsRun(conn: Db, r: LabelsRun, log: Log): Promise<vo
   const store = async (f: FormSpec, file: string, got: Entry[], firstOfFile: boolean) => {
     if (f.kind === "marks") {
       const ms: LabelsMark[] = got.map((e) => markOf(e, f, file));
-      await withRole(conn, "meesam_worker", async (tx) => { for (const m of ms) await tx.execute(sql`SELECT watch.fn_read_mark_store(${id}::uuid, ${JSON.stringify(m)}::jsonb)`); });
-      marks += ms.length;
+      // a mark already accepted or verified is kept as it is and is not this reading's to accept: it is not counted
+      let fresh = 0;
+      await withRole(conn, "meesam_worker", async (tx) => {
+        for (const m of ms) {
+          const got = (await tx.execute(sql`SELECT watch.fn_read_mark_store(${id}::uuid, ${JSON.stringify(m)}::jsonb) AS how`)) as unknown as Array<{ how: string }>;
+          if (got[0]?.how !== "kept") fresh++;
+        }
+      });
+      marks += fresh;
     } else {
       const ns: LabelsNotice[] = got.map((e) => noticeOf(e, f, file));
       await q(sql`SELECT watch.fn_read_notices_store(${id}::uuid, ${f.key}, ${JSON.stringify(ns)}::jsonb, ${firstOfFile}::boolean)`);

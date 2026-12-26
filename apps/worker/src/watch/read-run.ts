@@ -226,6 +226,8 @@ export function reviewPages(page: number, starts: number[], pageCount: number): 
  * issue file and kept beside it in the publications bucket, so the reviewer sees the gazette page next to what was
  * read without opening the whole issue. Nothing is sent to the AI reader here.
  */
+/** How many marks' pages one job cuts when a whole issue is asked for; the rest follows in further jobs. */
+const WHOLE_BATCH = 100;
 export async function runMarkPages(conn: Db, job: Job, log: Log): Promise<void> {
   const payload = job.payload as { issue_id?: string; from_mark?: string; limit?: number; notice?: string };
   const issueId = String(payload.issue_id ?? "");
@@ -246,8 +248,13 @@ export async function runMarkPages(conn: Db, job: Job, log: Log): Promise<void> 
        AND (m.extraction ->> 'page')::int >= COALESCE((SELECT (x.extraction ->> 'page')::int FROM watch.published_mark x WHERE x.issue_id = ${issueId}::uuid AND x.id = ${fromMark}::uuid AND x.extraction ->> 'page' ~ '^[0-9]+$'), 0)
      ORDER BY (m.id = ${fromMark}::uuid) DESC, 2, m.application_no LIMIT ${limit}::int` : sql`
     SELECT m.id, (m.extraction ->> 'page')::int AS page, CASE WHEN m.extraction ->> 'page_to' ~ '^[0-9]+$' THEN (m.extraction ->> 'page_to')::int END AS page_to, m.extraction ->> 'file' AS file, m.extraction ->> 'part' AS part FROM watch.published_mark m
-     WHERE m.issue_id = ${issueId}::uuid AND m.extraction ->> 'page' ~ '^[0-9]+$' AND NOT (m.extraction ? 'page_key') ORDER BY 2`);
+     WHERE m.issue_id = ${issueId}::uuid AND m.extraction ->> 'page' ~ '^[0-9]+$' AND NOT (m.extraction ? 'page_key') ORDER BY 2 LIMIT ${WHOLE_BATCH + 1}::int`);
   if (!issue?.object_key || marks.length === 0) return;
+  // a whole issue's pages are cut some at a time, and the rest is queued behind everything else: one job no longer holds
+  // the worker for an hour while a reading waits (seen on production 26 Dec 2026, issue 355 with 1,154 marks)
+  const whole = !fromMark && !notice;
+  let more = whole && marks.length > WHOLE_BATCH;
+  if (more) marks.length = WHOLE_BATCH;
   // the issue file is kept in scratch space for a while when pages are asked for one reviewer's queue, so a large
   // bulletin is not brought again for every few marks; copies of other issues older than two hours are removed
   const dir = path.join(os.tmpdir(), `meesam-pages-${issueId}`);
@@ -299,8 +306,12 @@ export async function runMarkPages(conn: Db, job: Job, log: Log): Promise<void> 
         log("error", "mark_pages.one", { issue: issueId, page: m.page, message: (e as Error).message.slice(0, 300) });
       }
     }
-    log("info", "mark_pages.done", { issue: issueId, marks: marks.length, stored: done });
+    // nothing stored in a whole batch means the rest cannot be cut either: it is not asked for again
+    if (more && done === 0) more = false;
+    if (more) await q(sql`SELECT platform.enqueue_job('watch.mark_pages', jsonb_build_object('issue_id', ${issueId}::uuid), now(), ${`watch.mark_pages:${issueId}:more:${Date.now()}`}, 200::smallint)`);
+    log("info", "mark_pages.done", { issue: issueId, marks: marks.length, stored: done, more });
+  } catch (e) { more = false; throw e;
   } finally {
-    if (!fromMark && !notice) await rm(dir, { recursive: true, force: true });
+    if (whole && !more) await rm(dir, { recursive: true, force: true });
   }
 }

@@ -44,7 +44,7 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
                 <td className="num">{i.compared}{i.waiting_jobs ? <div className="ms-cap">{t("ops.verify.comparing", { n: i.waiting_jobs })}</div> : null}</td>
                 <td className="num">{i.watched ? i.watched : <span className="flag flag-amber">0</span>}</td>
                 <td className="num ops-wraps vq__alerts">{i.alerts}<div className="ms-cap">{t("ops.verify.matches", { n: i.matches })}{i.low ? ` · ${t("ops.verify.low", { n: i.low })}` : ""}{i.own ? ` · ${t("ops.verify.own", { n: i.own })}` : ""}</div>
-                  {i.held ? <div className="ms-cap vq__held">{t("ops.verify.held", { n: i.held })}</div> : null}</td>
+                  {i.held ? <div className={i.may_show ? "ms-cap" : "ms-cap vq__held"}>{t(i.may_show ? "ops.verify.noAlert" : "ops.verify.held", { n: i.held })}</div> : null}</td>
                 <td><div className="vq__rowacts">{i.waiting ? <Link className="ms-btn ms-btn--sm" href={`/${locale}/ops/verify/${i.issue_id}`}>{t("ops.verify.start")}</Link> : <span className="flag flag-green">{t("ops.verify.allDone")}</span>}
                   {/* the lead accepts an issue's waiting marks as read, in one step (0133): folded, so that it is never pressed by mistake */}
                   {lead && i.waiting > 0 ? (
@@ -63,7 +63,7 @@ export default async function OpsVerify({ params, searchParams }: { params: Prom
             ))}
           </Table></div>
         )}
-        {issues.some((i) => i.held > 0) ? <div className="ms-note"><div className="ms-note__t">{t("ops.verify.heldNote")}</div>{lead ? <div><Link href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</Link></div> : null}</div> : null}
+        {issues.some((i) => i.held > 0 && !i.may_show) ? <div className="ms-note"><div className="ms-note__t">{t("ops.verify.heldNote")}</div>{lead ? <div><Link href={`/${locale}/ops/quality`}>{t("ops.nav.quality")}</Link></div> : null}</div> : null}
         {issues.some((i) => i.watched === 0 && i.total - i.waiting > 0) ? <div className="ms-note"><div className="ms-note__t">{t("ops.verify.noWatched")}</div></div> : null}
         <p className="ms-cap">{t("ops.verify.compareNote")}</p>
       </Panel>

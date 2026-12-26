@@ -10,16 +10,16 @@ CREATE TEMP TABLE _t AS
   SELECT i.id AS issue_id, i.issue_no, s.registry_id FROM i, s;
 -- A: the new form, its marks printing a day (two days, the earlier one counts); B: the new form, no day read; C: the old form
 INSERT INTO watch.published_mark (registry_id, publication_date, issue_id, application_no, mark_text, classes, applicant_name, verify_state, extraction)
-  SELECT registry_id, current_date - 3, issue_id, '2560001', '{"en": "Alpha"}', ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
+  SELECT registry_id, current_date - 3, issue_id, '2560001', '{"en": "Alpha"}'::jsonb, ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
          jsonb_build_object('part', 'accepted_2026', 'other', jsonb_build_object('oppose_until', to_char(current_date + 40, 'DD-MM-YYYY'), 'oppose_days', '43')) FROM _t WHERE issue_no = 'T256A'
   UNION ALL
-  SELECT registry_id, current_date - 3, issue_id, '2560002', '{"en": "Beta"}', ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
+  SELECT registry_id, current_date - 3, issue_id, '2560002', '{"en": "Beta"}'::jsonb, ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
          jsonb_build_object('part', 'accepted_2026', 'other', jsonb_build_object('oppose_until', to_char(current_date + 47, 'DD-MM-YYYY'))) FROM _t WHERE issue_no = 'T256A'
   UNION ALL
-  SELECT registry_id, current_date - 4, issue_id, '2560003', '{"en": "Gamma"}', ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
+  SELECT registry_id, current_date - 4, issue_id, '2560003', '{"en": "Gamma"}'::jsonb, ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
          jsonb_build_object('part', 'accepted_2026', 'other', jsonb_build_object('oppose_until', 'not a day')) FROM _t WHERE issue_no = 'T256B'
   UNION ALL
-  SELECT registry_id, current_date - 5, issue_id, '2560004', '{"en": "Delta"}', ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
+  SELECT registry_id, current_date - 5, issue_id, '2560004', '{"en": "Delta"}'::jsonb, ARRAY[5]::smallint[], 'Applicant 256', 'waived'::watch.verify_state,
          jsonb_build_object('part', 'accepted') FROM _t WHERE issue_no = 'T256C';
 DO $$ DECLARE g uuid := (SELECT registry_id FROM _t LIMIT 1); v_old date;
 BEGIN
